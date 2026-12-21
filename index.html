@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailwind</title>
+<meta name="claude:search" content="Tailwind is a daily Valorant trivia game. Each day has seven timed prompts about agents, abilities, maps, lore, skins, pro players and esports, and rarer answers rank you higher, from Iron to Radiant. Your score flies a glowing route around a dotted Earth through the real-world locations of every Valorant map, from Bind in Rabat to Corrode at Mont-Saint-Michel, under a starry violet sky. Results show a shard map, answer pools, a leaderboard, Infinity and Deathmatch modes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+@property --glow{syntax:"<color>";inherits:true;initial-value:#ffab5e}
+@property --glow2{syntax:"<color>";inherits:true;initial-value:#ff6a4d}
+:root{transition:--glow 1.6s ease,--glow2 1.6s ease;color-scheme:dark;--ink:#f6f2ee;--mute:#cdc5cf;--dim:#9c94a4;--glow:#ffab5e;--glow2:#ff6a4d;--gold:#ffd98a;--line:#ffffff2a;--bg:#120e17;--hd:"Chakra Petch","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
+h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.04;font-weight:700}
+button{font:600 16px var(--hd);cursor:pointer;border:0;color:inherit;background:none;min-height:44px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+[hidden]{display:none!important}
+.cut{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.btn{background:linear-gradient(90deg,var(--glow),var(--glow2));color:#170f1d;transition:transform .15s,filter .2s,background .8s;font-size:19px;padding:13px 28px;transition:transform .15s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:drop-shadow(0 0 16px color-mix(in srgb,var(--glow) 67%,transparent))}
+.btn:active{transform:translateY(2px)}
+.btn.ghost{background:#ffffff0d;color:var(--ink);box-shadow:inset 0 0 0 1.5px #ffffff55;border-radius:10px}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--glow);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--glow) 38%,transparent))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="A dotted Earth with your route between Valorant map locations. Drag to spin it." role="img"></canvas>
+<div id="scrim" aria-hidden="true"></div>
+
+<style>
+#world{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;touch-action:none;cursor:grab}
+#world.dragging{cursor:grabbing}
+#scrim{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0e0a13f0 0%,#0e0a13d0 38%,#0e0a1399 54%,#0e0a1333 66%,transparent 76%)}
+@media(max-width:900px){#scrim{background:linear-gradient(#0e0a13e0,#0e0a13c0 60%,#0e0a1380)}}
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px;pointer-events:none}
+.top>*{pointer-events:auto}
+.top::before{content:"";position:absolute;inset:0 0 -26px;background:linear-gradient(#0e0a13ee,#0e0a13b0 60%,#0e0a1300);z-index:-1;pointer-events:none}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:0;text-shadow:0 0 14px color-mix(in srgb,var(--glow) 44%,transparent)}
+.logo svg{width:26px;height:26px}
+#dots{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+#dots li{width:11px;height:11px;transform:rotate(45deg);border:1.5px solid #ffffff90;transition:all .3s}
+#dots li.cur{border-color:var(--glow);box-shadow:0 0 10px var(--glow)}
+#dots li.done{background:var(--c);border-color:var(--c);box-shadow:0 0 10px var(--c)}
+#dots li.miss{border-color:#ffffff40}
+.icons{display:flex;gap:6px}
+.ib{width:42px;height:42px;min-height:42px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff38;display:grid;place-items:center;transition:transform .15s,box-shadow .2s}
+.ib:hover{box-shadow:inset 0 0 0 1px var(--glow),0 0 14px color-mix(in srgb,var(--glow) 38%,transparent)}
+.ib.on{color:var(--glow);box-shadow:inset 0 0 0 1px var(--glow)}
+.ib svg{width:19px;height:19px}
+#rail{position:fixed;left:22px;top:50%;transform:translateY(-50%);height:min(72vh,640px);width:170px;z-index:5;pointer-events:none}
+#rail .ln{position:absolute;left:5px;top:0;bottom:0;width:1.5px;background:linear-gradient(#ffffff00,#ffffff40 8%,#ffffff40 92%,#ffffff00)}
+#rail .fill{position:absolute;left:4.5px;bottom:0;top:0;width:2.5px;border-radius:2px;box-shadow:0 0 8px var(--glow);clip-path:inset(100% -10px 0 -10px);transition:clip-path 1.5s cubic-bezier(.25,1,.35,1)}
+#rail .zt{position:absolute;left:0;display:flex;align-items:center;gap:8px;font:600 12px Inter,sans-serif;color:#ffffff70;transform:translateY(50%);white-space:nowrap;transition:color .4s}
+#rail .zt i{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;background:var(--bg)}
+#rail .zt b{font:600 10px var(--hd);opacity:.7}
+#rail .zt.got{color:var(--ink)}
+#rail .zt.got i{background:var(--mc);border-color:var(--mc);box-shadow:0 0 8px var(--mc)}
+#rail .zt.got{color:var(--ink)}#rail .zt.here{color:var(--mc)}
+#rail .badge{position:absolute;left:124px;bottom:0;transform:translateY(50%);padding:4px 0;transition:transform 1.5s cubic-bezier(.25,1,.35,1);will-change:transform;text-shadow:0 0 12px #0e0a13}
+#rail .badge b{font:700 28px var(--hd);display:block;line-height:1;color:var(--glow)}
+#rail .badge small{font-size:12px;font-weight:600}
+@media(max-width:1100px){#rail{display:none}}
+.zone{position:fixed;right:4vw;top:84px;z-index:6;text-align:right;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .6s,transform .6s;max-width:min(420px,calc(100vw - 200px - 1.5vw - min(760px,54vw) - 4vw - 28px))}
+.zone.show{opacity:1;transform:none}
+.zone small{font:700 13px var(--hd);color:var(--glow);letter-spacing:.08em;text-transform:uppercase}
+.zone h2{font-size:clamp(40px,5vw,64px);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 26px color-mix(in srgb,var(--glow) 63%,transparent)}
+.zone .city{font-weight:600;color:var(--gold);margin-top:2px}
+.zone p{margin:4px 0 0;color:var(--mute)}
+@media(max-width:900px){.zone{top:auto;bottom:14px;left:12px;right:12px;margin:auto;text-align:center;background:#15101be6;border-radius:14px;padding:10px 14px;box-shadow:0 0 0 1px color-mix(in srgb,var(--glow) 25%,transparent);max-width:none}.zone h2{font-size:28px}.zone p{display:none}}
+main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
+.panel{pointer-events:auto;width:min(760px,54vw);margin-left:calc(200px + 1.5vw)}
+@media(max-width:1100px){.panel{margin:0 auto;width:min(760px,calc(100% - 36px))}}
+</style>
+<header class="top">
+  <button class="logo" id="bLogo" type="button" aria-label="Tailwind, main menu"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" style="stroke:var(--glow)" stroke-width="2"/><path d="M3 13h20M13 3c4 3 4 17 0 20M13 3c-4 3-4 17 0 20" fill="none" style="stroke:var(--glow)" stroke-width="1.4" opacity=".7"/><circle cx="19" cy="7" r="2.6" fill="#ffd98a"/></svg><span class="lt">Tailwind</span></button>
+  <ol id="dots" aria-label="Round progress" hidden></ol>
+  <div class="icons">
+    <button class="ib" id="bSet" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    <button class="ib" id="bHelp" type="button" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><circle cx="12" cy="18.5" r=".6" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<nav id="rail" aria-hidden="true"><div class="ln"></div><div class="fill" id="railFill"></div><div id="railZones"></div><div class="badge" id="railBadge"><b id="railAlt">0</b><small id="railZone">Bind</small></div></nav>
+<div class="zone" id="zone" aria-live="polite"><small id="zAlt"></small><h2 id="zName"></h2><div class="city" id="zCity"></div><p id="zText"></p></div>
+
+<main>
+<style>
+#home h1{font-size:clamp(64px,8.5vw,116px);letter-spacing:-.01em;text-transform:uppercase}
+#home h1 span{display:block;color:var(--glow);text-shadow:0 0 34px color-mix(in srgb,var(--glow) 50%,transparent)}
+#home .date{font:600 14px var(--hd);color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+#home .sub{font-size:21px;color:var(--mute);margin:16px 0 26px;max-width:30em}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px}
+.modes .main{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:24px;padding:18px 30px}
+.modes .main small{font-size:16px;opacity:.75}
+.m{position:relative}
+.tt{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%) translateY(6px);width:260px;padding:11px 14px;border-radius:10px;background:#1f1826;box-shadow:0 0 0 1px #ffffff26,0 14px 30px #0008;color:var(--ink);font:500 14px/1.45 Inter,sans-serif;text-align:left;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:5}
+.m:hover .tt,.m:focus-visible .tt{opacity:1;transform:translateX(-50%) translateY(0)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px;font-size:15px;color:var(--mute)}
+.meta span{display:inline-flex;align-items:center;gap:7px}
+.meta b{color:var(--ink);font-family:var(--hd);font-weight:600}
+.meta svg{width:16px;height:16px;color:var(--glow)}
+.past{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--mute)}
+.past input{font:500 15px Inter,sans-serif;border:0;border-bottom:1px solid #ffffff40;background:transparent;color:var(--ink);padding:6px 2px;min-height:40px;color-scheme:dark}
+.past button{font:600 15px Inter,sans-serif;color:var(--glow);text-decoration:underline;padding:0 4px}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:30px;max-width:620px}
+.strip .c{display:flex;flex-direction:column;align-items:center;gap:5px;font:600 12px Inter,sans-serif;color:var(--dim);text-align:center;line-height:1.15}
+.strip .c svg{width:26px;height:26px}
+.strip .c i{display:block;width:100%;height:3px;border-radius:2px;background:#ffffff1f;transition:background .2s,box-shadow .2s}
+.strip .c.lit i{background:var(--c);box-shadow:0 0 10px var(--c)}
+.strip .c.on{color:var(--ink)}
+.strip .c.on svg{filter:drop-shadow(0 0 10px var(--c));transform:scale(1.2)}
+#homeStrip .c{color:var(--mute)}
+#homeStrip .c i{background:var(--c);opacity:.65}
+.strip .mk{position:absolute;top:-14px;left:0;width:10px;height:10px;background:#fff;transform:rotate(45deg);box-shadow:0 0 10px #fff,0 0 18px var(--glow);transition:transform .11s linear;will-change:transform}
+.home-foot{margin-top:28px;font-size:12.5px;color:var(--dim);max-width:44em}
+</style>
+<section id="home">
+  <div class="panel">
+    <div class="date" id="dayLbl"></div>
+    <h1>Tail<span>wind</span></h1>
+    <p class="sub">Seven Valorant prompts a day. Rarer answers fly you further around the world, map by map.</p>
+    <div class="modes">
+      <button class="btn main cut" id="bDaily"><span id="dailyTxt">Start today's flight</span><small id="dailyNo"></small></button>
+      <button class="btn ghost m" id="bInf">Infinity<span class="tt" role="tooltip">Endless rounds and three lives. You lose one each time the clock runs out. Pick a focus first.</span></button>
+      <button class="btn ghost m" id="bDm">Deathmatch<span class="tt" role="tooltip">One prompt, 60 seconds. Name as many answers as you can.</span></button>
+    </div>
+    <div class="meta">
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9Z"/></svg><b id="streak"></b></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Next flight in <b id="nextIn">--:--:--</b></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM4 5h3v3a3 3 0 0 1-3-3ZM20 5h-3v3a3 3 0 0 0 3-3ZM12 14v4M8 21h8"/></svg>Infinity best <b id="best"></b></span>
+    </div>
+    <div class="past"><input type="date" id="pastDate" aria-label="Past day"><button id="bPast" type="button">Replay a past day</button></div>
+    <div class="strip" id="homeStrip" aria-label="Ranks, lowest to highest"></div>
+    <p class="home-foot">Unofficial fan game, not affiliated with or endorsed by Riot Games. VALORANT is a trademark of Riot Games, Inc. Rarity tiers come from a simulated player pool, not live data. Drag the globe to spin it.</p>
+  </div>
+</section>
+
+<style>
+.hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:22px;font-size:14px;color:var(--mute)}
+.hud .grow{flex:1}
+.hud .rp{font:700 20px var(--hd);color:var(--glow)}
+.hud .hearts{display:flex;gap:3px}.hud .hearts svg{width:18px;height:20px}
+.hud .quit{font:600 14px Inter,sans-serif;text-decoration:underline;min-height:32px;padding:0 4px;color:var(--mute)}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--mute)}
+.tag b{color:var(--glow);font:700 13px var(--hd);letter-spacing:.1em;text-transform:uppercase}
+#qText{font-size:clamp(36px,4.4vw,58px);margin:14px 0 10px;font-weight:600;line-height:1.08}
+#qText span{display:inline-block;animation:wordIn .5s both}
+@keyframes wordIn{from{opacity:0;transform:translateY(10px)}}
+.hint{color:var(--mute);font-size:16px;margin:0 0 8px}
+form{display:flex;gap:10px;align-items:stretch;margin-top:20px}
+form .field{flex:1;position:relative}
+form input{width:100%;font:500 28px var(--hd);border:0;border-bottom:1.5px solid #ffffff50;background:transparent;color:var(--ink);padding:10px 2px;min-height:58px;transition:border-color .2s}
+form input:focus{outline:none;border-color:var(--glow)}
+form input::placeholder{color:#ffffff55}
+.send{width:52px;min-height:52px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff70;display:grid;place-items:center;align-self:center;transition:background .2s,color .2s,box-shadow .2s}
+.send:hover{background:var(--glow);color:#170f1d;box-shadow:0 0 18px color-mix(in srgb,var(--glow) 50%,transparent)}
+.ac{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;list-style:none;margin:0;padding:6px;background:#1f1826;border-radius:12px;box-shadow:0 0 0 1px #ffffff26,0 18px 40px #0009;max-height:300px;overflow:auto}
+.ac li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+.ac li small{color:var(--mute);font-weight:500;font-size:13px;white-space:nowrap}
+.ac li[aria-selected=true],.ac li:hover{background:#ffffff14}
+.timer{display:flex;align-items:center;gap:12px;margin-top:12px}
+.timer .tr{flex:1;height:2px;background:#ffffff22;position:relative}
+.timer .fl{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;will-change:transform;background:linear-gradient(90deg,var(--glow2),var(--glow))}
+.timer .dot{position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff;will-change:transform;box-shadow:0 0 10px var(--glow),0 0 22px var(--glow)}
+.timer.low .fl{background:linear-gradient(90deg,#ff7a8a,#ffb18a)}
+.timer.low .dot{box-shadow:0 0 10px #ff7a8a,0 0 22px #ff7a8a}
+.timer b{font:700 15px var(--hd);width:3ch;text-align:right}
+.timer.low b{color:#ff8a8a}
+.sublbl{font-size:13px;color:var(--dim);margin-top:4px}
+.msg{min-height:24px;margin-top:12px;font-size:15px;font-weight:600;color:#ff8f9a}
+.msg.ok{color:var(--mute)}
+.tried{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tried span{font-size:13px;padding:2px 8px;border-radius:5px;background:#ff5a7422;color:#ffb0b9;text-decoration:line-through}
+.shake{animation:shake .38s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#res .corr{font-size:14px;color:var(--mute);margin-top:6px}
+#res .corr s{color:#ff8f9a}
+#res .said{font:600 clamp(36px,4.4vw,56px)/1.08 var(--hd);margin:4px 0 20px;min-height:1.08em}
+#res .said.miss{color:#ffffff70}
+#res .strip{position:relative;margin-top:8px;max-width:none}
+.tierrow{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:12px}
+.tierrow .tn{display:flex;align-items:center;gap:12px;font:700 34px var(--hd);text-transform:uppercase;letter-spacing:.05em;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;text-shadow:0 0 22px currentColor}
+.tierrow .tn svg{width:34px;height:34px}
+.tierrow .pts{font:700 36px var(--hd)}
+.tierrow .pts small{font-size:17px;opacity:.8}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.quip{margin:6px 0 0;font-size:16px;color:var(--mute);font-style:italic}
+.explain{margin-top:14px;padding:12px 16px;border-left:3px solid var(--glow);background:linear-gradient(90deg,color-mix(in srgb,var(--glow) 8%,transparent),transparent);font-size:15px;animation:pop .45s both}
+.explain b{font-family:var(--hd);color:var(--glow)}
+.explain button{font:700 14px Inter,sans-serif;color:var(--glow);min-height:30px;padding:0;margin-top:2px;text-decoration:underline}
+.pool{font-size:14px;color:var(--dim);margin-top:14px}
+.nextrow{display:flex;justify-content:flex-end;margin-top:14px}
+.dmfeed{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;list-style:none;padding:0}
+.dmfeed li{display:flex;align-items:center;gap:6px;border-radius:6px;padding:3px 10px 3px 6px;font-weight:600;font-size:14px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #ffffff1f;animation:pop .35s both}
+.dmfeed li svg{width:16px;height:16px}
+</style>
+<section id="play" hidden>
+  <div class="panel" id="card">
+    <div class="hud"><span id="hMode"></span><span class="hearts" id="hearts"></span><span class="grow"></span><span class="rp" id="hRP">0 RP</span><button class="quit" id="bQuit" type="button">Leave</button></div>
+    <div class="qhead"><span class="tag"><b id="qCat"></b></span><span id="qNum"></span></div>
+    <h2 id="qText"></h2>
+    <p class="hint" id="qHint"></p>
+    <div id="ask">
+      <form id="form" autocomplete="off"><div class="field"><input id="guess" aria-label="Your answer" placeholder="Type an answer" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac"><ul id="ac" class="ac" role="listbox" aria-label="Suggestions" hidden></ul></div><button class="send" id="bLock" aria-label="Lock in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <div class="timer" id="timer"><div class="tr"><div class="fl" id="fill"></div><i class="dot" id="tDot"></i></div><b id="tLeft">30s</b></div>
+      <div class="sublbl" id="subLbl"></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="tried" id="tried"></div>
+    </div>
+    <div id="res" hidden></div>
+    <ol class="dmfeed" id="dmfeed" aria-label="Answers found"></ol>
+  </div>
+</section>
+
+<style>
+#end .panel{max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+@media(max-width:900px){#end .panel{max-height:none}}
+.kicker{font:700 14px var(--hd);color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+#eTitle{font-size:clamp(40px,7vw,92px);overflow-wrap:anywhere;text-transform:uppercase;letter-spacing:.04em;margin:6px 0 10px;text-shadow:0 0 34px color-mix(in srgb,var(--glow) 44%,transparent);animation:titleIn 1.1s both}
+@keyframes titleIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+#eLine{font-size:18px;color:var(--mute)}
+#eLine b{color:var(--ink)}
+.shard{margin-top:20px;border-radius:16px;background:linear-gradient(160deg,#ffffff0d,#ffffff03);box-shadow:inset 0 0 0 1px #ffffff1f;padding:18px 20px}
+.shard .hd{display:flex;justify-content:space-between;font:600 12px Inter,sans-serif;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.shard h3{font-size:26px;margin:4px 0 6px}
+.shard svg{width:100%;height:120px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border-top:1px solid #ffffff1f;padding-top:12px;margin-top:6px}
+.stats b{display:block;font:700 24px var(--hd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats small{font-size:12.5px;color:var(--dim)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.erow{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.erow .btn{font-size:17px;padding:12px 22px}
+.inc{display:flex;gap:8px;align-items:center;font-size:14.5px;margin-top:12px;color:var(--mute)}
+.inc input,.ctl input{width:17px;height:17px;accent-color:var(--glow)}
+.copied{font-size:13.5px;color:var(--glow);min-height:18px}
+.sec{margin-top:28px}
+.rq{margin:6px 0 0;font:600 18px var(--hd);line-height:1.3}.rq small{display:block;font:700 11px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--cc,var(--dim))}
+.rsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
+.rsum div{padding:12px 14px;border-radius:12px;background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff1a;animation:rowIn .45s both}
+.rsum b{display:block;font:700 22px var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsum small{font-size:12.5px;color:var(--dim)}
+.tbar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin-top:16px;background:#ffffff12}
+.tbar i{display:block;height:100%;background:var(--c);transform-origin:left;animation:barIn .8s cubic-bezier(.25,1,.35,1) both}
+.tleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px;color:var(--mute)}
+.tleg span{display:inline-flex;align-items:center;gap:5px}.tleg b{color:var(--c);font-family:var(--hd)}.tleg svg{width:14px;height:14px}
+.rlist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
+.rlist li{display:grid;grid-template-columns:2.2em minmax(0,1.5fr) minmax(0,1fr) auto;grid-template-areas:"n q a t";gap:4px 14px;align-items:center;padding:10px 14px;border-radius:12px;background:#ffffff07;box-shadow:inset 3px 0 0 var(--c,#ffffff30);animation:rowIn .4s both}
+.rlist .n{grid-area:n;font:700 15px var(--hd);color:var(--dim)}
+.rlist .q{grid-area:q;font-size:14.5px;line-height:1.35;color:var(--mute)}.rlist .q small{display:block;font:700 11px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--cc,var(--dim))}
+.rlist .a{grid-area:a;font:600 16px var(--hd);overflow-wrap:anywhere}.rlist .a small{display:block;font:400 12.5px Inter,sans-serif;color:var(--dim)}
+.rlist .t{grid-area:t;text-align:right;font:700 14px var(--hd);color:var(--c);white-space:nowrap;display:flex;align-items:center;gap:6px}.rlist .t svg{width:16px;height:16px}.rlist .t small{font-size:14px;color:var(--ink)}
+.rlist li.miss{--c:#ffffff30}.rlist li.miss .a{color:var(--dim);font-weight:500}.rlist li.miss .t{color:#a39cad}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes barIn{from{transform:scaleX(0)}}
+@media(max-width:560px){.rlist li{grid-template-columns:1.6em minmax(0,1fr) auto;grid-template-areas:"n q q" ". a t"}}
+.sec h3{font-size:22px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sec h3 .ctl{display:flex;gap:14px;align-items:center;font:600 13.5px Inter,sans-serif;color:var(--mute)}
+.sec h3 .ctl label{display:flex;gap:6px;align-items:center}
+.sec h3 .ctl button{font:600 13.5px Inter,sans-serif;text-decoration:underline;min-height:28px;padding:0;color:var(--glow)}
+.check{width:100%;font:500 16px Inter,sans-serif;border:0;border-bottom:1.5px solid #ffffff40;padding:10px 2px;background:transparent;margin-top:10px;color:var(--ink)}
+.check:focus{outline:none;border-color:var(--glow)}
+.checkout{font-size:14.5px;margin-top:8px;display:grid;gap:4px;color:var(--mute)}
+.pq{border-top:1px solid #ffffff1a;padding:14px 0}
+.pq summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;cursor:pointer}
+.pq summary::-webkit-details-marker{display:none}
+.pq .q{font-weight:600}
+.pq .you{font-size:14px;color:var(--mute)}
+.pq .sc{text-align:right;font:700 15px var(--hd)}
+.tiers{display:grid;gap:7px;margin-top:12px}
+.tiers div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:start;font-size:13.5px}
+.tiers div>b{font:700 12.5px var(--hd);display:flex;gap:6px;align-items:center;color:var(--c);text-transform:uppercase;letter-spacing:.04em}
+.tiers div>b svg{width:15px;height:15px}
+.tiers span span{display:inline-block;margin:0 4px 4px 0;padding:2px 8px;border-radius:5px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1c}
+.tiers span span.me{background:var(--c);color:#170f1d;font-weight:700;box-shadow:0 0 12px var(--c)}
+.spoil .tiers{filter:blur(6px);user-select:none}
+.spoil details[open] .tiers{filter:none;user-select:auto}
+.lbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:12px}
+@media(max-width:560px){.lbs{grid-template-columns:minmax(0,1fr)}}
+.lb h4{margin:0 0 8px;font:700 15px var(--hd);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.lb ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 8px;border-radius:7px;background:#ffffff08;font-size:14px}
+.lb li.me{background:color-mix(in srgb,var(--glow) 13%,transparent);box-shadow:inset 0 0 0 1px var(--glow)}
+.lb li .r{font:700 15px var(--hd);text-align:center;color:var(--gold)}
+.lb li .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li .nm small{font-weight:400;opacity:.65;margin-left:5px}
+.lb li .sc{font:700 14px var(--hd)}
+.lb .note{font-size:13px;color:var(--dim);margin:6px 0 0}
+</style>
+<section id="end" hidden>
+  <div class="panel">
+    <div class="kicker" id="eKick"></div>
+    <h1 id="eTitle"></h1>
+    <p id="eLine"></p>
+    <div class="shard"><div class="hd"><span>Shard map</span><span id="eCode"></span></div><h3 id="eName"></h3><svg id="eMap" viewBox="0 0 700 120" preserveAspectRatio="none" aria-label="Shard map of your picks"></svg>
+      <div class="stats" id="eStats"></div></div>
+    <div class="erow"><button class="btn cut" id="bCopy">Share result</button><button class="btn ghost" id="bAgain">Infinity</button><button class="btn ghost" id="bHome">Main menu</button></div>
+    <label class="inc"><input type="checkbox" id="incRow"> Include my answers when sharing</label>
+    <div class="copied" id="copied" aria-live="polite"></div>
+    <div class="sec" id="recapSec"><h3 id="recapTitle">Recap</h3><p class="rq" id="rQ" hidden></p><div class="rsum" id="rSum"></div><div class="tbar" id="rBar" aria-hidden="true"></div><div class="tleg" id="rLeg"></div><ol class="rlist" id="rList"></ol><p class="note" id="rNote"></p></div>
+    <div class="sec" id="lbSec" hidden><h3>Leaderboard</h3><div class="lbs"><div class="lb"><h4 id="lbTitle">Top 10</h4><ol id="lbList"></ol><p class="note" id="lbNote"></p></div><div class="lb"><h4>Your best runs</h4><ol id="myList"></ol><p class="note">Saved in this browser.</p></div></div></div>
+    <div class="sec"><h3>Answer pools <span class="ctl"><label><input type="checkbox" id="spoil"> Spoiler mode</label><button type="button" id="openAll">Open all</button></span></h3>
+      <input class="check" id="check" placeholder="Check another answer: type any guess to see where it lands" autocomplete="off" spellcheck="false" aria-label="Check another answer">
+      <div class="checkout" id="checkOut" aria-live="polite"></div>
+      <div id="pools"></div></div>
+  </div>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0b0810cc;backdrop-filter:blur(8px);padding:16px}
+.modal .box{width:min(480px,100%);background:linear-gradient(160deg,#2a2034,#17111e);border-radius:18px;padding:26px;box-shadow:0 0 0 1px #ffffff24,0 30px 80px #000a;animation:pop .35s both;max-height:calc(100vh - 32px);overflow:auto}
+.modal h2{font-size:30px;display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;letter-spacing:.04em}
+.modal h2 button{font-size:28px;min-height:36px;width:36px;color:var(--mute)}
+.modal p{color:var(--mute);margin:6px 0 14px;font-size:15px}
+.opt{display:block;width:100%;text-align:left;border-radius:12px;padding:13px 16px;margin-top:8px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff22;font:600 17px var(--hd);transition:box-shadow .2s,background .2s}
+.opt:hover{box-shadow:inset 0 0 0 1px var(--glow),0 0 14px color-mix(in srgb,var(--glow) 25%,transparent);background:color-mix(in srgb,var(--glow) 6%,transparent)}
+.opt small{display:block;font:400 14px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.set{margin-top:16px}
+.set b{display:block;font:700 13px var(--hd);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;color:var(--mute)}
+.seg{display:inline-flex;border-radius:9px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff30}
+.seg button{font:600 14px Inter,sans-serif;padding:6px 14px;min-height:36px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--glow);color:#170f1d}
+.help li{margin:7px 0;font-size:15px;color:var(--mute)}
+.vrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vrow.off input,.vrow.off output{opacity:.4}
+.vrow output{font:600 14px var(--hd);min-width:4ch;color:var(--mute)}
+.vrow input[type=range]{flex:1;min-width:140px;max-width:220px;height:28px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.vrow input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--glow) var(--v,50%),#ffffff26 var(--v,50%))}
+.vrow input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#ffffff26}
+.vrow input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--glow)}
+.vrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--glow),0 2px 8px #0008}
+.vrow input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--glow),0 2px 8px #0008}
+.vrow input[type=range]:focus-visible{outline:2px solid var(--glow);outline-offset:4px;border-radius:4px}
+#banner{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
+#banner b{font-family:var(--hd);font-size:clamp(48px,9vw,110px);color:var(--c,#fff);text-transform:uppercase;letter-spacing:.08em;text-shadow:0 0 40px currentColor,0 0 80px currentColor;opacity:0;will-change:transform,opacity}
+#banner.on b{animation:ban 1.3s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes ban{0%{opacity:0;transform:scale(1.4)}25%{opacity:1;transform:scale(1)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-40px)}}
+@media(max-width:560px){.logo span.lt{display:none}.top{padding:10px 14px}#dots{gap:5px}#dots li{width:9px;height:9px}#res .strip .c{font-size:0;gap:3px}#res .strip .c.on{font-size:10px}#homeStrip .c{font-size:10px}.tierrow .tn{font-size:24px}.tierrow .pts{font-size:26px}form input{font-size:23px}.modes .main{font-size:20px;padding:16px 22px}}
+</style>
+<div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
+<div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box"><h2 id="setT">Settings <button type="button" data-close aria-label="Close">×</button></h2><p>Saved in this browser.</p><div id="setOpts"></div></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (100 RP) to Radiant (1,000 RP).</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,200 RP to finish the tour.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Wrong guesses only cost time. Drag the globe to spin it.</li></ul></div></div>
+<div id="banner" aria-hidden="true"><b id="bannerTxt"></b></div>
+
+<script>
+{
+const TIERS=[
+ {n:'Iron',p:100,c:'#a7a1bd',q:['Hardstuck Iron. Everyone said this.','The first answer most people type.']},
+ {n:'Silver',p:200,c:'#cfd8e6',q:['Common pick, but it counts.','A lot of players went this way.']},
+ {n:'Gold',p:300,c:'#f2c14e',q:['Solid. Plenty found it too.','Respectable. Not exactly a secret.']},
+ {n:'Diamond',p:450,c:'#c49bff',q:['Now we\'re digging.','A good share of players missed that.']},
+ {n:'Ascendant',p:600,c:'#3ddc97',q:['Most players never thought of that.','Picking up speed.']},
+ {n:'Immortal',p:800,c:'#ff5d78',q:['Top of the lobby.','Almost nobody went there.']},
+ {n:'Radiant',p:1000,c:'#fff3a8',q:['Nobody saw that coming. Radiant pick.','Top of the leaderboard energy.']}];
+const CB=['#a0a0b4','#8fb8ff','#ffd166','#c7a3ff','#4fc3f7','#ff9f43','#ffffff'];
+const EXPL=['answers most players give. Worth 100 RP.','common answers. Worth 200 RP.','solid answers plenty of people find. Worth 300 RP.','answers a good share of players miss. Worth 450 RP.','answers most players never think of. Worth 600 RP.','rare answers only a small slice of players find. Worth 800 RP.','the rarest answers. Almost nobody finds them. Worth 1,000 RP.'];
+const TICON=[
+ '<path d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9Z"/>',
+ '<path d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9Z"/><path d="M8.5 13 12 10.5l3.5 2.5"/>',
+ '<path d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9Z"/><path d="M8.5 11 12 8.5l3.5 2.5M8.5 15 12 12.5l3.5 2.5"/>',
+ '<path d="M12 2.5 20 10l-8 11.5L4 10Z"/><path d="M4 10h16M9 10l3 11.5L15 10"/>',
+ '<path d="M12 2.5c4 4 6 8 6 12a6 6 0 0 1-12 0c0-4 2-8 6-12Z"/><path d="M12 9v9M9 13l3-3 3 3"/>',
+ '<path d="M4 18h16M5 18 4 7l5 4 3-6 3 6 5-4-1 11"/>',
+ '<circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4.5M12 18v4.5M1.5 12H6M18 12h4.5M4.6 4.6l3 3M16.4 16.4l3 3M4.6 19.4l3-3M16.4 7.6l3-3"/>'];
+const ticon=(t,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||TIERS[t].c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON[t]}</svg>`;
+const WIN=3200,U='RP';
+// checkpoints: every standard Valorant map in release order, at its real-world location
+const CP=[
+ {n:'Bind',a:0,city:'Rabat, Morocco',lat:34.02,lon:-6.84,ti:'Teleporter Tourist',d:'Two teleporters and no mid. Every route starts here.'},
+ {n:'Haven',a:300,city:'Thimphu, Bhutan',lat:27.47,lon:89.64,ti:'Third-Site Guard',d:'Three sites high in the mountains.'},
+ {n:'Split',a:650,city:'Tokyo, Japan',lat:35.68,lon:139.69,ti:'Rope Climber',d:'Ropes up, ropes down, fight for mid.'},
+ {n:'Ascent',a:1000,city:'Venice, Italy',lat:45.44,lon:12.32,ti:'Mid Controller',d:'Big open mid and doors you can shut.'},
+ {n:'Icebox',a:1400,city:'Bennett Island, Russia',lat:76.7,lon:149.5,ti:'Zipline Rider',d:'Ziplines and containers in the Arctic.'},
+ {n:'Breeze',a:1800,city:'Bermuda Triangle, Atlantic',lat:26.5,lon:-70.5,ti:'Island Hopper',d:'Tropical ruins in the middle of the ocean.'},
+ {n:'Fracture',a:2200,city:'Santa Fe, New Mexico, USA',lat:35.69,lon:-105.94,ti:'Two-Sided Threat',d:'Attackers spawn on both sides.'},
+ {n:'Pearl',a:2700,city:'Lisbon, Portugal · Omega Earth',lat:38.72,lon:-9.14,ti:'Deep Diver',d:'A city under the sea on the mirror world.'},
+ {n:'Lotus',a:3200,city:'Western Ghats, India · Omega Earth',lat:14.2,lon:74.8,ti:'Door Spinner',d:'Three sites and rotating stone doors. The finish line.'},
+ {n:'Sunset',a:3800,city:'Los Angeles, California, USA',lat:34.03,lon:-118.21,ti:'Sunset Strider',d:'Boyle Heights, around a Kingdom sinkhole.'},
+ {n:'Abyss',a:4500,city:'Jan Mayen, Norway',lat:70.98,lon:-8.5,ti:'Edge Walker',d:'No walls at the edge. Watch your step.'},
+ {n:'Corrode',a:5300,city:'Mont-Saint-Michel, France · Omega Earth',lat:48.64,lon:-1.51,ti:'Salt Miner',d:'A radianite salt mine inside a castle.'}];
+const PAL={Bind:['#ffab5e','#ff6a4d'],Haven:['#7ee0a0','#e6c56b'],Split:['#ff5fae','#a58bff'],Ascent:['#ffd166','#ff9254'],Icebox:['#86ecff','#d7f8ff'],Breeze:['#46e6cf','#ffe39a'],Fracture:['#ff7448','#b4ec62'],Pearl:['#5cc8ff','#ffa3b9'],Lotus:['#d07bff','#ff79b8'],Sunset:['#ff8250','#ffb6c8'],Abyss:['#a78bff','#ff5d8f'],Corrode:['#64e6a8','#f0d2a8']};
+CP.forEach(c=>{[c.c1,c.c2]=PAL[c.n]});
+const CATC={Agents:'#ff5a68',Lore:'#c98bff',Abilities:'#3ee0c8',Maps:'#ffb347',Cosmetics:'#ff79b8',Esports:'#ffd166',Comms:'#86e08f'};
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const TH={a:hexRgb('#ffab5e'),b:hexRgb('#ff6a4d'),h1:'#ffab5e',h2:'#ff6a4d',zi:0};
+const col=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,mix=(c,d,k)=>c.map((v,i)=>v+(d[i]-v)*k);
+const ALTMAX=CP[CP.length-1].a;
+const zoneAt=a=>{let z=0;CP.forEach((Z,i)=>{if(a>=Z.a)z=i});return z};
+const Q=[
+ {c:'Agents',t:'Name any agent',a:'Jett:0;Reyna:0;Sage:0;Phoenix:1;Omen:1;Sova:1;Raze:1;Killjoy:2:kj;Brimstone:3:brim;Cypher:3;Viper:3;Skye:3;Breach:4;Chamber:3;Neon:3;Fade:3;KAY/O:3:kayo;Gekko:3;Yoru:3;Astra:4;Clove:3;Iso:4;Harbor:6;Deadlock:5;Vyse:4;Tejo:4;Waylay:4;Miks:6;Hush:5;Veto:4'},
+ {c:'Agents',t:'Name an agent from the 2020 launch roster',h:'The 11 agents playable on day one',a:'Jett:0;Sage:0;Phoenix:1;Reyna:0;Sova:1;Omen:1;Raze:2;Brimstone:2:brim;Cypher:2;Viper:2;Breach:3'},
+ {c:'Agents',t:'Name an agent from Europe or Asia',h:'Russia and Turkey count',a:'Phoenix:0;Jett:0;Sage:0;Killjoy:1:kj;Chamber:2;Yoru:2;Breach:3;Sova:2;Neon:3;Deadlock:4;Clove:2;Harbor:4;Iso:3;Fade:3;Waylay:5;Hush:4;Miks:4'},
+ {c:'Agents',t:'Name an agent from the Americas or Africa',a:'Reyna:0;Raze:0;Brimstone:1:brim;Viper:0;Cypher:1;Gekko:2;Astra:2;Tejo:3;Veto:3'},
+ {c:'Agents',t:'Name an agent with a name of four letters or fewer',a:'Jett:0;Sage:0;Omen:1;Raze:1;Sova:1;Skye:2;Neon:2;Fade:2;Yoru:3;Iso:3;Vyse:3;Tejo:4;Miks:4;Hush:5;Veto:4;KAY/O:3:kayo'},
+ {c:'Agents',t:'Name a Duelist or an Initiator',a:'Jett:0;Reyna:0;Sova:0;Phoenix:1;Raze:1;Skye:2;Breach:3;Fade:3;Neon:2;KAY/O:2:kayo;Gekko:3;Yoru:3;Iso:4;Waylay:4;Tejo:5;Hush:4'},
+ {c:'Agents',t:'Name a Controller or a Sentinel',a:'Omen:0;Sage:0;Killjoy:0:kj;Brimstone:1:brim;Viper:1;Cypher:1;Chamber:1;Astra:3;Clove:2;Harbor:4;Deadlock:5;Vyse:3;Miks:4;Veto:4'},
+ {c:'Agents',t:'Name an agent released in 2023 or later',a:'Gekko:0;Clove:0;Iso:1;Deadlock:2;Vyse:1;Tejo:1;Waylay:2;Hush:3;Veto:2;Miks:3'},
+ {c:'Agents',t:'Name an agent released in 2021 or 2022',h:'Seven agents fit',a:'Neon:0;Chamber:0;Fade:0;KAY/O:0:kayo;Yoru:1;Astra:2;Harbor:3'},
+ {c:'Agents',t:'Name an agent with a dash, teleport or movement ability',a:'Jett:0;Raze:0;Neon:1;Omen:0;Yoru:1;Chamber:1;Reyna:0;Waylay:3;Hush:3;Veto:3'},
+ {c:'Agents',t:'Name an agent who uses a drone, bot or creature',a:'Sova:0;Skye:0;Gekko:0;Fade:1;Killjoy:1:kj;Raze:1;Tejo:2'},
+ {c:'Agents',t:'Name a female agent',a:'Jett:0;Reyna:0;Sage:0;Viper:1;Killjoy:1:kj;Raze:1;Skye:2;Neon:3;Fade:2;Astra:3;Deadlock:3;Vyse:3;Waylay:5;Hush:4'},
+ {c:'Agents',t:'Name a male agent',a:'Phoenix:0;Omen:0;Sova:0;Brimstone:2:brim;Cypher:1;Chamber:1;Yoru:2;Breach:2;Gekko:2;KAY/O:3:kayo;Harbor:5;Iso:3;Tejo:3;Veto:4;Miks:4'},
+ {c:'Agents',t:'Name an agent whose name is also an English word',a:'Sage:0;Omen:0;Viper:1;Phoenix:1;Breach:2;Fade:2;Neon:2;Raze:2;Chamber:2;Killjoy:2:kj;Harbor:4;Cypher:3;Deadlock:4;Clove:3;Veto:4;Hush:5;Brimstone:3:brim;Waylay:4'},
+ {c:'Agents',t:'Name an agent whose name starts with A to F',a:'Brimstone:0:brim;Breach:0;Chamber:0;Cypher:0;Clove:1;Astra:2;Fade:1;Deadlock:3'},
+ {c:'Agents',t:'Name an agent whose name starts with N to Z',a:'Sage:0;Phoenix:0;Reyna:0;Sova:1;Raze:1;Omen:1;Viper:2;Skye:3;Neon:3;Yoru:3;Tejo:3;Vyse:3;Waylay:3;Veto:4'},
+ {c:'Agents',t:'Name an agent with a Y or an X in their name',a:'Phoenix:0;Reyna:0;Killjoy:0:kj;Cypher:1;Skye:2;Yoru:2;KAY/O:3:kayo;Waylay:3;Vyse:3'},
+ {c:'Lore',t:'Name an agent who is a Radiant',h:'Born with radianite powers',a:'Phoenix:0;Jett:0;Sage:0;Reyna:0;Omen:1;Yoru:2;Skye:3;Astra:3;Neon:3;Fade:3;Clove:3;Waylay:5;Iso:4;Vyse:3;Veto:4;Miks:4;Hush:4'},
+ {c:'Lore',t:'Name an agent who isn\'t a Radiant',h:'Humans and machines',a:'Killjoy:0:kj;Cypher:0;Sova:0;Raze:0;Brimstone:1:brim;Viper:1;Breach:2;KAY/O:2:kayo;Chamber:1;Deadlock:5;Tejo:3;Gekko:2;Harbor:4'},
+ {c:'Lore',t:'Name a country an agent comes from',a:'United States:1:usa|us|america:Brimstone, Viper, Gekko;South Korea:0:korea:Jett;China:1::Sage, Iso, Hush;Mexico:1::Reyna;Brazil:1::Raze;United Kingdom:1:uk|england|britain|scotland:Phoenix, Clove;Japan:2::Yoru;Germany:2::Killjoy;Russia:2::Sova;Australia:3::Skye;Morocco:3::Cypher;Sweden:3::Breach;France:3::Chamber;Philippines:3::Neon;India:4::Harbor;Ghana:5::Astra;Turkey:3:turkiye:Fade;Norway:4::Deadlock;Colombia:4::Tejo;Thailand:4::Waylay;Croatia:5::Miks;Senegal:6::Veto'},
+ {c:'Lore',t:'Name an agent\'s real name',h:'First or last name is enough',a:'Sabine Callas:0:sabine|callas:Viper;Vincent Fabron:1:vincent|fabron:Chamber;Sunwoo Han:0:sunwoo|han sunwoo:Jett;Jamie Adeyemi:1:jamie|adeyemi:Phoenix;Klara Böhringer:1:klara|bohringer|boehringer:Killjoy;Sasha Novikov:2:aleksander novikov|alexander|alexander novikov|novikov|sasha:Sova;Liam Byrne:3:liam|byrne:Brimstone;Tayane Alves:2:tayane|alves:Raze;Kirra Foster:3:kirra|foster:Skye;Ryo Kiritani:3:ryo|kiritani:Yoru;Amir El Amari:3:amir|el amari:Cypher;Erik Torsten:3:erik|torsten:Breach;Tala Nicole Dimaapi Valdez:3:tala|tala valdez|valdez:Neon;Wei Ling Ying:3:ling ying|wei ling:Sage;Efia Danso:5:efia|danso:Astra;Varun Batra:5:varun|batra:Harbor;Hazal Eyletmez:3:hazal|eyletmez:Fade;Mateo de la Fuente:4:armendariz|de la fuente|mateo|mateo armendariz:Gekko;Zyanya Mondragón:1:mondragon|zyanya:Reyna;Ollie Baird:3:baird|ollie:Clove;Iselin Solem:6:iselin|solem:Deadlock;Li Zhao Yu:4:li zhao|zhao yu:Iso;Ariya Saengkaew:4:ariya|saengkaew:Waylay;Adrijan Vidović:6:adrijan|vidovic:Miks'},
+ {c:'Lore',t:'Name a lore event, place or substance',h:'Story terms, not gameplay',a:'Radianite:0;Radiant:0:radiants;Spike:0:the spike;Omega Earth:0:mirror earth|omega;Alpha Earth:1:alpha;First Light:1;Max Bot:2:maxbot;Radivore:3:radivores;Project Landfall:3:landfall;Radianite Power Program:3'},
+ {c:'Abilities',t:'Name any agent ability',h:'Basic, signature, passive or ultimate',a:'Stim Beacon:3::Brimstone;Incendiary:3::Brimstone;Sky Smoke:3::Brimstone;Orbital Strike:4::Brimstone;Blaze:3::Phoenix;Hot Hands:2::Phoenix;Curveball:3::Phoenix;Run It Back:2::Phoenix;Heating Up:5::Phoenix;Cloudburst:2::Jett;Updraft:1::Jett;Tailwind:1::Jett;Blade Storm:1:bladestorm|knives:Jett;Drift:4::Jett;Snake Bite:3::Viper;Poison Cloud:3::Viper;Toxic Screen:3:viper wall:Viper;Viper\'s Pit:3::Viper;Fuel:5::Viper;Toxin:5::Viper;Trapwire:3:tripwire:Cypher;Cyber Cage:3::Cypher;Spycam:3:cam|camera:Cypher;Neural Theft:4::Cypher;Shrouded Step:3::Omen;Paranoia:2::Omen;Dark Cover:2::Omen;From the Shadows:3::Omen;Barrier Orb:2:sage wall:Sage;Slow Orb:3::Sage;Healing Orb:1::Sage;Resurrection:2:res|rez:Sage;Owl Drone:3::Sova;Shock Bolt:2:shock dart:Sova;Recon Bolt:3:recon:Sova;Hunter\'s Fury:3::Sova;Aftershock:4::Breach;Flashpoint:4::Breach;Fault Line:4::Breach;Rolling Thunder:4::Breach;Boom Bot:3::Raze;Blast Pack:3:satchel:Raze;Paint Shells:3::Raze;Showstopper:2:rocket:Raze;Leer:2::Reyna;Devour:2::Reyna;Dismiss:2::Reyna;Empress:2::Reyna;Soul Harvest:4::Reyna;Nanoswarm:3::Killjoy;Alarmbot:3::Killjoy;Turret:2::Killjoy;Lockdown:3::Killjoy;Regrowth:4::Skye;Trailblazer:4::Skye;Guiding Light:4::Skye;Seekers:4::Skye;Fakeout:4::Yoru;Blindside:4::Yoru;Gatecrash:4::Yoru;Dimensional Drift:4::Yoru;Gravity Well:5::Astra;Nova Pulse:5::Astra;Nebula:4::Astra;Stars:5::Astra;Cosmic Divide:4::Astra;Astral Form:5::Astra;FRAG/ment:4:fragment:KAY/O;FLASH/drive:4:flashdrive:KAY/O;ZERO/point:5:zeropoint:KAY/O;NULL/cmd:5:nullcmd:KAY/O;Trademark:4::Chamber;Headhunter:4::Chamber;Rendezvous:3::Chamber;Tour de Force:3::Chamber;Fast Lane:5::Neon;Relay Bolt:4::Neon;High Gear:4::Neon;Overdrive:5::Neon;Energy:5::Neon;Prowler:5::Fade;Seize:4::Fade;Haunt:4::Fade;Nightfall:4::Fade;Terror Trail:5::Fade;Storm Surge:5::Harbor;High Tide:5::Harbor;Cove:6::Harbor;Reckoning:5::Harbor;Mosh Pit:4::Gekko;Wingman:4::Gekko;Dizzy:4::Gekko;Thrash:5::Gekko;Globules:5::Gekko;Barrier Mesh:5::Deadlock;Sonic Sensor:6::Deadlock;GravNet:5:grav net:Deadlock;Annihilation:5::Deadlock;Contingency:5::Iso;Undercut:5::Iso;Double Tap:5::Iso;Kill Contract:5::Iso;Pick-Me-Up:5:pick me up:Clove;Meddle:5::Clove;Ruse:4::Clove;Not Dead Yet:5::Clove;Razorvine:5::Vyse;Shear:5::Vyse;Arc Rose:5::Vyse;Steel Garden:5::Vyse;Stealth Drone:5::Tejo;Special Delivery:5::Tejo;Guided Salvo:5::Tejo;Armageddon:5::Tejo;Saturate:5::Waylay;Lightspeed:6::Waylay;Refract:5::Waylay;Convergent Paths:6::Waylay;Crosscut:5::Veto;Chokehold:5::Veto;Interceptor:5::Veto;Evolution:5::Veto;M-Pulse:5:mpulse:Miks;Harmonize:6::Miks;Waveform:6::Miks;Bassquake:5::Miks;Flow:6::Hush;Flashbulb:5::Hush;Displacement:6::Hush;Suspension:5::Hush;Telekinesis:6::Hush'},
+ {c:'Abilities',t:'Name an ability that blinds enemies',h:'Flashes and nearsights both count',a:'Curveball:0::Phoenix;Flashpoint:2::Breach;Guiding Light:1::Skye;Leer:0::Reyna;Paranoia:1::Omen;FLASH/drive:2:flashdrive:KAY/O;Blindside:2::Yoru;Fakeout:2::Yoru;Arc Rose:3::Vyse;Dizzy:2::Gekko;Flashbulb:5::Hush;Prowler:3::Fade;Seekers:3::Skye;Storm Surge:4::Harbor;Reckoning:4::Harbor'},
+ {c:'Abilities',t:'Name a smoke or ability that blocks vision',h:'Smokes and vision-blocking walls both count',a:'Sky Smoke:1::Brimstone;Dark Cover:0::Omen;Cloudburst:0::Jett;Poison Cloud:1::Viper;Toxic Screen:2:viper wall:Viper;Viper\'s Pit:2::Viper;Cyber Cage:2::Cypher;Nebula:3::Astra;Ruse:2::Clove;Cove:4::Harbor;High Tide:4::Harbor;Waveform:4::Miks;Cosmic Divide:4::Astra;Fast Lane:3::Neon;Blaze:2::Phoenix;Barrier Orb:2:sage wall:Sage;Contingency:5::Iso;Shear:4::Vyse'},
+ {c:'Abilities',t:'Name an ability that heals or restores health',h:'Revives count too',a:'Healing Orb:0::Sage;Devour:0::Reyna;Hot Hands:1::Phoenix;Regrowth:1::Skye;Resurrection:1:res|rez:Sage;Pick-Me-Up:2:pick me up:Clove;Blaze:2::Phoenix;M-Pulse:3:mpulse:Miks;Evolution:3::Veto;Run It Back:1::Phoenix;Not Dead Yet:2::Clove'},
+ {c:'Abilities',t:'Name an ability that reveals enemy positions',h:'Anything that shows where enemies are',a:'Recon Bolt:0:recon:Sova;Owl Drone:0::Sova;Hunter\'s Fury:0::Sova;Spycam:0:cam|camera:Cypher;Trapwire:1:tripwire:Cypher;Neural Theft:2::Cypher;Haunt:1::Fade;Nightfall:2::Fade;ZERO/point:3:zeropoint:KAY/O;Stealth Drone:3::Tejo'},
+ {c:'Abilities',t:'Name an ability that slows, stuns or traps enemies',h:'Slows, concussions, tethers, detains and hinders all count',a:'Slow Orb:0::Sage;Trapwire:1:tripwire:Cypher;Fault Line:2::Breach;Rolling Thunder:2::Breach;Lockdown:1::Killjoy;Trademark:2::Chamber;Tour de Force:3::Chamber;Turret:3::Killjoy;Gravity Well:3::Astra;Nova Pulse:3::Astra;Relay Bolt:2::Neon;Seize:3::Fade;Seekers:2::Skye;High Tide:4::Harbor;Storm Surge:4::Harbor;Reckoning:3::Harbor;Wingman:2::Gekko;Thrash:3::Gekko;GravNet:4:grav net:Deadlock;Sonic Sensor:4::Deadlock;Annihilation:5::Deadlock;Razorvine:4::Vyse;Special Delivery:3::Tejo;Trailblazer:3::Skye;Chokehold:4::Veto;M-Pulse:4:mpulse:Miks;Bassquake:5::Miks;Saturate:4::Waylay;Convergent Paths:4::Waylay;Displacement:4::Hush;Suspension:4::Hush'},
+ {c:'Abilities',t:'Name an ability that damages enemies',h:'Bites, bullets, blasts and burns all count',a:'Showstopper:1:rocket:Raze;Blade Storm:0:bladestorm|knives:Jett;Paint Shells:2::Raze;Incendiary:2::Brimstone;Shock Bolt:1:shock dart:Sova;Hunter\'s Fury:1::Sova;Turret:2::Killjoy;Orbital Strike:3::Brimstone;Snake Bite:2::Viper;Nanoswarm:2::Killjoy;Boom Bot:2::Raze;Blast Pack:2:satchel:Raze;Hot Hands:2::Phoenix;Blaze:2::Phoenix;Aftershock:3::Breach;Mosh Pit:3::Gekko;FRAG/ment:3:fragment:KAY/O;Overdrive:3::Neon;Guided Salvo:4::Tejo;Armageddon:6::Tejo;Annihilation:5::Deadlock;Special Delivery:4::Tejo;Trailblazer:5::Skye;Headhunter:3::Chamber;Tour de Force:3::Chamber;Razorvine:3::Vyse'},
+ {c:'Abilities',t:'Name a Sentinel ability',a:'Nanoswarm:2::Killjoy;Alarmbot:2::Killjoy;Turret:1::Killjoy;Lockdown:2::Killjoy;Trapwire:2:tripwire:Cypher;Cyber Cage:2::Cypher;Spycam:2:cam|camera:Cypher;Neural Theft:3::Cypher;Barrier Orb:1:sage wall:Sage;Slow Orb:1::Sage;Healing Orb:0::Sage;Resurrection:1:res|rez:Sage;Trademark:3::Chamber;Headhunter:3::Chamber;Rendezvous:2::Chamber;Tour de Force:3::Chamber;Barrier Mesh:4::Deadlock;Sonic Sensor:4::Deadlock;GravNet:4:grav net:Deadlock;Annihilation:6::Deadlock;Razorvine:4::Vyse;Shear:4::Vyse;Arc Rose:4::Vyse;Steel Garden:4::Vyse;Crosscut:4::Veto;Chokehold:5::Veto;Interceptor:5::Veto;Evolution:4::Veto'},
+ {c:'Abilities',t:'Name a Duelist ability',a:'Blaze:2::Phoenix;Hot Hands:2::Phoenix;Curveball:2::Phoenix;Run It Back:2::Phoenix;Heating Up:4::Phoenix;Cloudburst:2::Jett;Updraft:1::Jett;Tailwind:1::Jett;Blade Storm:1:bladestorm|knives:Jett;Drift:3::Jett;Leer:2::Reyna;Devour:1::Reyna;Dismiss:2::Reyna;Empress:1::Reyna;Soul Harvest:4::Reyna;Boom Bot:2::Raze;Blast Pack:2:satchel:Raze;Paint Shells:2::Raze;Showstopper:2:rocket:Raze;Fakeout:3::Yoru;Blindside:4::Yoru;Gatecrash:4::Yoru;Dimensional Drift:3::Yoru;Fast Lane:4::Neon;Relay Bolt:4::Neon;High Gear:4::Neon;Overdrive:4::Neon;Energy:4::Neon;Contingency:4::Iso;Undercut:4::Iso;Double Tap:5::Iso;Kill Contract:4::Iso;Saturate:4::Waylay;Lightspeed:6::Waylay;Refract:5::Waylay;Convergent Paths:5::Waylay;Flow:5::Hush;Flashbulb:6::Hush;Displacement:5::Hush;Suspension:6::Hush;Telekinesis:4::Hush'},
+ {c:'Abilities',t:'Name an Initiator ability',a:'Owl Drone:0::Sova;Shock Bolt:0:shock dart:Sova;Recon Bolt:0:recon:Sova;Hunter\'s Fury:1::Sova;Aftershock:3::Breach;Flashpoint:3::Breach;Fault Line:2::Breach;Rolling Thunder:3::Breach;Regrowth:3::Skye;Trailblazer:3::Skye;Guiding Light:2::Skye;Seekers:3::Skye;FRAG/ment:3:fragment:KAY/O;FLASH/drive:3:flashdrive:KAY/O;ZERO/point:3:zeropoint:KAY/O;NULL/cmd:3:nullcmd:KAY/O;Prowler:3::Fade;Seize:3::Fade;Haunt:3::Fade;Nightfall:3::Fade;Terror Trail:4::Fade;Mosh Pit:3::Gekko;Wingman:3::Gekko;Dizzy:3::Gekko;Thrash:4::Gekko;Globules:5::Gekko;Stealth Drone:5::Tejo;Special Delivery:4::Tejo;Guided Salvo:4::Tejo;Armageddon:4::Tejo'},
+ {c:'Abilities',t:'Name a Controller ability',a:'Stim Beacon:2::Brimstone;Incendiary:2::Brimstone;Sky Smoke:1::Brimstone;Orbital Strike:2::Brimstone;Snake Bite:2::Viper;Poison Cloud:1::Viper;Toxic Screen:1:viper wall:Viper;Viper\'s Pit:2::Viper;Fuel:4::Viper;Toxin:4::Viper;Shrouded Step:1::Omen;Paranoia:1::Omen;Dark Cover:0::Omen;From the Shadows:2::Omen;Gravity Well:4::Astra;Nova Pulse:3::Astra;Nebula:3::Astra;Stars:4::Astra;Cosmic Divide:4::Astra;Astral Form:4::Astra;Storm Surge:5::Harbor;High Tide:4::Harbor;Cove:6::Harbor;Reckoning:4::Harbor;Pick-Me-Up:3:pick me up:Clove;Meddle:3::Clove;Ruse:3::Clove;Not Dead Yet:3::Clove;M-Pulse:4:mpulse:Miks;Harmonize:5::Miks;Waveform:6::Miks;Bassquake:5::Miks'},
+ {c:'Maps',t:'Name a map',h:'Standard and Team Deathmatch maps both count',a:'Ascent:0;Bind:0;Haven:0;Split:1;Icebox:1;Breeze:2;Lotus:2;Pearl:3;Fracture:2;Sunset:3;Abyss:3;Corrode:4;District:5;Kasbah:5;Piazza:5;Drift:5;Glitch:6;Summit:5'},
+ {c:'Maps',t:'Name a real country or city a map is set in',h:'Countries and cities both count',a:'Italy:0:san marco|venice:Ascent;Japan:0:shinjuku|tokyo:Split;Morocco:0:rabat:Bind;United States:0:usa|us|america|los angeles|la|california|santa fe|new mexico:Fracture and Sunset;Bhutan:2:thimphu:Haven;Russia:1:bennett island:Icebox;India:2:karnataka|western ghats:Lotus;Portugal:2:lisbon:Pearl;France:3:normandy|mont saint michel:Corrode;Norway:4:jan mayen|sor jan:Abyss;Bermuda Triangle:4:atlantic|atlantic ocean|bermuda:Breeze;Thailand:6::Drift;China:5:tianmen|tianmen mountains:Glitch'},
+ {c:'Maps',t:'Name a map callout',h:'Any spot name players call out, on any map',a:'Mid:0;Heaven:0;Long:0;Hell:1;Short:2;Market:2;Link:1;Garage:1;Hookah:1;Spawn:2;Showers:3;Lamps:3;Tree:3;Catwalk:3:cat;Window:3;Rafters:3;Vents:2;Lobby:3;Pizza:4;Mail:3;Ramps:4:ramp;Sewer:4;Tube:4:tubes;Kitchen:4;Boba:4;Snowman:5;Nest:4;Cave:4;Arcade:4;Elbow:4;Dish:5;Mound:5;Rubble:6;Waterfall:5;Art:6;Halls:5;Dugout:5;Main:2;Cubby:4;Ropes:4:rope;Courtyard:4;Stairs:4;U-Hall:5:u hall|uhall;Truck:4;Bath:4:bathroom|baths;Boathouse:5:boat house;Wine:4;Pyramids:5:pyramid;Shop:4;Tower:5;Connector:4;Back Site:4:back;Toolshed:6:tool shed;Flowers:6;Club:5;Records:5;Restaurant:4;Secret:5;Crane:5'},
+ {c:'Cosmetics',t:'Name a weapon skin collection',a:'Prime:0;Reaver:0;Elderflame:0;Glitchpop:0;Oni:1;Sovereign:1;Ion:1;RGX 11z Pro:1:rgx;Champions:1:champions 2021|champions 2022|champions 2023|champs;Kuronami:2;Singularity:2;Spectrum:2;Araxys:2;Gaia\'s Vengeance:3:gaia;Protocol 781-A:3:protocol;Ruination:3;Forsaken:3;Origin:3;Magepunk:3;Arcane:4;Prelude to Chaos:4;BlastX:4;ChronoVoid:4;Neptune:4;Radiant Entertainment System:4;Recon:4;Sakura:5;Nebula:5;Primordium:5;Tethered Realms:5;Sentinels of Light:5;Infantry:5;Luxe:6;Avalanche:6;Wasteland:6;Prism:3;Kingdom:4;Spline:4;Prime 2.0:4:prime 2;Ego:4;Sarmad:4;Hivemind:5;Smite:5;Give Back:4;Imperium:4;Ignite:4;Tigris:5;Celestial:4;Neo Frontier:4;Overdrive:4;Silvanus:4;Undercity:4;Doodle Buds:4;Divine Swine:4;Tactifriends:5;Monarch:4;Lycan\'s Bane:4:lycan|lycans bane;Rune Stone:5;Prism II:5:prism 2;Prism III:4:prism 3;Striker:5;Soulstrife:5;Songsteel:5;Titanmail:5;Task Force 809:5:task force;Radiant Crisis 001:5:radiant crisis;VCT LOCK IN:5:lock in|lockin;Velocity:5;Winterwunderland:5;Endeavour:5;Intergrade:5;Iridian Thorn:4;Kohaku & Matsuba:5:kohaku|matsuba;Nunca Olvidados:5;Piedra del Sol:5;POLYfox:5;Crimsonbeast:5;Gravitational Uranium Neuroblaster:5:g.u.n.|gun;Cryostasis:5;Couture:5;Galleria:4;Genesis:5;Goldwing:5;Horizon:5;Hydrodip:4;Infinity:5;KTAC:5;Lightwave:4;Luna:5;Minima:5;Orion:5;Outpost:5;Red Alert:5;Reverie:6;Ruin:5;Sensation:6;Serenity:5;Snowfall:5;Spitfire:5;SplashX:5;Starlit Odyssey:5;Surge:5;Transition:5;Unstoppable:5;Venturi:6;Versus:5;Wayfinder:6;9 Lives:5:nine lives;Aero:6;Aerosol:5;Altitude:5;Aristocrat:5;Artisan:5;Black.Market:6:black market;Blush:5;Bound:5;Byteshift:5;CYRAX:5;Cavalier:5;Chromedek:5;Coalition Cobra:5;Convex:4;.EXE:5:exe;.SYS:5:sys;Composite:5;Daydreams:5;Depths:5;Digihex:5;Freehand:5;Gridcrash:5;Hue Shift:4;Jigsaw:5;Moondash:5;Nitro:5;Panoramic:5;Prohibited:5;Schema:5;Shimmer:5;Tilde:5;Varnish:5;Xenohunter:6;Abyssal:5;POLYfrog:5;Monstrocity:5'},
+ {c:'Cosmetics',t:'Name a currency, pass or store feature',a:'Valorant Points:0:vp;Battle Pass:0:bp;Night Market:0;Store:1:shop;Radianite Points:1:radianite|rp;Sprays:1:spray;Bundles:2:bundle;Gun Buddies:2:buddy|buddies;Player Cards:2:card|cards|player card;Collection:2;Kingdom Credits:3:kc;Event Pass:3;Accessories Store:5:accessories;Titles:3:title;Agent Contracts:4:contracts|contract'},
+ {c:'Esports',t:'Name a team that has played in VCT',h:'Any era counts',a:'Sentinels:0:sen;Fnatic:0:fnc;LOUD:0;100 Thieves:2:100t;Cloud9:2:c9|cloud 9;NRG:2;Paper Rex:2:prx;Team Liquid:2:liquid|tl;DRX:2;G2 Esports:3:g2;Evil Geniuses:3:eg;T1:3;Gen.G:3:geng;Leviatán:3:leviatan|lev;Team Heretics:3:heretics|th;EDward Gaming:3:edg;OpTic Gaming:3:optic;FURIA:4;KRÜ:4:kru;MIBR:3;Karmine Corp:4:karmine;Natus Vincere:4:navi;Team Vitality:4:vitality;ZETA DIVISION:3:zeta;FunPlus Phoenix:3:fpx;Gambit:4;BBL Esports:4:bbl;FUT Esports:4:fut;Giants Gaming:4:giants;KOI:4;DetonatioN FocusMe:4:dfm;Global Esports:4:ge;Acend:4;Talon Esports:6:talon;Team Secret:5;Rex Regum Qeon:6:rrq;Bilibili Gaming:5:blg;Trace Esports:5:trace;TYLOO:6'},
+ {c:'Esports',t:'Name a team that won Masters or Champions',h:'Events from 2021 to 2025',a:'Sentinels:0:sen;LOUD:0;Fnatic:0:fnc;Evil Geniuses:1:eg;EDward Gaming:1:edg;OpTic Gaming:2:optic;Gen.G:3:geng;Paper Rex:2:prx;T1:2;NRG:2;Gambit:3;FunPlus Phoenix:2:fpx;Acend:4'},
+ {c:'Esports',t:'Name a city that hosted Masters or Champions',a:'Los Angeles:0:la;Tokyo:1;Paris:1;Seoul:1;Shanghai:1;Berlin:2;Reykjavik:2:reykjavík;Madrid:2;Bangkok:2;Toronto:2;Istanbul:3;Copenhagen:3;Santiago:4'},
+ {c:'Esports',t:'Name a pro player',h:'Any era, any region',a:'TenZ:0;aspas:0;Demon1:1;yay:1;ScreaM:1;Boaster:1;Hiko:3;Sinatraa:2;Derke:3;Chronicle:3;Jinggg:2;Less:3;Sacy:2;zekken:2;Asuna:2;Leo:3;f0rsakeN:4:forsaken;something:3;ZmjjKK:3;cNed:4;nAts:3;crashies:4;Marved:3;FNS:3;Ethan:3;Boostio:3;Zellsis:4;SicK:3;ShahZaM:3;dapr:3;Wardell:3;Subroza:3;Victor:4;Alfajer:3;Jamppi:4;Sayf:5;mindfreak:4;d4v41:5;Meteor:4;Rb:5;MaKo:5;BuZz:4;stax:4;Suygetsu:4;Shao:4;Saadhak:4;benjyfishy:4;Xeppaa:4;Bang:4;s0m:5;johnqt:4;Redgar:5;Zyppan:6;Mazino:6;cauanzin:5;tuyz:4;Wo0t:4;MiniBoo:5;Keiko:6;Cryocells:6'},
+ {c:'Comms',t:'Name a word players use in comms',a:'Rotate:1;Eco:1;Plant:1;Spike:1;Lurk:2;Flank:2;Force:2:force buy;Save:2;Retake:2;Peek:2;Defuse:2;Ult:2:ultimate;Trade:3;Stack:3;Bait:3;Entry:3;Full Buy:3;Spam:4;Half Buy:4:half;Default:4;Anchor:4;Swing:3;Wide Swing:5:wide;Jiggle:5:jiggle peek;Crossfire:5;Off-angle:6:offangle;Thrifty:5;Bonus Round:6:bonus;Rush:2;Ace:2;Clutch:2;Lit:3:one hp|one shot;One-tap:3:one tap|onetap;Molly:3;Fake:3:faking;Flawless:4;Team Ace:4;Orbs:4:orb;One-way:4:one way|oneway;Pick:4;Rez:4:res;Post Plant:4:postplant;Wallbang:4:wall bang;Dink:4;Lineup:4:line up;Rat:3;Pistol Round:4:pistol;Refrag:4;Prefire:5:pre fire|pre-fire;Ninja Defuse:5:ninja;Dry Peek:4:dry;Jump Peek:4;Shoulder Peek:4:shoulder;Instalock:5:insta lock;IGL:5;Anti-eco:4:anti eco;Top Frag:5:top fragger;Bottom Frag:4:bottom fragger;NT:4:nice try;Flick:6;Counterstrafe:5:counter strafe;Exit Frag:5:exit;Tap the Spike:5:tap|tapping;Double Swing:6:double peek'},
+ {c:'Abilities',t:'Name an ability that dashes, launches or teleports you',h:'Movement abilities for the user',a:'Updraft:0::Jett;Tailwind:0::Jett;Blast Pack:1:satchel:Raze;Shrouded Step:1::Omen;High Gear:2::Neon;Gatecrash:2::Yoru;Rendezvous:2::Chamber;From the Shadows:1::Omen;Dismiss:1::Reyna;Drift:2::Jett;Lightspeed:3::Waylay;Refract:5::Waylay;Crosscut:3::Veto;Flow:4::Hush'},
+ {c:'Abilities',t:'Name an ability that puts up a wall or barrier',h:'Smoke walls, ice walls, water walls, any wall',a:'Barrier Orb:0:sage wall:Sage;Toxic Screen:0:viper wall:Viper;Blaze:0::Phoenix;High Tide:2::Harbor;Fast Lane:1::Neon;Cosmic Divide:2::Astra;Barrier Mesh:3::Deadlock;Contingency:2::Iso;Shear:2::Vyse'},
+ {c:'Abilities',t:'Name a passive ability',h:'Always on, no button needed',a:'Drift:0::Jett;Soul Harvest:0::Reyna;Astral Form:2::Astra;Heating Up:1::Phoenix;Energy:2::Neon;Terror Trail:2::Fade;Globules:2::Gekko;Telekinesis:3::Hush;Fuel:1::Viper;Toxin:2::Viper'},
+ {c:'Lore',t:'Name an organization from the lore',h:'Agencies, companies and secret groups',a:'VALORANT Protocol:0:protocol|the protocol|valorant protocol;Kingdom Corporation:0:kingdom|kingdom corp;VALORANT Legion:1:legion;Kingdom Industries:2;Scions of Hourglass:3:hourglass|scions;REALM:3;K-SEC:3:ksec;Ståljeger:4:staljeger;Atlas:4;Guardians:4:the guardians;Kingdom Defense:4;Kingdom R&D:4:kingdom research|kingdom rnd;Kingdom Shipping Company:4:kingdom shipping;Culverin:6;Sonic Collective:4;Ragged Ravens:5;IREA:5;Everett-Linde:4:everett linde;First Light Freight Company:5:flfc'},
+ {c:'Lore',t:'Name an agent who has worked for Kingdom Corporation',h:'Any Kingdom branch counts',a:'Killjoy:0:kj;Viper:0;Brimstone:0:brim;Chamber:0;Neon:1;Omen:1;Vyse:2;Hush:3'},
+ {c:'Lore',t:'Name an agent\'s home city',h:'Hometowns from the agent profiles',a:'Seoul:0::Jett;London:0::Phoenix;Baltimore:2::Brimstone;Rabat:1::Cypher;Istanbul:2::Fade;Los Angeles:2:la:Gekko;Manila:2::Neon;Accra:3::Astra;Edinburgh:2::Clove;Chongqing:3::Iso;Salvador:2:bahia:Raze;Nimbin:3::Skye;Severomorsk:2:murmansk:Sova;Guangdong:4::Hush'},
+ {c:'Lore',t:'Name a development codename for an agent or map',h:'The names they had before release',a:'Wushu:2::Jett;Sarge:2::Brimstone;Wraith:2::Omen;Vampire:2::Reyna;Hunter:2::Sova;Stealth:2::Yoru;Thorne:3::Sage;Pandemic:3::Viper;Gumshoe:3::Cypher;Clay:3::Raze;Guide:3::Skye;Rift:3::Astra;Grenadier:3::KAY/O;Deadeye:3::Chamber;Sprinter:3::Neon;BountyHunter:3:bounty hunter:Fade;Mage:3::Harbor;Aggrobot:3::Gekko;Cable:3::Deadlock;Sequoia:5::Iso;Smonk:4::Clove;Nox:5::Vyse;Cashew:4::Tejo;Terra:5::Waylay;Pine:4::Veto;Iris:4::Miks;Paprika:4::Hush;Duality:2::Bind;Triad:2::Haven;Bonsai:3::Split;Port:3::Icebox;Foxtrot:3::Breeze;Canyon:3::Fracture;Pitt:4::Pearl;Jam:4::Lotus;Juliett:4::Sunset;Infinity:4::Abyss;Rook:4::Corrode'},
+ {c:'Lore',t:'Name a weapon maker from the lore',h:'Brands that build the guns and knives',a:'Bulwark Armory:1:bulwark;Falcon Firearms:2:falcon;Kingdom Defense:2;Teknika Firearms:3:teknika;Frontier:2;Kodiak Steel:3:kodiak;K/TAC:2:ktac;Mammoth:3;Segreto:3;Connore Industries:3:connore'},
+ {c:'Agents',t:'Name an agent\'s English voice actor',h:'First or last name is enough',a:'Steve Blum:1:blum|steve:Brimstone;Ashly Burch:1:ashly|burch:Viper;Jason Marnocha:3:jason|marnocha:Omen;Eva Feiler:3:feiler:Killjoy;Nabil Elouahabi:3:elouahabi|nabil:Cypher;Aaron Vodovoz:3:aaron|vodovoz:Sova;Naomi Yang:3:naomi|yang:Sage;Afolabi Alli:3:afolabi|alli:Phoenix;Shannon Williams:2:shannon|williams:Jett;Karina Altamirano:3:altamirano|karina:Reyna;Carolina Ravassa:3:carolina|ravassa:Raze;David Menkin:3:david|menkin:Breach;Miranda O\'Hare:3:miranda|o\'hare:Skye;Daisuke Takahashi:3:daisuke|takahashi:Yoru;Effie Nkrumah:3:effie|nkrumah:Astra;Gabe Kunda:3:gabe|kunda:KAY/O;Hugo Pierre Martin:3:hugo|martin:Chamber;Vanille Velasquez:3:vanille|velasquez:Neon;Selin Çuhadaroğlu:4:cuhadaroglu|selin:Fade;Sunil Malhotra:3:malhotra|sunil:Harbor;Alejandro Antonio Ruiz:4:alejandro|ruiz:Gekko;Nora Gjestvang:4:gjestvang|nora:Deadlock;Ye Zichun:4:zichun:Iso;Isla Campbell:3:campbell|isla:Clove;Marta Svetek:4:marta|svetek:Vyse;Victor Turpin:5:turpin|victor:Tejo;Mo Rodvanich:4:rodvanich:Waylay;Bamar Kane:4:bamar|kane:Veto;Jan Kovačić:4:kovacic:Miks;Sanly Linlin:5:linlin|sanly:Hush'},
+ {c:'Maps',t:'Name a shop or brand you can spot on a map',h:'Signs, stalls and adverts all count',a:'Spike Rush:1::The Range;Kingdom Cola:2::Split;Pizzeria de Marzio:2:pizzeria:Ascent;Vini Venari:3::Ascent;Gelato la Crusca:3:gelato:Ascent;Mercato del Pesce:3:fish market:Ascent;Bar Volante:4::Ascent;Carpentiere Navale:4::Ascent;Ashraf Lanterns:3::Bind;Desmond\'s Chop Shop:3:chop shop:Breeze;The Roti Boatie:5:roti boatie:Breeze;Rudy\'s Record Shack:3:record shack:Breeze;K Tea:3:ktea:Icebox;Kingdom Shipping Company:3:kingdom shipping:Icebox;Hi Tide Comics:3:hi tide:Pearl;Odyssey:3::Pearl;Pérola Café:3:perola|perola cafe:Pearl;Museu do Multiverso:4:multiverse museum:Pearl;Vórtice Records:4:vortice:Pearl;Ilha das Flores:4::Pearl;Recanto da Sereia:4::Pearl;Pep-Pep:3:pep pep:Split;Crown Coffee:3:kcoffee:Split;Happy Store:3::Split;Friend Bank:4::Split;Scuttle Shack:4::Split;Snake Shop:4::Split;Dream Bubble:3::Sunset;Hurm Burger:3::Sunset;Bun Bun:3::Sunset;Charli\'s Churros:3:churros:Sunset;Market Mejor:3::Sunset;Paola\'s Pawn Shop:3:pawn shop:Sunset;On The Low:4::Sunset;Spin To Win:5::Sunset;Heatwave 94.5:5:heatwave:Sunset;Daytrip Skateboards:4:daytrip:Sunset;Boulangerie:4::Corrode;Cidrerie:4::Corrode;Apothicaire:4::Corrode'}
+]
+.map((q,id)=>({...q,id,ans:q.a.split(';').map(s=>{const[n,t,al,no]=s.split(':');return{n,t:+t,al:(al||'').split('|').filter(Boolean),no:no||''}})}));
+
+const $=i=>document.getElementById(i);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const fmt=n=>n.toLocaleString()+' '+U;
+function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const ALL=Q.map(q=>q.id);
+function shuffled(r,ids=ALL){ids=ids.slice();for(let i=ids.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}return ids}
+const dayNum=d=>Math.round((new Date(d+'T12:00:00')-new Date(2026,0,1,12))/864e5);
+function pickDay(d){const n=dayNum(d),per=Math.floor(Q.length/7),cyc=Math.floor(n/per),k=((n%per)+per)%per;return shuffled(rng('cycle'+cyc)).slice(k*7,k*7+7)}
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+const heart=on=>`<svg viewBox="0 0 20 22"><path d="M10 1 16 8 13 21H7L4 8Z" style="fill:${on?'var(--glow)':'#ffffff26'}"/></svg>`;
+
+let store={streak:0,last:'',hist:{},best:0,dmBest:0,runs:{inf:[],dm:[]},seen:{},set:{}};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem('radiantascent-v1')||'{}'))}catch(e){}
+store.seen=store.seen||{};store.set=store.set||{};
+if(store.tierV!==2){store.seen={};store.tierV=2}
+const save=()=>{try{localStorage.setItem('radiantascent-v1',JSON.stringify(store))}catch(e){}};
+const RM=()=>store.set.motion==='reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+TIERS.forEach(t=>t.c0=t.c);
+function applySettings(){const cb=store.set.colors==='cb';TIERS.forEach((t,i)=>t.c=cb?CB[i]:t.c0);document.body.classList.toggle('rm',store.set.motion==='reduced')}
+
+/* audio */
+let ac=null,sfx=true,music=false,mTimer=null,mStep=0,mNext=0,busS=null,busM=null;
+// two volume buses: sound effects and music, each with its own slider in Settings
+const volOf=k=>{const v=store.set[k];return v==null?(k==='sfxVol'?80:70):+v},volGain=v=>Math.pow(v/80,1.6);
+function applyVol(){if(!ac||!busS)return;const t=ac.currentTime;busS.gain.setTargetAtTime(volGain(volOf('sfxVol')),t,.03);busM.gain.setTargetAtTime(volGain(volOf('musicVol')),t,.06)}
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();busS=ac.createGain();busM=ac.createGain();busS.connect(ac.destination);busM.connect(ac.destination);busS.gain.value=volGain(volOf('sfxVol'));busM.gain.value=volGain(volOf('musicVol'))}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,d=.1,type='triangle',v=.08,when=0,bus){const a=audio();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus||busS||a.destination);o.start(t);o.stop(t+d+.02)}
+const S={
+  pop:()=>sfx&&tone(740,.07,'sine',.07),
+  tick:hi=>sfx&&tone(hi?1320:990,.04,'sine',.05),
+  wrong:()=>{if(!sfx)return;tone(220,.14,'sawtooth',.04);tone(165,.2,'sawtooth',.04,.1)},
+  win:t=>{if(!sfx)return;[659,784,988,1319].slice(0,2+Math.min(2,Math.floor(t/2))).forEach((f,i)=>tone(f*(1+t*.02),.25,'sine',.08,i*.07));if(t>=5)tone(1976,.6,'sine',.05,.3)},
+  boom:()=>{if(!sfx)return;tone(110,.45,'sawtooth',.05);tone(70,.5,'sine',.09,.05)},
+  fanfare:()=>{if(!sfx)return;[523,659,784,988,1047,1319].forEach((f,i)=>tone(f,.3,'sine',.07,i*.1))}
+};
+// original ambient synth loop: Am–F–C–G, soft pluck arpeggio, sub bass, airy hat
+const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+const LEAD=[76,0,0,74,0,72,0,0,71,0,72,0,74,0,0,0,76,0,79,0,76,0,74,0,72,0,71,0,69,0,0,0];
+const mid=n=>440*2**((n-69)/12);
+function schedule(){const a=audio();if(!a)return;const spb=60/96/2;
+  while(mNext<a.currentTime+.15){const s=mStep%32,bar=Math.floor(s/8),ch=CH[bar%4],w=Math.max(0,mNext-a.currentTime);
+    tone(mid(ch[s%3]+12),.3,'sine',.03,w,busM);
+    if(s%8===0)tone(mid(ch[0]-12),.9,'sine',.06,w,busM);
+    if(s%2===1)tone(6000,.02,'square',.004,w,busM);
+    if(LEAD[s])tone(mid(LEAD[s]),.5,'triangle',.022,w,busM);
+    mStep++;mNext+=spb}}
+function setMusic(on){music=on;clearInterval(mTimer);if(on){const a=audio();if(!a){music=false;return}mNext=a.currentTime+.05;mTimer=setInterval(schedule,40)}}
+
+S.whoosh=()=>{if(!sfx)return;const a=audio();if(!a)return;const n=a.sampleRate*.8,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(300,a.currentTime);f.frequency.exponentialRampToValueAtTime(2600,a.currentTime+.7);g.gain.value=.05;s.connect(f).connect(g).connect(busS||a.destination);s.start()};
+S.chime=()=>{if(!sfx)return;[1047,1319,1568,2093].forEach((f,i)=>tone(f,.9,'sine',.045,i*.09))};
+S.slot=i=>sfx&&tone(520+i*70,.05,'triangle',.035);
+S.type=()=>sfx&&tone(1800+Math.random()*400,.015,'square',.008);
+
+/* ================= WORLD: a dotted Earth with the map route ================= */
+const DOTS='-54.6,-71.4,-54.6,-68.5,-52.9,-72.9,-52.9,-70.1,-51.2,-74.2,-51.2,-71.5,-49.5,-75.3,-49.5,-72.7,-49.5,-70.1,-47.8,-73.7,-47.8,-71.2,-47.8,-68.6,-47.8,-66.1,-46.1,-74.6,-46.1,-72.1,-46.1,-69.7,-46.1,168.1,-44.4,-72.9,-44.4,-70.5,-44.4,-68.2,-44.4,-65.8,-44.4,169.8,-42.7,-73.6,-42.7,-71.3,-42.7,-69,-42.7,-66.7,-42.7,-64.3,-42.7,146.2,-42.7,171.6,-41,-71.9,-41,-69.6,-41,-67.4,-41,-65.1,-41,-62.9,-41,175.9,-39.3,-72.4,-39.3,-70.2,-39.3,-68,-39.3,-65.8,-39.3,-63.6,-39.3,175.9,-37.6,-72.7,-37.6,-70.6,-37.6,-68.4,-37.6,-66.3,-37.6,-64.1,-37.6,-62,-37.6,-59.8,-37.6,-57.7,-37.6,141.9,-37.6,144,-37.6,146.1,-37.6,148.3,-35.9,-70.9,-35.9,-68.8,-35.9,-66.7,-35.9,-64.6,-35.9,-62.5,-35.9,-60.4,-35.9,-58.3,-35.9,141.1,-35.9,143.2,-35.9,145.3,-35.9,147.4,-35.9,149.5,-34.2,-71.1,-34.2,-69,-34.2,-67,-34.2,-64.9,-34.2,-62.8,-34.2,-60.8,-34.2,-58.7,-34.2,-56.7,-34.2,-54.6,-34.2,19.4,-34.2,21.4,-34.2,116,-34.2,118,-34.2,138.6,-34.2,140.6,-34.2,142.7,-34.2,144.8,-34.2,146.8,-34.2,148.9,-34.2,150.9,-32.5,-71.2,-32.5,-69.1,-32.5,-67.1,-32.5,-65.1,-32.5,-63.1,-32.5,-61.1,-32.5,-59.1,-32.5,-57,-32.5,-55,-32.5,-53,-32.5,19.6,-32.5,21.6,-32.5,23.6,-32.5,25.6,-32.5,27.6,-32.5,116.3,-32.5,118.3,-32.5,120.3,-32.5,122.4,-32.5,124.4,-32.5,134.4,-32.5,136.5,-32.5,138.5,-32.5,140.5,-32.5,142.5,-32.5,144.5,-32.5,146.5,-32.5,148.6,-32.5,150.6,-30.8,-71.1,-30.8,-69.2,-30.8,-67.2,-30.8,-65.2,-30.8,-63.2,-30.8,-61.3,-30.8,-59.3,-30.8,-57.3,-30.8,-55.3,-30.8,-53.3,-30.8,-51.4,-30.8,17.9,-30.8,19.9,-30.8,21.9,-30.8,23.9,-30.8,25.8,-30.8,27.8,-30.8,29.8,-30.8,116.9,-30.8,118.8,-30.8,120.8,-30.8,122.8,-30.8,124.8,-30.8,126.8,-30.8,128.7,-30.8,130.7,-30.8,132.7,-30.8,134.7,-30.8,136.7,-30.8,138.6,-30.8,140.6,-30.8,142.6,-30.8,144.6,-30.8,146.6,-30.8,148.5,-30.8,150.5,-30.8,152.5,-29.1,-71,-29.1,-69.1,-29.1,-67.2,-29.1,-65.2,-29.1,-63.3,-29.1,-61.3,-29.1,-59.4,-29.1,-57.4,-29.1,-55.5,-29.1,-53.5,-29.1,-51.6,-29.1,-49.6,-29.1,18.4,-29.1,20.4,-29.1,22.3,-29.1,24.3,-29.1,26.2,-29.1,28.2,-29.1,30.1,-29.1,115.7,-29.1,117.7,-29.1,119.6,-29.1,121.6,-29.1,123.5,-29.1,125.5,-29.1,127.4,-29.1,129.3,-29.1,131.3,-29.1,133.2,-29.1,135.2,-29.1,137.1,-29.1,139.1,-29.1,141,-29.1,143,-29.1,144.9,-29.1,146.9,-29.1,148.8,-29.1,150.7,-29.1,152.7,-27.4,-70.9,-27.4,-68.9,-27.4,-67,-27.4,-65.1,-27.4,-63.2,-27.4,-61.3,-27.4,-59.4,-27.4,-57.5,-27.4,-55.5,-27.4,-53.6,-27.4,-51.7,-27.4,-49.8,-27.4,17.2,-27.4,19.1,-27.4,21.1,-27.4,23,-27.4,24.9,-27.4,26.8,-27.4,28.7,-27.4,30.6,-27.4,32.5,-27.4,114.9,-27.4,116.8,-27.4,118.7,-27.4,120.6,-27.4,122.5,-27.4,124.5,-27.4,126.4,-27.4,128.3,-27.4,130.2,-27.4,132.1,-27.4,134,-27.4,135.9,-27.4,137.9,-27.4,139.8,-27.4,141.7,-27.4,143.6,-27.4,145.5,-27.4,147.4,-27.4,149.3,-27.4,151.3,-25.7,-70.6,-25.7,-68.7,-25.7,-66.8,-25.7,-64.9,-25.7,-63,-25.7,-61.1,-25.7,-59.3,-25.7,-57.4,-25.7,-55.5,-25.7,-53.6,-25.7,-51.7,-25.7,-49.8,-25.7,16.2,-25.7,18.1,-25.7,20,-25.7,21.9,-25.7,23.8,-25.7,25.6,-25.7,27.5,-25.7,29.4,-25.7,31.3,-25.7,114.3,-25.7,116.2,-25.7,118.1,-25.7,120,-25.7,121.9,-25.7,123.7,-25.7,125.6,-25.7,127.5,-25.7,129.4,-25.7,131.3,-25.7,133.2,-25.7,135.1,-25.7,137,-25.7,138.8,-25.7,140.7,-25.7,142.6,-25.7,144.5,-25.7,146.4,-25.7,148.3,-25.7,150.2,-25.7,152,-24,-70.2,-24,-68.3,-24,-66.5,-24,-64.6,-24,-62.8,-24,-60.9,-24,-59,-24,-57.2,-24,-55.3,-24,-53.5,-24,-51.6,-24,-49.7,-24,-47.9,-24,15.4,-24,17.3,-24,19.1,-24,21,-24,22.8,-24,24.7,-24,26.6,-24,28.4,-24,30.3,-24,32.1,-24,34,-24,45.2,-24,47,-24,114,-24,115.9,-24,117.7,-24,119.6,-24,121.5,-24,123.3,-24,125.2,-24,127,-24,128.9,-24,130.8,-24,132.6,-24,134.5,-24,136.3,-24,138.2,-24,140.1,-24,141.9,-24,143.8,-24,145.7,-24,147.5,-24,149.4,-24,151.2,-22.3,-69.8,-22.3,-67.9,-22.3,-66.1,-22.3,-64.2,-22.3,-62.4,-22.3,-60.6,-22.3,-58.7,-22.3,-56.9,-22.3,-55.1,-22.3,-53.2,-22.3,-51.4,-22.3,-49.5,-22.3,-47.7,-22.3,-45.9,-22.3,-44,-22.3,-42.2,-22.3,14.8,-22.3,16.6,-22.3,18.4,-22.3,20.3,-22.3,22.1,-22.3,24,-22.3,25.8,-22.3,27.6,-22.3,29.5,-22.3,31.3,-22.3,33.1,-22.3,35,-22.3,44.2,-22.3,46,-22.3,47.8,-22.3,114,-22.3,115.8,-22.3,117.7,-22.3,119.5,-22.3,121.3,-22.3,123.2,-22.3,125,-22.3,126.8,-22.3,128.7,-22.3,130.5,-22.3,132.4,-22.3,134.2,-22.3,136,-22.3,137.9,-22.3,139.7,-22.3,141.5,-22.3,143.4,-22.3,145.2,-22.3,147.1,-22.3,148.9,-20.6,-69.2,-20.6,-67.4,-20.6,-65.6,-20.6,-63.8,-20.6,-62,-20.6,-60.1,-20.6,-58.3,-20.6,-56.5,-20.6,-54.7,-20.6,-52.9,-20.6,-51.1,-20.6,-49.2,-20.6,-47.4,-20.6,-45.6,-20.6,-43.8,-20.6,-42,-20.6,14.3,-20.6,16.1,-20.6,18,-20.6,19.8,-20.6,21.6,-20.6,23.4,-20.6,25.2,-20.6,27,-20.6,28.9,-20.6,30.7,-20.6,32.5,-20.6,34.3,-20.6,45.2,-20.6,47,-20.6,117.8,-20.6,119.7,-20.6,121.5,-20.6,123.3,-20.6,125.1,-20.6,126.9,-20.6,128.7,-20.6,130.6,-20.6,132.4,-20.6,134.2,-20.6,136,-20.6,137.8,-20.6,139.6,-20.6,141.5,-20.6,143.3,-20.6,145.1,-20.6,146.9,-20.6,148.7,-20.6,165.1,-18.9,-68.6,-18.9,-66.8,-18.9,-65,-18.9,-63.2,-18.9,-61.4,-18.9,-59.6,-18.9,-57.8,-18.9,-56,-18.9,-54.2,-18.9,-52.4,-18.9,-50.6,-18.9,-48.8,-18.9,-47,-18.9,-45.2,-18.9,-43.4,-18.9,-41.6,-18.9,-39.8,-18.9,14.1,-18.9,15.9,-18.9,17.7,-18.9,19.5,-18.9,21.3,-18.9,23,-18.9,24.8,-18.9,26.6,-18.9,28.4,-18.9,30.2,-18.9,32,-18.9,33.8,-18.9,35.6,-18.9,44.6,-18.9,46.4,-18.9,48.2,-18.9,121.9,-18.9,123.7,-18.9,125.5,-18.9,127.3,-18.9,129.1,-18.9,130.9,-18.9,132.7,-18.9,134.5,-18.9,136.3,-18.9,138,-18.9,139.8,-18.9,141.6,-18.9,143.4,-18.9,145.2,-17.2,-71.4,-17.2,-69.7,-17.2,-67.9,-17.2,-66.1,-17.2,-64.3,-17.2,-62.5,-17.2,-60.8,-17.2,-59,-17.2,-57.2,-17.2,-55.4,-17.2,-53.6,-17.2,-51.9,-17.2,-50.1,-17.2,-48.3,-17.2,-46.5,-17.2,-44.8,-17.2,-43,-17.2,-41.2,-17.2,-39.4,-17.2,12.2,-17.2,14,-17.2,15.8,-17.2,17.5,-17.2,19.3,-17.2,21.1,-17.2,22.9,-17.2,24.7,-17.2,26.4,-17.2,28.2,-17.2,30,-17.2,31.8,-17.2,33.6,-17.2,35.3,-17.2,37.1,-17.2,44.2,-17.2,46,-17.2,47.8,-17.2,122.5,-17.2,124.3,-17.2,126.1,-17.2,127.9,-17.2,129.6,-17.2,131.4,-17.2,133.2,-17.2,135,-17.2,136.8,-17.2,138.5,-17.2,142.1,-17.2,143.9,-17.2,145.7,-15.5,-74.2,-15.5,-72.4,-15.5,-70.6,-15.5,-68.9,-15.5,-67.1,-15.5,-65.3,-15.5,-63.6,-15.5,-61.8,-15.5,-60,-15.5,-58.3,-15.5,-56.5,-15.5,-54.7,-15.5,-53,-15.5,-51.2,-15.5,-49.5,-15.5,-47.7,-15.5,-45.9,-15.5,-44.2,-15.5,-42.4,-15.5,-40.6,-15.5,12.3,-15.5,14.1,-15.5,15.8,-15.5,17.6,-15.5,19.4,-15.5,21.1,-15.5,22.9,-15.5,24.6,-15.5,26.4,-15.5,28.2,-15.5,29.9,-15.5,31.7,-15.5,33.5,-15.5,35.2,-15.5,37,-15.5,38.8,-15.5,47.6,-15.5,49.3,-15.5,125.2,-15.5,127,-15.5,128.7,-15.5,130.5,-15.5,132.3,-15.5,134,-15.5,135.8,-15.5,142.8,-15.5,144.6,-13.8,-75,-13.8,-73.2,-13.8,-71.5,-13.8,-69.7,-13.8,-68,-13.8,-66.2,-13.8,-64.5,-13.8,-62.7,-13.8,-61,-13.8,-59.2,-13.8,-57.5,-13.8,-55.7,-13.8,-54,-13.8,-52.2,-13.8,-50.5,-13.8,-48.7,-13.8,-47,-13.8,-45.2,-13.8,-43.5,-13.8,-41.7,-13.8,-40,-13.8,12.6,-13.8,14.3,-13.8,16.1,-13.8,17.8,-13.8,19.6,-13.8,21.3,-13.8,23.1,-13.8,24.8,-13.8,26.6,-13.8,28.3,-13.8,30.1,-13.8,31.8,-13.8,33.6,-13.8,35.3,-13.8,37.1,-13.8,38.8,-13.8,40.6,-13.8,49.3,-13.8,129.8,-13.8,131.6,-13.8,133.3,-13.8,135.1,-13.8,142.1,-12.1,-75.7,-12.1,-73.9,-12.1,-72.2,-12.1,-70.5,-12.1,-68.7,-12.1,-67,-12.1,-65.3,-12.1,-63.5,-12.1,-61.8,-12.1,-60,-12.1,-58.3,-12.1,-56.6,-12.1,-54.8,-12.1,-53.1,-12.1,-51.3,-12.1,-49.6,-12.1,-47.9,-12.1,-46.1,-12.1,-44.4,-12.1,-42.6,-12.1,-40.9,-12.1,-39.2,-12.1,14.7,-12.1,16.5,-12.1,18.2,-12.1,19.9,-12.1,21.7,-12.1,23.4,-12.1,25.2,-12.1,26.9,-12.1,28.6,-12.1,30.4,-12.1,32.1,-12.1,33.9,-12.1,35.6,-12.1,37.3,-12.1,39.1,-12.1,133,-12.1,134.7,-12.1,136.4,-10.4,-78,-10.4,-76.3,-10.4,-74.6,-10.4,-72.8,-10.4,-71.1,-10.4,-69.4,-10.4,-67.7,-10.4,-65.9,-10.4,-64.2,-10.4,-62.5,-10.4,-60.7,-10.4,-59,-10.4,-57.3,-10.4,-55.6,-10.4,-53.8,-10.4,-52.1,-10.4,-50.4,-10.4,-48.6,-10.4,-46.9,-10.4,-45.2,-10.4,-43.5,-10.4,-41.7,-10.4,-40,-10.4,-38.3,-10.4,-36.5,-10.4,13.6,-10.4,15.3,-10.4,17,-10.4,18.8,-10.4,20.5,-10.4,22.2,-10.4,24,-10.4,25.7,-10.4,27.4,-10.4,29.1,-10.4,30.9,-10.4,32.6,-10.4,34.3,-10.4,36,-10.4,37.8,-10.4,39.5,-10.4,150.1,-8.7,-78.5,-8.7,-76.8,-8.7,-75.1,-8.7,-73.4,-8.7,-71.7,-8.7,-69.9,-8.7,-68.2,-8.7,-66.5,-8.7,-64.8,-8.7,-63.1,-8.7,-61.3,-8.7,-59.6,-8.7,-57.9,-8.7,-56.2,-8.7,-54.5,-8.7,-52.7,-8.7,-51,-8.7,-49.3,-8.7,-47.6,-8.7,-45.9,-8.7,-44.1,-8.7,-42.4,-8.7,-40.7,-8.7,-39,-8.7,-37.3,-8.7,-35.5,-8.7,14.3,-8.7,16.1,-8.7,17.8,-8.7,19.5,-8.7,21.2,-8.7,22.9,-8.7,24.7,-8.7,26.4,-8.7,28.1,-8.7,29.8,-8.7,31.5,-8.7,33.3,-8.7,35,-8.7,36.7,-8.7,38.4,-8.7,117.5,-8.7,121,-8.7,126.1,-8.7,141.6,-8.7,143.3,-8.7,146.8,-8.7,148.5,-7,-78.9,-7,-77.2,-7,-75.5,-7,-73.8,-7,-72.1,-7,-70.4,-7,-68.7,-7,-67,-7,-65.2,-7,-63.5,-7,-61.8,-7,-60.1,-7,-58.4,-7,-56.7,-7,-55,-7,-53.3,-7,-51.5,-7,-49.8,-7,-48.1,-7,-46.4,-7,-44.7,-7,-43,-7,-41.3,-7,-39.6,-7,-37.8,-7,-36.1,-7,13.5,-7,15.3,-7,17,-7,18.7,-7,20.4,-7,22.1,-7,23.8,-7,25.5,-7,27.2,-7,29,-7,30.7,-7,32.4,-7,34.1,-7,35.8,-7,37.5,-7,39.2,-7,107.7,-7,109.5,-7,111.2,-7,140.3,-7,142,-7,143.7,-7,145.4,-5.3,-81,-5.3,-79.3,-5.3,-77.6,-5.3,-75.9,-5.3,-74.1,-5.3,-72.4,-5.3,-70.7,-5.3,-69,-5.3,-67.3,-5.3,-65.6,-5.3,-63.9,-5.3,-62.2,-5.3,-60.5,-5.3,-58.8,-5.3,-57.1,-5.3,-55.4,-5.3,-53.7,-5.3,-52,-5.3,-50.2,-5.3,-48.5,-5.3,-46.8,-5.3,-45.1,-5.3,-43.4,-5.3,-41.7,-5.3,-40,-5.3,-38.3,-5.3,-36.6,-5.3,12.9,-5.3,14.6,-5.3,16.3,-5.3,18,-5.3,19.8,-5.3,21.5,-5.3,23.2,-5.3,24.9,-5.3,26.6,-5.3,28.3,-5.3,30,-5.3,31.7,-5.3,33.4,-5.3,35.1,-5.3,36.8,-5.3,38.5,-5.3,105.1,-5.3,139.3,-5.3,141,-5.3,142.7,-5.3,144.4,-5.3,151.2,-5.3,154.6,-3.6,-79.5,-3.6,-77.8,-3.6,-76.1,-3.6,-74.4,-3.6,-72.7,-3.6,-71,-3.6,-69.3,-3.6,-67.6,-3.6,-65.9,-3.6,-64.2,-3.6,-62.5,-3.6,-60.8,-3.6,-59.1,-3.6,-57.4,-3.6,-55.7,-3.6,-54,-3.6,-52.2,-3.6,-50.5,-3.6,-48.8,-3.6,-47.1,-3.6,-45.4,-3.6,-43.7,-3.6,-42,-3.6,-40.3,-3.6,10.8,-3.6,12.5,-3.6,14.2,-3.6,15.9,-3.6,17.6,-3.6,19.3,-3.6,21,-3.6,22.7,-3.6,24.4,-3.6,26.1,-3.6,27.8,-3.6,29.5,-3.6,31.2,-3.6,32.9,-3.6,34.6,-3.6,36.3,-3.6,38,-3.6,39.7,-3.6,102.8,-3.6,104.5,-3.6,114.7,-3.6,119.8,-3.6,121.5,-3.6,126.6,-3.6,133.4,-3.6,135.1,-3.6,136.8,-3.6,138.5,-3.6,140.2,-3.6,141.9,-3.6,143.6,-3.6,152.2,-1.9,-79.6,-1.9,-77.9,-1.9,-76.2,-1.9,-74.5,-1.9,-72.8,-1.9,-71.1,-1.9,-69.4,-1.9,-67.7,-1.9,-66,-1.9,-64.3,-1.9,-62.6,-1.9,-60.9,-1.9,-59.2,-1.9,-57.5,-1.9,-55.8,-1.9,-54.1,-1.9,-52.4,-1.9,-50.7,-1.9,-49,-1.9,-47.3,-1.9,-45.6,-1.9,10.5,-1.9,12.2,-1.9,13.9,-1.9,15.6,-1.9,17.3,-1.9,19,-1.9,20.7,-1.9,22.4,-1.9,24.1,-1.9,25.8,-1.9,27.5,-1.9,29.2,-1.9,30.9,-1.9,32.6,-1.9,34.3,-1.9,36,-1.9,37.7,-1.9,39.4,-1.9,41.1,-1.9,102.4,-1.9,104.1,-1.9,110.9,-1.9,112.6,-1.9,114.3,-1.9,116,-1.9,119.4,-1.9,121.1,-1.9,133,-1.9,138.1,-0.2,-79.7,-0.2,-78,-0.2,-76.3,-0.2,-74.6,-0.2,-72.9,-0.2,-71.2,-0.2,-69.5,-0.2,-67.8,-0.2,-66.1,-0.2,-64.4,-0.2,-62.7,-0.2,-61,-0.2,-59.3,-0.2,-57.6,-0.2,-55.9,-0.2,-54.2,-0.2,-52.5,-0.2,-50.8,-0.2,-49.1,-0.2,10.4,-0.2,12.1,-0.2,13.8,-0.2,15.5,-0.2,17.2,-0.2,18.9,-0.2,20.6,-0.2,22.3,-0.2,24,-0.2,25.7,-0.2,27.4,-0.2,29.1,-0.2,30.8,-0.2,32.5,-0.2,34.2,-0.2,35.9,-0.2,37.6,-0.2,39.3,-0.2,41,-0.2,100.5,-0.2,102.2,-0.2,110.7,-0.2,112.4,-0.2,114.1,-0.2,115.8,-0.2,127.7,1.5,-78,1.5,-76.3,1.5,-74.6,1.5,-72.9,1.5,-71.2,1.5,-69.5,1.5,-67.8,1.5,-66.1,1.5,-64.4,1.5,-62.7,1.5,-61,1.5,-59.3,1.5,-57.6,1.5,-55.9,1.5,-54.2,1.5,-52.5,1.5,-50.8,1.5,10.5,1.5,12.2,1.5,13.9,1.5,15.6,1.5,17.3,1.5,19,1.5,20.7,1.5,22.4,1.5,24.1,1.5,25.8,1.5,27.5,1.5,29.2,1.5,30.9,1.5,32.6,1.5,34.3,1.5,36,1.5,37.7,1.5,39.4,1.5,41.1,1.5,42.8,1.5,44.5,1.5,98.9,1.5,100.6,1.5,102.3,1.5,104,1.5,110.8,1.5,112.5,1.5,114.2,1.5,115.9,1.5,117.6,1.5,127.8,3.2,-76.1,3.2,-74.4,3.2,-72.7,3.2,-71,3.2,-69.3,3.2,-67.6,3.2,-65.9,3.2,-64.2,3.2,-62.5,3.2,-60.8,3.2,-59.1,3.2,-57.4,3.2,-55.7,3.2,-54,3.2,-52.3,3.2,10.7,3.2,12.4,3.2,14.1,3.2,15.8,3.2,17.5,3.2,19.2,3.2,20.9,3.2,22.6,3.2,24.3,3.2,26,3.2,27.7,3.2,29.4,3.2,31.1,3.2,32.8,3.2,34.5,3.2,36.2,3.2,37.9,3.2,39.6,3.2,41.3,3.2,43,3.2,44.8,3.2,46.5,3.2,97.5,3.2,99.2,3.2,102.6,3.2,114.6,3.2,116.3,4.9,-75.9,4.9,-74.2,4.9,-72.5,4.9,-70.8,4.9,-69.1,4.9,-67.4,4.9,-65.7,4.9,-64,4.9,-62.3,4.9,-60.6,4.9,-58.9,4.9,-57.2,4.9,-55.4,4.9,-53.7,4.9,-7.7,4.9,-2.6,4.9,6,4.9,7.7,4.9,9.4,4.9,11.1,4.9,12.8,4.9,14.5,4.9,16.2,4.9,17.9,4.9,19.6,4.9,21.3,4.9,23,4.9,24.7,4.9,26.5,4.9,28.2,4.9,29.9,4.9,31.6,4.9,33.3,4.9,35,4.9,36.7,4.9,38.4,4.9,40.1,4.9,41.8,4.9,43.5,4.9,45.2,4.9,46.9,4.9,96.4,4.9,101.5,4.9,103.2,4.9,115.2,4.9,116.9,6.6,-77.3,6.6,-75.6,6.6,-73.9,6.6,-72.2,6.6,-70.5,6.6,-68.8,6.6,-67.1,6.6,-65.3,6.6,-63.6,6.6,-61.9,6.6,-60.2,6.6,-58.5,6.6,-10.6,6.6,-8.9,6.6,-7.2,6.6,-5.4,6.6,-3.7,6.6,-2,6.6,-0.3,6.6,1.4,6.6,3.1,6.6,4.8,6.6,6.5,6.6,8.2,6.6,10,6.6,11.7,6.6,13.4,6.6,15.1,6.6,16.8,6.6,18.5,6.6,20.2,6.6,21.9,6.6,23.6,6.6,25.4,6.6,27.1,6.6,28.8,6.6,30.5,6.6,32.2,6.6,33.9,6.6,35.6,6.6,37.3,6.6,39.1,6.6,40.8,6.6,42.5,6.6,44.2,6.6,45.9,6.6,47.6,6.6,49.3,6.6,80.1,6.6,100.7,6.6,124.6,8.3,-82.1,8.3,-76.9,8.3,-75.2,8.3,-73.5,8.3,-71.8,8.3,-70,8.3,-68.3,8.3,-66.6,8.3,-64.9,8.3,-63.2,8.3,-61.5,8.3,-59.7,8.3,-11.6,8.3,-9.9,8.3,-8.2,8.3,-6.5,8.3,-4.8,8.3,-3,8.3,-1.3,8.3,0.4,8.3,2.1,8.3,3.8,8.3,5.5,8.3,7.3,8.3,9,8.3,10.7,8.3,12.4,8.3,14.1,8.3,15.9,8.3,17.6,8.3,19.3,8.3,21,8.3,22.7,8.3,24.4,8.3,26.2,8.3,27.9,8.3,29.6,8.3,31.3,8.3,33,8.3,34.7,8.3,36.5,8.3,38.2,8.3,39.9,8.3,41.6,8.3,43.3,8.3,45.1,8.3,46.8,8.3,48.5,8.3,77.7,8.3,81.1,8.3,98.3,8.3,100,8.3,124.1,8.3,125.8,10,-85.1,10,-83.3,10,-74.7,10,-73,10,-69.5,10,-67.8,10,-66.1,10,-64.3,10,-62.6,10,-14.3,10,-12.6,10,-10.8,10,-9.1,10,-7.4,10,-5.7,10,-3.9,10,-2.2,10,-0.5,10,1.3,10,3,10,4.7,10,6.4,10,8.2,10,9.9,10,11.6,10,13.3,10,15.1,10,16.8,10,18.5,10,20.2,10,22,10,23.7,10,25.4,10,27.1,10,28.9,10,30.6,10,32.3,10,34.1,10,35.8,10,37.5,10,39.2,10,41,10,42.7,10,44.4,10,46.1,10,47.9,10,49.6,10,77.2,10,78.9,10,106.6,11.7,-86.3,11.7,-84.5,11.7,-72.4,11.7,-15.1,11.7,-13.3,11.7,-11.6,11.7,-9.9,11.7,-8.1,11.7,-6.4,11.7,-4.7,11.7,-2.9,11.7,-1.2,11.7,0.6,11.7,2.3,11.7,4,11.7,5.8,11.7,7.5,11.7,9.2,11.7,11,11.7,12.7,11.7,14.4,11.7,16.2,11.7,17.9,11.7,19.6,11.7,21.4,11.7,23.1,11.7,24.9,11.7,26.6,11.7,28.3,11.7,30.1,11.7,31.8,11.7,33.5,11.7,35.3,11.7,37,11.7,38.7,11.7,40.5,11.7,42.2,11.7,50.9,11.7,76.9,11.7,78.7,11.7,99.5,11.7,103,11.7,104.7,11.7,106.5,11.7,108.2,11.7,122.1,11.7,125.5,13.4,-89.1,13.4,-87.4,13.4,-85.6,13.4,-83.9,13.4,-15.7,13.4,-14,13.4,-12.2,13.4,-10.5,13.4,-8.7,13.4,-7,13.4,-5.2,13.4,-3.5,13.4,-1.7,13.4,0,13.4,1.7,13.4,3.5,13.4,5.2,13.4,7,13.4,8.7,13.4,10.5,13.4,12.2,13.4,14,13.4,15.7,13.4,17.5,13.4,19.2,13.4,21,13.4,22.7,13.4,24.5,13.4,26.2,13.4,28,13.4,29.7,13.4,31.5,13.4,33.2,13.4,35,13.4,36.7,13.4,38.4,13.4,40.2,13.4,41.9,13.4,43.7,13.4,45.4,13.4,75.1,13.4,76.9,13.4,78.6,13.4,99.6,13.4,101.4,13.4,103.1,13.4,104.9,13.4,106.6,13.4,108.4,13.4,120.6,15.1,-92,15.1,-90.2,15.1,-88.4,15.1,-86.7,15.1,-84.9,15.1,-16.2,15.1,-14.5,15.1,-12.7,15.1,-11,15.1,-9.2,15.1,-7.4,15.1,-5.7,15.1,-3.9,15.1,-2.2,15.1,-0.4,15.1,1.4,15.1,3.1,15.1,4.9,15.1,6.6,15.1,8.4,15.1,10.2,15.1,11.9,15.1,13.7,15.1,15.4,15.1,17.2,15.1,19,15.1,20.7,15.1,22.5,15.1,24.3,15.1,26,15.1,27.8,15.1,29.5,15.1,31.3,15.1,33.1,15.1,34.8,15.1,36.6,15.1,38.3,15.1,40.1,15.1,43.6,15.1,45.4,15.1,47.1,15.1,48.9,15.1,50.7,15.1,75.3,15.1,77.1,15.1,78.8,15.1,98.2,15.1,100,15.1,101.7,15.1,103.5,15.1,105.2,15.1,107,15.1,108.8,15.1,121.1,16.8,-98.3,16.8,-96.5,16.8,-94.8,16.8,-93,16.8,-91.2,16.8,-89.4,16.8,-14.9,16.8,-13.1,16.8,-11.3,16.8,-9.5,16.8,-7.7,16.8,-6,16.8,-4.2,16.8,-2.4,16.8,-0.6,16.8,1.1,16.8,2.9,16.8,4.7,16.8,6.5,16.8,8.2,16.8,10,16.8,11.8,16.8,13.6,16.8,15.3,16.8,17.1,16.8,18.9,16.8,20.7,16.8,22.4,16.8,24.2,16.8,26,16.8,27.8,16.8,29.5,16.8,31.3,16.8,33.1,16.8,34.9,16.8,36.6,16.8,38.4,16.8,43.7,16.8,45.5,16.8,47.3,16.8,49.1,16.8,50.9,16.8,52.6,16.8,73.9,16.8,75.7,16.8,77.5,16.8,79.3,16.8,81,16.8,95.2,16.8,98.8,16.8,100.6,16.8,102.4,16.8,104.1,16.8,105.9,16.8,121.9,18.5,-102.9,18.5,-101.1,18.5,-99.3,18.5,-97.5,18.5,-95.7,18.5,-92.2,18.5,-90.4,18.5,-88.6,18.5,-77.8,18.5,-74.2,18.5,-72.4,18.5,-70.6,18.5,-68.9,18.5,-67.1,18.5,-15.1,18.5,-13.3,18.5,-11.5,18.5,-9.7,18.5,-7.9,18.5,-6.1,18.5,-4.3,18.5,-2.5,18.5,-0.7,18.5,1.1,18.5,2.8,18.5,4.6,18.5,6.4,18.5,8.2,18.5,10,18.5,11.8,18.5,13.6,18.5,15.4,18.5,17.2,18.5,19,18.5,20.8,18.5,22.6,18.5,24.4,18.5,26.2,18.5,27.9,18.5,29.7,18.5,31.5,18.5,33.3,18.5,35.1,18.5,36.9,18.5,42.3,18.5,44.1,18.5,45.9,18.5,47.7,18.5,49.5,18.5,51.3,18.5,53,18.5,54.8,18.5,74.6,18.5,76.3,18.5,78.1,18.5,79.9,18.5,81.7,18.5,83.5,18.5,94.3,18.5,96.1,18.5,97.9,18.5,99.7,18.5,101.4,18.5,103.2,18.5,105,18.5,121.2,20.2,-103.9,20.2,-102.1,20.2,-100.3,20.2,-98.5,20.2,-89.4,20.2,-87.6,20.2,-76.7,20.2,-74.9,20.2,-15.2,20.2,-13.3,20.2,-11.5,20.2,-9.7,20.2,-7.9,20.2,-6.1,20.2,-4.3,20.2,-2.5,20.2,-0.7,20.2,1.1,20.2,3,20.2,4.8,20.2,6.6,20.2,8.4,20.2,10.2,20.2,12,20.2,13.8,20.2,15.6,20.2,17.4,20.2,19.3,20.2,21.1,20.2,22.9,20.2,24.7,20.2,26.5,20.2,28.3,20.2,30.1,20.2,31.9,20.2,33.7,20.2,35.6,20.2,41,20.2,42.8,20.2,44.6,20.2,46.4,20.2,48.2,20.2,50,20.2,51.9,20.2,53.7,20.2,55.5,20.2,57.3,20.2,73.6,20.2,75.4,20.2,77.2,20.2,79,20.2,80.8,20.2,82.7,20.2,84.5,20.2,86.3,20.2,93.5,20.2,95.3,20.2,97.1,20.2,99,20.2,100.8,20.2,102.6,20.2,104.4,20.2,106.2,21.9,-104.9,21.9,-103,21.9,-101.2,21.9,-99.4,21.9,-84.7,21.9,-79.2,21.9,-16.9,21.9,-15.1,21.9,-13.3,21.9,-11.4,21.9,-9.6,21.9,-7.8,21.9,-5.9,21.9,-4.1,21.9,-2.3,21.9,-0.4,21.9,1.4,21.9,3.2,21.9,5.1,21.9,6.9,21.9,8.7,21.9,10.6,21.9,12.4,21.9,14.2,21.9,16,21.9,17.9,21.9,19.7,21.9,21.5,21.9,23.4,21.9,25.2,21.9,27,21.9,28.9,21.9,30.7,21.9,32.5,21.9,34.4,21.9,36.2,21.9,39.9,21.9,41.7,21.9,43.5,21.9,45.4,21.9,47.2,21.9,49,21.9,50.9,21.9,52.7,21.9,54.5,21.9,56.4,21.9,58.2,21.9,71,21.9,72.8,21.9,74.7,21.9,76.5,21.9,78.3,21.9,80.2,21.9,82,21.9,83.8,21.9,85.7,21.9,87.5,21.9,93,21.9,94.8,21.9,96.7,21.9,98.5,21.9,100.3,21.9,102.2,21.9,104,21.9,105.8,21.9,107.7,21.9,109.5,21.9,111.3,23.6,-105.8,23.6,-103.9,23.6,-102.1,23.6,-100.2,23.6,-98.4,23.6,-14.9,23.6,-13,23.6,-11.2,23.6,-9.3,23.6,-7.5,23.6,-5.6,23.6,-3.8,23.6,-1.9,23.6,0,23.6,1.8,23.6,3.7,23.6,5.5,23.6,7.4,23.6,9.2,23.6,11.1,23.6,12.9,23.6,14.8,23.6,16.6,23.6,18.5,23.6,20.4,23.6,22.2,23.6,24.1,23.6,25.9,23.6,27.8,23.6,29.6,23.6,31.5,23.6,33.3,23.6,35.2,23.6,38.9,23.6,40.8,23.6,42.6,23.6,44.5,23.6,46.3,23.6,48.2,23.6,50,23.6,51.9,23.6,53.8,23.6,55.6,23.6,57.5,23.6,68.6,23.6,70.4,23.6,72.3,23.6,74.2,23.6,76,23.6,77.9,23.6,79.7,23.6,81.6,23.6,83.4,23.6,85.3,23.6,87.1,23.6,89,23.6,90.9,23.6,92.7,23.6,94.6,23.6,96.4,23.6,98.3,23.6,100.1,23.6,102,23.6,103.8,23.6,105.7,23.6,107.5,23.6,109.4,23.6,111.3,23.6,113.1,23.6,115,23.6,116.8,23.6,120.5,25.3,-108.5,25.3,-106.7,25.3,-104.8,25.3,-102.9,25.3,-101,25.3,-99.1,25.3,-14.5,25.3,-12.6,25.3,-10.8,25.3,-8.9,25.3,-7,25.3,-5.1,25.3,-3.2,25.3,-1.4,25.3,0.5,25.3,2.4,25.3,4.3,25.3,6.2,25.3,8,25.3,9.9,25.3,11.8,25.3,13.7,25.3,15.6,25.3,17.4,25.3,19.3,25.3,21.2,25.3,23.1,25.3,25,25.3,26.8,25.3,28.7,25.3,30.6,25.3,32.5,25.3,34.4,25.3,38.1,25.3,40,25.3,41.9,25.3,43.8,25.3,45.6,25.3,47.5,25.3,49.4,25.3,51.3,25.3,60.7,25.3,62.6,25.3,64.4,25.3,68.2,25.3,70.1,25.3,72,25.3,73.8,25.3,75.7,25.3,77.6,25.3,79.5,25.3,81.4,25.3,83.3,25.3,85.1,25.3,87,25.3,88.9,25.3,90.8,25.3,92.7,25.3,94.5,25.3,96.4,25.3,98.3,25.3,100.2,25.3,102.1,25.3,103.9,25.3,105.8,25.3,107.7,25.3,109.6,25.3,111.5,25.3,113.3,25.3,115.2,25.3,117.1,25.3,119,27,-113.2,27,-109.4,27,-107.5,27,-105.6,27,-103.7,27,-101.8,27,-99.9,27,-98,27,-80.8,27,-12.1,27,-10.2,27,-8.3,27,-6.4,27,-4.5,27,-2.6,27,-0.7,27,1.3,27,3.2,27,5.1,27,7,27,8.9,27,10.8,27,12.7,27,14.6,27,16.5,27,18.4,27,20.3,27,22.2,27,24.2,27,26.1,27,28,27,29.9,27,31.8,27,37.5,27,39.4,27,41.3,27,43.2,27,45.1,27,47,27,49,27,54.7,27,58.5,27,60.4,27,62.3,27,64.2,27,66.1,27,68,27,69.9,27,71.9,27,73.8,27,75.7,27,77.6,27,79.5,27,81.4,27,83.3,27,85.2,27,87.1,27,89,27,90.9,27,92.8,27,94.7,27,96.7,27,98.6,27,100.5,27,102.4,27,104.3,27,106.2,27,108.1,27,110,27,111.9,27,113.8,27,115.7,27,117.6,27,119.5,28.7,-114.1,28.7,-110.2,28.7,-108.3,28.7,-106.4,28.7,-104.4,28.7,-102.5,28.7,-100.5,28.7,-98.6,28.7,-96.7,28.7,-81.2,28.7,-9.4,28.7,-7.5,28.7,-5.6,28.7,-3.6,28.7,-1.7,28.7,0.2,28.7,2.2,28.7,4.1,28.7,6.1,28.7,8,28.7,9.9,28.7,11.9,28.7,13.8,28.7,15.7,28.7,17.7,28.7,19.6,28.7,21.6,28.7,23.5,28.7,25.4,28.7,27.4,28.7,29.3,28.7,31.3,28.7,33.2,28.7,35.1,28.7,37.1,28.7,39,28.7,40.9,28.7,42.9,28.7,44.8,28.7,46.8,28.7,52.6,28.7,54.5,28.7,56.4,28.7,58.4,28.7,60.3,28.7,62.3,28.7,64.2,28.7,66.1,28.7,68.1,28.7,70,28.7,72,28.7,73.9,28.7,75.8,28.7,77.8,28.7,79.7,28.7,81.6,28.7,83.6,28.7,85.5,28.7,87.5,28.7,89.4,28.7,91.3,28.7,93.3,28.7,95.2,28.7,97.1,28.7,99.1,28.7,101,28.7,103,28.7,104.9,28.7,106.8,28.7,108.8,28.7,110.7,28.7,112.7,28.7,114.6,28.7,116.5,28.7,118.5,28.7,120.4,30.4,-115,30.4,-111,30.4,-109,30.4,-107.1,30.4,-105.1,30.4,-103.1,30.4,-101.2,30.4,-99.2,30.4,-97.2,30.4,-95.2,30.4,-93.3,30.4,-91.3,30.4,-89.3,30.4,-87.4,30.4,-85.4,30.4,-83.4,30.4,-81.5,30.4,-8.5,30.4,-6.6,30.4,-4.6,30.4,-2.6,30.4,-0.6,30.4,1.3,30.4,3.3,30.4,5.3,30.4,7.2,30.4,9.2,30.4,11.2,30.4,13.2,30.4,15.1,30.4,17.1,30.4,21,30.4,23,30.4,25,30.4,27,30.4,28.9,30.4,30.9,30.4,32.9,30.4,34.8,30.4,36.8,30.4,38.8,30.4,40.8,30.4,42.7,30.4,44.7,30.4,46.7,30.4,48.6,30.4,50.6,30.4,52.6,30.4,54.5,30.4,56.5,30.4,58.5,30.4,60.5,30.4,62.4,30.4,64.4,30.4,66.4,30.4,68.3,30.4,70.3,30.4,72.3,30.4,74.3,30.4,76.2,30.4,78.2,30.4,80.2,30.4,82.1,30.4,84.1,30.4,86.1,30.4,88.1,30.4,90,30.4,92,30.4,94,30.4,95.9,30.4,97.9,30.4,99.9,30.4,101.9,30.4,103.8,30.4,105.8,30.4,107.8,30.4,109.7,30.4,111.7,30.4,113.7,30.4,115.6,30.4,117.6,30.4,119.6,32.1,-115.8,32.1,-113.8,32.1,-111.8,32.1,-109.8,32.1,-107.8,32.1,-105.7,32.1,-103.7,32.1,-101.7,32.1,-99.7,32.1,-97.7,32.1,-95.7,32.1,-93.7,32.1,-91.7,32.1,-89.7,32.1,-87.7,32.1,-85.7,32.1,-83.7,32.1,-81.7,32.1,-7.4,32.1,-5.4,32.1,-3.4,32.1,-1.4,32.1,0.6,32.1,2.6,32.1,4.6,32.1,6.6,32.1,8.6,32.1,10.6,32.1,12.7,32.1,14.7,32.1,20.7,32.1,22.7,32.1,36.7,32.1,38.7,32.1,40.7,32.1,42.8,32.1,44.8,32.1,46.8,32.1,48.8,32.1,50.8,32.1,52.8,32.1,54.8,32.1,56.8,32.1,58.8,32.1,60.8,32.1,62.8,32.1,64.8,32.1,66.8,32.1,68.8,32.1,70.8,32.1,72.9,32.1,74.9,32.1,76.9,32.1,78.9,32.1,80.9,32.1,82.9,32.1,84.9,32.1,86.9,32.1,88.9,32.1,90.9,32.1,92.9,32.1,94.9,32.1,96.9,32.1,98.9,32.1,101,32.1,103,32.1,105,32.1,107,32.1,109,32.1,111,32.1,113,32.1,115,32.1,117,32.1,119,32.1,121,32.1,131.1,33.8,-116.6,33.8,-114.5,33.8,-112.5,33.8,-110.4,33.8,-108.4,33.8,-106.4,33.8,-104.3,33.8,-102.3,33.8,-100.2,33.8,-98.2,33.8,-96.1,33.8,-94.1,33.8,-92,33.8,-90,33.8,-87.9,33.8,-85.9,33.8,-83.8,33.8,-81.8,33.8,-79.8,33.8,-6.1,33.8,-4.1,33.8,-2,33.8,0,33.8,2.1,33.8,4.1,33.8,6.2,33.8,8.2,33.8,10.3,33.8,36.9,33.8,38.9,33.8,40.9,33.8,43,33.8,45,33.8,47.1,33.8,49.1,33.8,51.2,33.8,53.2,33.8,55.3,33.8,57.3,33.8,59.4,33.8,61.4,33.8,63.4,33.8,65.5,33.8,67.5,33.8,69.6,33.8,71.6,33.8,73.7,33.8,75.7,33.8,77.8,33.8,79.8,33.8,81.9,33.8,83.9,33.8,85.9,33.8,88,33.8,90,33.8,92.1,33.8,94.1,33.8,96.2,33.8,98.2,33.8,100.3,33.8,102.3,33.8,104.4,33.8,106.4,33.8,108.5,33.8,110.5,33.8,112.5,33.8,114.6,33.8,116.6,33.8,118.7,33.8,131,33.8,133,35.5,-119.4,35.5,-117.4,35.5,-115.3,35.5,-113.2,35.5,-111.1,35.5,-109,35.5,-106.9,35.5,-104.8,35.5,-102.7,35.5,-100.7,35.5,-98.6,35.5,-96.5,35.5,-94.4,35.5,-92.3,35.5,-90.2,35.5,-88.1,35.5,-86,35.5,-83.9,35.5,-81.9,35.5,-79.8,35.5,-77.7,35.5,-0.4,35.5,1.7,35.5,3.8,35.5,5.8,35.5,7.9,35.5,10,35.5,37.2,35.5,39.3,35.5,41.3,35.5,43.4,35.5,45.5,35.5,47.6,35.5,49.7,35.5,51.8,35.5,53.9,35.5,56,35.5,58,35.5,60.1,35.5,62.2,35.5,64.3,35.5,66.4,35.5,68.5,35.5,70.6,35.5,72.7,35.5,74.8,35.5,76.8,35.5,78.9,35.5,81,35.5,83.1,35.5,85.2,35.5,87.3,35.5,89.4,35.5,91.5,35.5,93.5,35.5,95.6,35.5,97.7,35.5,99.8,35.5,101.9,35.5,104,35.5,106.1,35.5,108.2,35.5,110.3,35.5,112.3,35.5,114.4,35.5,116.5,35.5,118.6,35.5,127,35.5,129,35.5,133.2,35.5,135.3,35.5,137.4,35.5,139.5,37.2,-120.2,37.2,-118.1,37.2,-116,37.2,-113.8,37.2,-111.7,37.2,-109.6,37.2,-107.4,37.2,-105.3,37.2,-103.2,37.2,-101,37.2,-98.9,37.2,-96.8,37.2,-94.6,37.2,-92.5,37.2,-90.4,37.2,-88.2,37.2,-86.1,37.2,-84,37.2,-81.8,37.2,-79.7,37.2,-77.6,37.2,-7.1,37.2,-5,37.2,-2.9,37.2,9.9,37.2,14.2,37.2,22.8,37.2,29.2,37.2,31.3,37.2,33.4,37.2,35.6,37.2,37.7,37.2,39.8,37.2,42,37.2,44.1,37.2,46.2,37.2,48.4,37.2,54.8,37.2,56.9,37.2,59,37.2,61.2,37.2,63.3,37.2,65.4,37.2,67.6,37.2,69.7,37.2,71.8,37.2,74,37.2,76.1,37.2,78.2,37.2,80.4,37.2,82.5,37.2,84.6,37.2,86.8,37.2,88.9,37.2,91.1,37.2,93.2,37.2,95.3,37.2,97.5,37.2,99.6,37.2,101.7,37.2,103.9,37.2,106,37.2,108.1,37.2,110.3,37.2,112.4,37.2,114.5,37.2,116.7,37.2,118.8,37.2,120.9,37.2,127.3,37.2,138,37.2,140.1,38.9,-123.2,38.9,-121,38.9,-118.8,38.9,-116.7,38.9,-114.5,38.9,-112.3,38.9,-110.1,38.9,-107.9,38.9,-105.7,38.9,-103.5,38.9,-101.4,38.9,-99.2,38.9,-97,38.9,-94.8,38.9,-92.6,38.9,-90.4,38.9,-88.3,38.9,-86.1,38.9,-83.9,38.9,-81.7,38.9,-79.5,38.9,-77.3,38.9,-7.4,38.9,-5.2,38.9,-3.1,38.9,-0.9,38.9,16.6,38.9,21,38.9,27.5,38.9,29.7,38.9,31.9,38.9,34.1,38.9,36.3,38.9,38.4,38.9,40.6,38.9,42.8,38.9,45,38.9,47.2,38.9,55.9,38.9,58.1,38.9,60.3,38.9,62.5,38.9,64.7,38.9,66.8,38.9,69,38.9,71.2,38.9,73.4,38.9,75.6,38.9,77.8,38.9,79.9,38.9,82.1,38.9,84.3,38.9,86.5,38.9,88.7,38.9,90.9,38.9,93.1,38.9,95.2,38.9,97.4,38.9,99.6,38.9,101.8,38.9,104,38.9,106.2,38.9,108.3,38.9,110.5,38.9,112.7,38.9,114.9,38.9,117.1,38.9,125.8,38.9,141.1,40.6,-124,40.6,-121.8,40.6,-119.5,40.6,-117.3,40.6,-115.1,40.6,-112.8,40.6,-110.6,40.6,-108.4,40.6,-106.1,40.6,-103.9,40.6,-101.6,40.6,-99.4,40.6,-97.2,40.6,-94.9,40.6,-92.7,40.6,-90.4,40.6,-88.2,40.6,-86,40.6,-83.7,40.6,-81.5,40.6,-79.2,40.6,-77,40.6,-74.8,40.6,-7.6,40.6,-5.4,40.6,-3.1,40.6,-0.9,40.6,14.8,40.6,17,40.6,21.5,40.6,23.7,40.6,30.5,40.6,32.7,40.6,34.9,40.6,37.2,40.6,39.4,40.6,41.7,40.6,43.9,40.6,46.1,40.6,48.4,40.6,52.9,40.6,55.1,40.6,57.3,40.6,59.6,40.6,61.8,40.6,64,40.6,66.3,40.6,68.5,40.6,70.8,40.6,73,40.6,75.2,40.6,77.5,40.6,79.7,40.6,82,40.6,84.2,40.6,86.4,40.6,88.7,40.6,90.9,40.6,93.2,40.6,95.4,40.6,97.6,40.6,99.9,40.6,102.1,40.6,104.4,40.6,106.6,40.6,108.8,40.6,111.1,40.6,113.3,40.6,115.5,40.6,117.8,40.6,120,40.6,122.3,40.6,124.5,40.6,126.7,40.6,129,40.6,140.2,42.3,-122.5,42.3,-120.2,42.3,-117.9,42.3,-115.6,42.3,-113.3,42.3,-111,42.3,-108.7,42.3,-106.4,42.3,-104.2,42.3,-101.9,42.3,-99.6,42.3,-97.3,42.3,-95,42.3,-92.7,42.3,-90.4,42.3,-88.1,42.3,-85.8,42.3,-83.5,42.3,-81.2,42.3,-78.9,42.3,-76.6,42.3,-74.3,42.3,-72,42.3,-7.6,42.3,-5.3,42.3,-3,42.3,-0.7,42.3,1.6,42.3,13.1,42.3,20,42.3,22.3,42.3,24.6,42.3,26.9,42.3,42.9,42.3,45.2,42.3,47.5,42.3,54.4,42.3,56.7,42.3,59,42.3,61.3,42.3,63.6,42.3,65.9,42.3,68.2,42.3,70.5,42.3,72.8,42.3,75.1,42.3,77.4,42.3,79.7,42.3,82,42.3,84.3,42.3,86.6,42.3,88.9,42.3,91.2,42.3,93.5,42.3,95.8,42.3,98.1,42.3,100.4,42.3,102.7,42.3,105,42.3,107.3,42.3,109.6,42.3,111.9,42.3,114.2,42.3,116.5,42.3,118.8,42.3,121.1,42.3,123.4,42.3,125.7,42.3,128,42.3,130.3,44,-123.3,44,-120.9,44,-118.6,44,-116.2,44,-113.8,44,-111.5,44,-109.1,44,-106.7,44,-104.4,44,-102,44,-99.6,44,-97.3,44,-94.9,44,-92.6,44,-90.2,44,-87.8,44,-85.5,44,-83.1,44,-80.7,44,-78.4,44,-76,44,-73.7,44,-71.3,44,-0.4,44,2,44,4.3,44,6.7,44,11.4,44,16.2,44,18.5,44,20.9,44,23.2,44,25.6,44,28,44,39.8,44,42.1,44,44.5,44,46.9,44,51.6,44,54,44,56.3,44,58.7,44,61.1,44,63.4,44,65.8,44,68.1,44,70.5,44,72.9,44,75.2,44,77.6,44,80,44,82.3,44,84.7,44,87.1,44,89.4,44,91.8,44,94.1,44,96.5,44,98.9,44,101.2,44,103.6,44,106,44,108.3,44,110.7,44,113,44,115.4,44,117.8,44,120.1,44,122.5,44,124.9,44,127.2,44,129.6,44,132,44,134.3,44,143.8,45.7,-121.6,45.7,-119.1,45.7,-116.7,45.7,-114.3,45.7,-111.8,45.7,-109.4,45.7,-107,45.7,-104.5,45.7,-102.1,45.7,-99.7,45.7,-97.2,45.7,-94.8,45.7,-92.4,45.7,-89.9,45.7,-87.5,45.7,-85.1,45.7,-82.6,45.7,-80.2,45.7,-77.8,45.7,-75.3,45.7,-72.9,45.7,-70.5,45.7,-68,45.7,-65.6,45.7,-63.2,45.7,-60.7,45.7,0.1,45.7,2.6,45.7,5,45.7,7.4,45.7,9.9,45.7,12.3,45.7,14.7,45.7,17.2,45.7,19.6,45.7,22,45.7,24.5,45.7,26.9,45.7,29.3,45.7,34.2,45.7,39.1,45.7,41.5,45.7,43.9,45.7,46.4,45.7,53.7,45.7,56.1,45.7,58.5,45.7,61,45.7,63.4,45.7,65.8,45.7,68.3,45.7,70.7,45.7,73.1,45.7,75.6,45.7,78,45.7,80.4,45.7,82.9,45.7,85.3,45.7,87.7,45.7,90.2,45.7,92.6,45.7,95.1,45.7,97.5,45.7,99.9,45.7,102.4,45.7,104.8,45.7,107.2,45.7,109.7,45.7,112.1,45.7,114.5,45.7,117,45.7,119.4,45.7,121.8,45.7,124.3,45.7,126.7,45.7,129.1,45.7,131.6,45.7,134,45.7,136.4,47.4,-122.2,47.4,-119.7,47.4,-117.2,47.4,-114.7,47.4,-112.2,47.4,-109.7,47.4,-107.2,47.4,-104.7,47.4,-102.1,47.4,-99.6,47.4,-97.1,47.4,-94.6,47.4,-92.1,47.4,-89.6,47.4,-87.1,47.4,-84.6,47.4,-82.1,47.4,-79.5,47.4,-77,47.4,-74.5,47.4,-72,47.4,-69.5,47.4,-67,47.4,-1.7,47.4,0.8,47.4,3.3,47.4,5.9,47.4,8.4,47.4,10.9,47.4,13.4,47.4,15.9,47.4,18.4,47.4,20.9,47.4,23.4,47.4,25.9,47.4,28.5,47.4,31,47.4,33.5,47.4,36,47.4,38.5,47.4,41,47.4,43.5,47.4,46,47.4,48.5,47.4,51.1,47.4,53.6,47.4,56.1,47.4,58.6,47.4,61.1,47.4,63.6,47.4,66.1,47.4,68.6,47.4,71.2,47.4,73.7,47.4,76.2,47.4,78.7,47.4,81.2,47.4,83.7,47.4,86.2,47.4,88.7,47.4,91.2,47.4,93.8,47.4,96.3,47.4,98.8,47.4,101.3,47.4,103.8,47.4,106.3,47.4,108.8,47.4,111.3,47.4,113.8,47.4,116.4,47.4,118.9,47.4,121.4,47.4,123.9,47.4,126.4,47.4,128.9,47.4,131.4,47.4,133.9,47.4,136.5,47.4,139,49.1,-125.5,49.1,-122.9,49.1,-120.3,49.1,-117.7,49.1,-115.1,49.1,-112.5,49.1,-109.9,49.1,-107.3,49.1,-104.7,49.1,-102.1,49.1,-99.5,49.1,-96.9,49.1,-94.3,49.1,-91.7,49.1,-89.1,49.1,-86.5,49.1,-83.9,49.1,-81.3,49.1,-78.7,49.1,-76.1,49.1,-73.5,49.1,-70.9,49.1,-65.8,49.1,-58,49.1,-55.4,49.1,-0.8,49.1,1.8,49.1,4.3,49.1,6.9,49.1,9.5,49.1,12.1,49.1,14.7,49.1,17.3,49.1,19.9,49.1,22.5,49.1,25.1,49.1,27.7,49.1,30.3,49.1,32.9,49.1,35.5,49.1,38.1,49.1,40.7,49.1,43.3,49.1,45.9,49.1,48.5,49.1,51.1,49.1,53.7,49.1,56.3,49.1,58.9,49.1,61.5,49.1,64.1,49.1,66.7,49.1,69.3,49.1,71.9,49.1,74.5,49.1,77,49.1,79.6,49.1,82.2,49.1,84.8,49.1,87.4,49.1,90,49.1,92.6,49.1,95.2,49.1,97.8,49.1,100.4,49.1,103,49.1,105.6,49.1,108.2,49.1,110.8,49.1,113.4,49.1,116,49.1,118.6,49.1,121.2,49.1,123.8,49.1,126.4,49.1,129,49.1,131.6,49.1,134.2,49.1,136.8,49.1,139.4,49.1,144.6,50.8,-126.2,50.8,-123.5,50.8,-120.8,50.8,-118.1,50.8,-115.4,50.8,-112.8,50.8,-110.1,50.8,-107.4,50.8,-104.7,50.8,-102,50.8,-99.3,50.8,-96.6,50.8,-93.9,50.8,-91.2,50.8,-88.5,50.8,-85.9,50.8,-83.2,50.8,-80.5,50.8,-77.8,50.8,-75.1,50.8,-72.4,50.8,-69.7,50.8,-67,50.8,-64.3,50.8,-61.7,50.8,-56.3,50.8,-2.5,50.8,0.2,50.8,2.9,50.8,5.6,50.8,8.3,50.8,11,50.8,13.7,50.8,16.4,50.8,19,50.8,21.7,50.8,24.4,50.8,27.1,50.8,29.8,50.8,32.5,50.8,35.2,50.8,37.9,50.8,40.6,50.8,43.2,50.8,45.9,50.8,48.6,50.8,51.3,50.8,54,50.8,56.7,50.8,59.4,50.8,62.1,50.8,64.8,50.8,67.5,50.8,70.1,50.8,72.8,50.8,75.5,50.8,78.2,50.8,80.9,50.8,83.6,50.8,86.3,50.8,89,50.8,91.7,50.8,94.4,50.8,97,50.8,99.7,50.8,102.4,50.8,105.1,50.8,107.8,50.8,110.5,50.8,113.2,50.8,115.9,50.8,118.6,50.8,121.3,50.8,123.9,50.8,126.6,50.8,129.3,50.8,132,50.8,134.7,50.8,137.4,50.8,140.1,50.8,142.8,52.5,-126.9,52.5,-124.1,52.5,-121.4,52.5,-118.6,52.5,-115.8,52.5,-113,52.5,-110.2,52.5,-107.4,52.5,-104.6,52.5,-101.8,52.5,-99,52.5,-96.2,52.5,-93.4,52.5,-90.6,52.5,-87.8,52.5,-85.1,52.5,-82.3,52.5,-76.7,52.5,-73.9,52.5,-71.1,52.5,-68.3,52.5,-65.5,52.5,-62.7,52.5,-59.9,52.5,-57.1,52.5,-6.9,52.5,-4.1,52.5,-1.3,52.5,1.5,52.5,7.1,52.5,9.9,52.5,12.7,52.5,15.5,52.5,18.3,52.5,21.1,52.5,23.9,52.5,26.6,52.5,29.4,52.5,32.2,52.5,35,52.5,37.8,52.5,40.6,52.5,43.4,52.5,46.2,52.5,49,52.5,51.8,52.5,54.6,52.5,57.4,52.5,60.2,52.5,63,52.5,65.7,52.5,68.5,52.5,71.3,52.5,74.1,52.5,76.9,52.5,79.7,52.5,82.5,52.5,85.3,52.5,88.1,52.5,90.9,52.5,93.7,52.5,96.5,52.5,99.3,52.5,102,52.5,104.8,52.5,107.6,52.5,110.4,52.5,113.2,52.5,116,52.5,118.8,52.5,121.6,52.5,124.4,52.5,127.2,52.5,130,52.5,132.8,52.5,135.6,52.5,138.4,52.5,141.1,52.5,157.9,54.2,-127.7,54.2,-124.8,54.2,-121.9,54.2,-119,54.2,-116.1,54.2,-113.2,54.2,-110.3,54.2,-107.3,54.2,-104.4,54.2,-101.5,54.2,-98.6,54.2,-95.7,54.2,-92.8,54.2,-89.9,54.2,-87,54.2,-84.1,54.2,-78.3,54.2,-75.4,54.2,-72.5,54.2,-69.6,54.2,-66.7,54.2,-63.8,54.2,-60.8,54.2,-57.9,54.2,-8.5,54.2,-2.7,54.2,8.9,54.2,17.6,54.2,20.5,54.2,23.4,54.2,26.3,54.2,29.2,54.2,32.2,54.2,35.1,54.2,38,54.2,40.9,54.2,43.8,54.2,46.7,54.2,49.6,54.2,52.5,54.2,55.4,54.2,58.3,54.2,61.2,54.2,64.1,54.2,67,54.2,69.9,54.2,72.8,54.2,75.7,54.2,78.7,54.2,81.6,54.2,84.5,54.2,87.4,54.2,90.3,54.2,93.2,54.2,96.1,54.2,99,54.2,101.9,54.2,104.8,54.2,107.7,54.2,110.6,54.2,113.5,54.2,116.4,54.2,119.3,54.2,122.2,54.2,125.2,54.2,128.1,54.2,131,54.2,133.9,54.2,136.8,54.2,139.7,54.2,142.6,54.2,157.1,54.2,160,55.9,-158.8,55.9,-131.5,55.9,-128.5,55.9,-125.4,55.9,-122.4,55.9,-119.4,55.9,-116.3,55.9,-113.3,55.9,-110.3,55.9,-107.2,55.9,-104.2,55.9,-101.2,55.9,-98.1,55.9,-95.1,55.9,-92.1,55.9,-89,55.9,-76.9,55.9,-73.9,55.9,-70.8,55.9,-67.8,55.9,-64.8,55.9,-61.7,55.9,-4.1,55.9,14.1,55.9,23.2,55.9,26.2,55.9,29.2,55.9,32.3,55.9,35.3,55.9,38.3,55.9,41.4,55.9,44.4,55.9,47.4,55.9,50.5,55.9,53.5,55.9,56.5,55.9,59.5,55.9,62.6,55.9,65.6,55.9,68.6,55.9,71.7,55.9,74.7,55.9,77.7,55.9,80.8,55.9,83.8,55.9,86.8,55.9,89.9,55.9,92.9,55.9,95.9,55.9,99,55.9,102,55.9,105,55.9,108.1,55.9,111.1,55.9,114.1,55.9,117.2,55.9,120.2,55.9,123.2,55.9,126.3,55.9,129.3,55.9,132.3,55.9,135.4,55.9,156.6,55.9,159.6,57.6,-132.4,57.6,-129.2,57.6,-126.1,57.6,-122.9,57.6,-119.7,57.6,-116.5,57.6,-113.4,57.6,-110.2,57.6,-107,57.6,-103.9,57.6,-100.7,57.6,-97.5,57.6,-94.3,57.6,-75.3,57.6,-72.1,57.6,-69,57.6,-65.8,57.6,-62.6,57.6,-5.5,57.6,-2.3,57.6,10.4,57.6,13.5,57.6,26.2,57.6,29.4,57.6,32.6,57.6,35.7,57.6,38.9,57.6,42.1,57.6,45.3,57.6,48.4,57.6,51.6,57.6,54.8,57.6,58,57.6,61.1,57.6,64.3,57.6,67.5,57.6,70.6,57.6,73.8,57.6,77,57.6,80.2,57.6,83.3,57.6,86.5,57.6,89.7,57.6,92.8,57.6,96,57.6,99.2,57.6,102.4,57.6,105.5,57.6,108.7,57.6,111.9,57.6,115.1,57.6,118.2,57.6,121.4,57.6,124.6,57.6,127.7,57.6,130.9,57.6,134.1,57.6,137.3,57.6,159.5,57.6,162.6,59.3,-160,59.3,-156.7,59.3,-136.7,59.3,-133.4,59.3,-130.1,59.3,-126.7,59.3,-123.4,59.3,-120.1,59.3,-116.7,59.3,-113.4,59.3,-110.1,59.3,-106.7,59.3,-103.4,59.3,-100.1,59.3,-96.8,59.3,-76.8,59.3,-73.4,59.3,-70.1,59.3,6.5,59.3,9.8,59.3,13.1,59.3,16.5,59.3,26.4,59.3,29.8,59.3,33.1,59.3,36.4,59.3,39.8,59.3,43.1,59.3,46.4,59.3,49.8,59.3,53.1,59.3,56.4,59.3,59.7,59.3,63.1,59.3,66.4,59.3,69.7,59.3,73.1,59.3,76.4,59.3,79.7,59.3,83.1,59.3,86.4,59.3,89.7,59.3,93,59.3,96.4,59.3,99.7,59.3,103,59.3,106.4,59.3,109.7,59.3,113,59.3,116.4,59.3,119.7,59.3,123,59.3,126.3,59.3,129.7,59.3,133,59.3,136.3,59.3,139.7,59.3,143,59.3,146.3,59.3,153,59.3,163,61,-162.5,61,-159,61,-155.5,61,-151.9,61,-148.4,61,-144.9,61,-141.4,61,-137.9,61,-134.4,61,-130.9,61,-127.4,61,-123.9,61,-120.4,61,-116.9,61,-113.4,61,-109.9,61,-106.4,61,-102.9,61,-99.3,61,-95.8,61,-74.8,61,-71.3,61,-46.8,61,-43.2,61,5.8,61,9.4,61,12.9,61,16.4,61,23.4,61,26.9,61,30.4,61,33.9,61,37.4,61,40.9,61,44.4,61,47.9,61,51.4,61,54.9,61,58.4,61,62,61,65.5,61,69,61,72.5,61,76,61,79.5,61,83,61,86.5,61,90,61,93.5,61,97,61,100.5,61,104,61,107.5,61,111,61,114.5,61,118.1,61,121.6,61,125.1,61,128.6,61,132.1,61,135.6,61,139.1,61,142.6,61,146.1,61,149.6,61,153.1,61,160.1,61,163.6,61,167.1,61,170.7,62.7,-161.5,62.7,-157.8,62.7,-154.1,62.7,-150.3,62.7,-146.6,62.7,-142.9,62.7,-139.2,62.7,-135.5,62.7,-131.8,62.7,-128.1,62.7,-124.4,62.7,-120.7,62.7,-117,62.7,-113.3,62.7,-109.6,62.7,-105.9,62.7,-102.2,62.7,-98.5,62.7,-94.7,62.7,-68.8,62.7,-65.1,62.7,-50.3,62.7,-46.6,62.7,-42.9,62.7,9,62.7,12.7,62.7,16.4,62.7,23.9,62.7,27.6,62.7,31.3,62.7,35,62.7,38.7,62.7,42.4,62.7,46.1,62.7,49.8,62.7,53.5,62.7,57.2,62.7,60.9,62.7,64.6,62.7,68.3,62.7,72,62.7,75.8,62.7,79.5,62.7,83.2,62.7,86.9,62.7,90.6,62.7,94.3,62.7,98,62.7,101.7,62.7,105.4,62.7,109.1,62.7,112.8,62.7,116.5,62.7,120.2,62.7,123.9,62.7,127.6,62.7,131.3,62.7,135.1,62.7,138.8,62.7,142.5,62.7,146.2,62.7,149.9,62.7,153.6,62.7,157.3,62.7,161,62.7,164.7,62.7,168.4,62.7,172.1,62.7,175.8,64.4,-160.3,64.4,-156.4,64.4,-152.5,64.4,-148.5,64.4,-144.6,64.4,-140.7,64.4,-136.7,64.4,-132.8,64.4,-128.9,64.4,-124.9,64.4,-121,64.4,-117,64.4,-113.1,64.4,-109.2,64.4,-105.2,64.4,-101.3,64.4,-97.4,64.4,-93.4,64.4,-89.5,64.4,-85.6,64.4,-81.6,64.4,-77.7,64.4,-73.8,64.4,-69.8,64.4,-65.9,64.4,-50.2,64.4,-46.2,64.4,-42.3,64.4,-18.7,64.4,12.8,64.4,16.7,64.4,20.7,64.4,24.6,64.4,28.5,64.4,32.5,64.4,40.3,64.4,44.3,64.4,48.2,64.4,52.1,64.4,56.1,64.4,60,64.4,63.9,64.4,67.9,64.4,71.8,64.4,75.7,64.4,79.7,64.4,83.6,64.4,87.5,64.4,91.5,64.4,95.4,64.4,99.3,64.4,103.3,64.4,107.2,64.4,111.1,64.4,115.1,64.4,119,64.4,122.9,64.4,126.9,64.4,130.8,64.4,134.8,64.4,138.7,64.4,142.6,64.4,146.6,64.4,150.5,64.4,154.4,64.4,158.4,64.4,162.3,64.4,166.2,64.4,170.2,64.4,174.1,66.1,-167.4,66.1,-163.2,66.1,-159,66.1,-154.8,66.1,-150.6,66.1,-146.4,66.1,-142.2,66.1,-138,66.1,-133.8,66.1,-129.6,66.1,-125.5,66.1,-121.3,66.1,-117.1,66.1,-112.9,66.1,-108.7,66.1,-104.5,66.1,-100.3,66.1,-96.1,66.1,-91.9,66.1,-87.7,66.1,-83.5,66.1,-79.3,66.1,-75.1,66.1,-70.9,66.1,-66.7,66.1,-62.5,66.1,-58.3,66.1,-54.1,66.1,-49.9,66.1,-45.7,66.1,-41.5,66.1,-37.3,66.1,-33.1,66.1,-28.9,66.1,-24.7,66.1,-20.5,66.1,-16.4,66.1,-12.2,66.1,-8,66.1,-3.8,66.1,0.4,66.1,4.6,66.1,8.8,67.8,-175.5,67.8,-171,67.8,-166.5,67.8,-162,67.8,-157.5,67.8,-153,67.8,-148.5,67.8,-144,67.8,-139.5,67.8,-135,67.8,-130.5,67.8,-126,67.8,-121.5,67.8,-117,67.8,-112.5,67.8,-108,67.8,-103.5,67.8,-99,67.8,-94.5,67.8,-90,67.8,-85.5,67.8,-81,67.8,-76.5,67.8,-72,67.8,-67.5,67.8,-63,67.8,-58.5,67.8,-54,67.8,-49.5,67.8,-45,67.8,-40.5,67.8,-36,67.8,-31.5,67.8,-27,67.8,-22.5,67.8,-18,67.8,-13.5,67.8,-9,67.8,-4.5,67.8,0,67.8,4.5,67.8,9,67.8,13.5,69.5,-160.6,69.5,-155.7,69.5,-150.9,69.5,-146,69.5,-141.2,69.5,-131.5,69.5,-126.6,69.5,-121.7,69.5,-112,69.5,-107.2,69.5,-97.5,69.5,-92.6,69.5,-82.9,69.5,-73.2,69.5,-68.4,69.5,-53.8,69.5,-48.9,69.5,-44.1,69.5,-39.2,69.5,-34.4,69.5,-29.5,69.5,-24.7,69.5,19,69.5,23.9,69.5,28.7,69.5,62.7,69.5,67.6,69.5,72.4,69.5,77.3,69.5,82.1,69.5,87,69.5,91.8,69.5,96.7,69.5,101.5,69.5,106.4,69.5,111.3,69.5,116.1,69.5,121,69.5,125.8,69.5,130.7,69.5,135.5,69.5,140.4,69.5,145.2,69.5,150.1,69.5,154.9,69.5,159.8,69.5,164.7,69.5,174.4,71.2,-180,71.2,-122,71.2,-116.7,71.2,-111.4,71.2,-106.1,71.2,-95.6,71.2,-85,71.2,-79.8,71.2,-74.5,71.2,-48.1,71.2,-42.8,71.2,-37.6,71.2,-32.3,71.2,-27,71.2,-11.2,71.2,-5.9,71.2,-0.6,71.2,4.6,71.2,9.9,71.2,15.2,71.2,20.5,71.2,25.7,71.2,31,71.2,36.3,71.2,41.6,71.2,46.8,71.2,52.1,71.2,57.4,71.2,62.7,71.2,67.9,71.2,73.2,71.2,78.5,71.2,83.8,71.2,89,71.2,94.3,71.2,99.6,71.2,104.9,71.2,110.1,71.2,115.4,71.2,120.7,71.2,126,71.2,136.5,71.2,141.8,71.2,147.1,72.9,-122.2,72.9,-116.4,72.9,-99.1,72.9,-93.3,72.9,-87.5,72.9,-81.7,72.9,-52.8,72.9,-47,72.9,-41.2,72.9,-35.5,72.9,-29.7,72.9,-23.9,72.9,85.9,72.9,91.7,72.9,97.5,72.9,103.3,72.9,109.1,72.9,114.9,72.9,120.6,72.9,126.4,74.6,-90.4,74.6,-84,74.6,-52,74.6,-45.6,74.6,-39.2,74.6,-32.8,74.6,-26.4,74.6,-20,74.6,56.9,74.6,88.9,74.6,95.3,74.6,101.7,74.6,108.1,76.3,-115.4,76.3,-101,76.3,-65.2,76.3,-58,76.3,-50.8,76.3,-43.6,76.3,-36.4,76.3,-29.3,76.3,-22.1,76.3,64,76.3,99.9,76.3,107.1,78,-81.9,78,-65.5,78,-57.4,78,-49.2,78,-41,78,-32.8,78,-24.6,78,16.2,79.7,-95,79.7,-78,79.7,-61,79.7,-52.5,79.7,-44,79.7,-35.5,79.7,-27,79.7,-18.5,79.7,15.5,79.7,24,81.4,-86.5,81.4,-78,81.4,-69.5,81.4,-61,81.4,-52.5,81.4,-44,81.4,-35.5,81.4,-27,81.4,-18.5'.split(',').map(Number);
+const RAD=Math.PI/180;
+const G={cv:$('world'),w:0,h:0,dpr:1,cx:0,cy:0,R:200,zoom:1,lon0:-10*RAD,lat0:22*RAD,alt:0,disp:0,view:'home',ripples:[],bursts:[],stars:[],motes:[],spark:[],mx:0,my:0,pmx:0,pmy:0,drag:null,hold:0,bg:null,low:false,last:0,spin:0,q:1,ft:16,slow:0,tw:{from:0,to:0,t0:0,d:1},sky:null,skyT:0,sp:null,spK:''};
+G.ctx=G.cv.getContext('2d');
+const D=[];for(let i=0;i<DOTS.length;i+=2){const la=DOTS[i]*RAD,lo=DOTS[i+1]*RAD;D.push([Math.sin(la),Math.cos(la),lo])}
+CP.forEach(c=>{c.la=c.lat*RAD;c.lo=c.lon*RAD;c.v=[Math.cos(c.la)*Math.cos(c.lo),Math.cos(c.la)*Math.sin(c.lo),Math.sin(c.la)]});
+const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const angLerp=(a,b,k)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*k};
+function slerp(a,b,t){const dot=clamp(a[0]*b[0]+a[1]*b[1]+a[2]*b[2],-1,1),om=Math.acos(dot);if(om<1e-4)return a;const s=Math.sin(om),k1=Math.sin((1-t)*om)/s,k2=Math.sin(t*om)/s;return[a[0]*k1+b[0]*k2,a[1]*k1+b[1]*k2,a[2]*k1+b[2]*k2]}
+const toLL=v=>[Math.asin(clamp(v[2],-1,1)),Math.atan2(v[1],v[0])];
+function posAt(alt){alt=clamp(alt,0,ALTMAX);let i=0;while(i<CP.length-2&&alt>=CP[i+1].a)i++;const A=CP[i],B=CP[i+1],f=clamp((alt-A.a)/(B.a-A.a),0,1);const v=slerp(A.v,B.v,f);const[la,lo]=toLL(v);return{la,lo,lift:Math.sin(Math.PI*f)*.14,i,f}}
+function proj(la,lo,lift=0){const sl=Math.sin(la),cl=Math.cos(la),dl=lo-G.lon0,cd=Math.cos(dl),s0=Math.sin(G.lat0),c0=Math.cos(G.lat0);
+  const z=s0*sl+c0*cl*cd,x=cl*Math.sin(dl),y=c0*sl-s0*cl*cd,r=G.R*G.zoom*(1+lift);return{x:G.cx+x*r,y:G.cy-y*r,z,nx:x*(1+lift),ny:y*(1+lift)}}
+const visible=p=>p.z>0||p.nx*p.nx+p.ny*p.ny>1.0;
+function sizeWorld(){
+  const w=innerWidth,h=innerHeight,dpr=Math.min(G.q?1.5:1,devicePixelRatio||1);Object.assign(G,{dpr,w,h});G.cv.width=Math.round(w*dpr);G.cv.height=Math.round(h*dpr);
+  if(w>1100){G.cx=w*.77;G.cy=h*.54;G.R=Math.min(h*.38,w*.23)}else if(w>700){G.cx=w*.78;G.cy=h*.62;G.R=Math.min(h*.36,w*.34)}else{G.cx=w*.7;G.cy=h*.86;G.R=w*.62}
+  const n=Math.round(w*h/(G.q?5200:8000));G.stars=[[],[],[],[],[],[]];for(let i=0;i<n;i++)G.stars[i%6].push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.6,z:.3+Math.random()*.9});
+  G.motes=Array.from({length:Math.round(w/(G.q?30:55))},()=>({x:Math.random()*w,y:Math.random()*h,v:.1+Math.random()*.35,r:.8+Math.random()*1.8,z:.4+Math.random()*1.1}));
+  G.sky=document.createElement('canvas');G.sky.width=Math.ceil(w/4);G.sky.height=Math.ceil(h/4);G.skyT=-1e9;
+}
+// the backdrop is soft, so it is painted at quarter size a dozen times a second and scaled up
+function drawSky(now){const s=G.sky,c=s.getContext('2d'),w=s.width,h=s.height,A=TH.a,B=TH.b,t=RM()?0:now/1000;
+  const g=c.createLinearGradient(0,0,w*.3,h);g.addColorStop(0,'#0d0a12');g.addColorStop(.6,'#150f1b');g.addColorStop(1,'#1d1320');c.globalCompositeOperation='source-over';c.fillStyle=g;c.fillRect(0,0,w,h);
+  const neb=(x,y,r,cc,al)=>{const rg=c.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,col(cc,al));rg.addColorStop(1,col(cc,0));c.fillStyle=rg;c.fillRect(0,0,w,h)};
+  c.globalCompositeOperation='lighter';
+  neb(w*(.82+.05*Math.sin(t*.11)),h*(.18+.06*Math.cos(t*.09)),w*.42,A,.2);neb(w*(.3+.07*Math.cos(t*.07)),h*(.98+.04*Math.sin(t*.13)),w*.5,B,.17);neb(w*(.6+.06*Math.sin(t*.05+2)),h*(.6+.08*Math.sin(t*.08)),w*.36,mix(A,B,.5),.1);
+  c.globalCompositeOperation='source-over';
+  for(let i=0;i<5;i++){c.save();c.translate(w*(.2+i*.2),-h*.1);c.rotate(.5);const lg=c.createLinearGradient(-15,0,15,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,255,255,.02)');lg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=lg;c.fillRect(-15,0,30,h*1.6);c.restore()}
+}
+function glowSprite(){const key=TH.h1;if(G.spK===key)return G.sp;const s=G.sp||document.createElement('canvas');s.width=s.height=48;const c=s.getContext('2d'),MC=mix(TH.a,[255,255,255],.5),g=c.createRadialGradient(24,24,0,24,24,24);
+  g.addColorStop(0,col([255,255,255],1));g.addColorStop(.18,col(MC,.9));g.addColorStop(.45,col(TH.a,.28));g.addColorStop(1,col(TH.a,0));c.clearRect(0,0,48,48);c.fillStyle=g;c.fillRect(0,0,48,48);G.sp=s;G.spK=key;return s}
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,damp=(rate,dt)=>1-Math.pow(rate,dt/1000);
+function viewTarget(dt){
+  const user=performance.now()<G.hold;
+  if(G.view==='play'){const p=posAt(G.disp);if(!user){const k=damp(.12,dt);G.lon0=angLerp(G.lon0,p.lo,k);G.lat0=lerp(G.lat0,clamp(p.la*.7,-.1,.75),k)}G.zoom=lerp(G.zoom,1.22,damp(.09,dt))}
+  else{if(!user&&!RM()){G.lon0+=dt/1000*(G.view==='end'?.06:.1);G.lat0=lerp(G.lat0,.38,damp(.3,dt))}G.zoom=lerp(G.zoom,G.view==='end'?1.02:1,damp(.09,dt))}
+}
+// palette: the canvas blends every frame; the page's accent changes once per map and CSS eases it
+function theme(now,dt){const zi=G.view==='home'?Math.floor(now/9000)%CP.length:zoneAt(G.disp),Z=CP[zi],k=damp(.35,dt);
+  TH.a=mix(TH.a,hexRgb(Z.c1),k);TH.b=mix(TH.b,hexRgb(Z.c2),k);TH.h1=Z.c1;TH.h2=Z.c2;
+  if(TH.zi!==zi){TH.zi=zi;const r=document.documentElement.style;r.setProperty('--glow',Z.c1);r.setProperty('--glow2',Z.c2)}}
+function frame(now){const dt=Math.min(50,now-(G.last||now));G.last=now;const rm=RM();theme(now,dt);
+  // smooth flight: each climb is an eased tween instead of a snap
+  if(G.alt!==G.tw.to)G.tw={from:G.disp,to:G.alt,t0:now,d:clamp(900+Math.abs(G.alt-G.disp)*1.2,1100,2600)};
+  G.disp=rm?G.alt:G.tw.from+(G.tw.to-G.tw.from)*ease(clamp((now-G.tw.t0)/G.tw.d,0,1));
+  viewTarget(dt);const pk=damp(.05,dt);G.pmx=lerp(G.pmx,G.mx,pk);G.pmy=lerp(G.pmy,G.my,pk);
+  // if the device can't keep up, drop to a lighter canvas once
+  if(!document.hidden&&dt>0){G.ft=G.ft*.95+dt*.05;if(G.q&&now>4000&&G.ft>27&&++G.slow>90){G.q=0;sizeWorld()}else if(G.ft<=27)G.slow=0}
+  draw(now,rm,dt);requestAnimationFrame(frame)}
+function draw(now,rm,dt){
+  const {ctx:c,w,h,dpr}=G,R=G.R*G.zoom,ox=-G.pmx*10,oy=-G.pmy*8,A=TH.a,B=TH.b,f=(dt||16.7)/16.7;
+  if(now-G.skyT>80){G.skyT=now;drawSky(now)}
+  c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true;c.drawImage(G.sky,0,0,w,h);
+  c.fillStyle='#fff';G.stars.forEach((grp,b)=>{c.globalAlpha=.2+.55*Math.abs(Math.sin(now/1300+b*1.1));c.beginPath();for(const s of grp)c.rect(s.x*w-G.pmx*6*s.z,s.y*h-G.pmy*5*s.z,s.r*s.z,s.r*s.z);c.fill()});c.globalAlpha=1;
+  c.save();c.translate(ox,oy);const cx=G.cx,cy=G.cy;
+  // atmosphere + ocean
+  const ag=c.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.32);ag.addColorStop(0,col(A,.42));ag.addColorStop(.35,col(B,.14));ag.addColorStop(1,col(A,0));c.fillStyle=ag;c.beginPath();c.arc(cx,cy,R*1.32,0,7);c.fill();
+  const og=c.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);og.addColorStop(0,col(mix([46,58,66],A,.22),1));og.addColorStop(.55,col(mix([22,30,36],A,.1),1));og.addColorStop(1,'#0b0f13');c.fillStyle=og;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+  // graticule
+  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;c.beginPath();
+  for(let lo=-180;lo<180;lo+=30){let on=false;for(let la=-80;la<=80;la+=5){const p=proj(la*RAD,lo*RAD);if(p.z>0){on?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);on=true}else on=false}}
+  for(let la=-60;la<=60;la+=30){let on=false;for(let lo=-180;lo<=180;lo+=5){const p=proj(la*RAD,lo*RAD);if(p.z>0){on?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);on=true}else on=false}}
+  c.stroke();
+  // land dots: one pass, four depth shades
+  const s0=Math.sin(G.lat0),c0=Math.cos(G.lat0),ds=Math.max(1.2,R/170),P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()];
+  for(let i=0;i<D.length;i++){const d=D[i],dl=d[2]-G.lon0,cd=Math.cos(dl),z=s0*d[0]+c0*d[1]*cd;if(z<=0)continue;const x=cx+d[1]*Math.sin(dl)*R,y=cy-(c0*d[0]-s0*d[1]*cd)*R,r=ds*(.55+.45*z);P[z<.25?0:z<.5?1:z<.75?2:3].rect(x-r/2,y-r/2,r,r)}
+  const LC=mix([246,236,220],A,.5);for(let k=0;k<4;k++){c.fillStyle=col(k<2?LC:mix(LC,[255,255,255],(k-1)*.3),[.26,.48,.74,.95][k]);c.fill(P[k])}
+  const rg=c.createRadialGradient(cx,cy,R*.82,cx,cy,R);rg.addColorStop(0,col(A,0));rg.addColorStop(1,col(A,.38));c.fillStyle=rg;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+  // route: a soft wide stroke under a crisp one (no shadow blur)
+  const legPath=(L,M,t1)=>{const p2=new Path2D();let on=false;const n=40;for(let i=0;i<=n;i++){const t=i/n*t1,[la,lo]=toLL(slerp(L.v,M.v,t)),p=proj(la,lo,Math.sin(Math.PI*t)*.14);if(visible(p)){on?p2.lineTo(p.x,p.y):p2.moveTo(p.x,p.y);on=true}else on=false}return p2};
+  const glowLine=(p2,cc)=>{c.strokeStyle=cc;c.globalAlpha=.22;c.lineWidth=8;c.stroke(p2);c.globalAlpha=1;c.lineWidth=2.4;c.stroke(p2)};
+  const cur=posAt(G.disp);c.lineCap='round';
+  for(let i=0;i<CP.length-1;i++){if(i<cur.i)glowLine(legPath(CP[i],CP[i+1],1),CP[i+1].c1);else if(i===cur.i){if(cur.f>0)glowLine(legPath(CP[i],CP[i+1],cur.f),CP[i+1].c1);c.setLineDash([3,7]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.2;c.stroke(legPath(CP[i],CP[i+1],1));c.setLineDash([])}}
+  // pins + labels
+  c.font='600 12px "Chakra Petch",sans-serif';c.textBaseline='middle';const boxes=[],small=G.w<700;
+  CP.forEach((Z,i)=>{const p=proj(Z.la,Z.lo);if(p.z<=0)return;const got=G.disp>=Z.a-.5,next=i===cur.i+1,a=clamp(p.z*1.6,0,1);c.globalAlpha=a;
+    if(got){c.fillStyle=Z.c1;c.globalAlpha=a*.25;c.beginPath();c.arc(p.x,p.y,9,0,7);c.fill();c.globalAlpha=a;c.beginPath();c.arc(p.x,p.y,4.5,0,7);c.fill();c.strokeStyle=Z.c1;c.globalAlpha=a*.55;c.lineWidth=1;c.beginPath();c.arc(p.x,p.y,10+2*Math.sin(now/500+i),0,7);c.stroke();c.globalAlpha=a}
+    else{c.strokeStyle=next?Z.c1:'rgba(255,255,255,.55)';c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,4,0,7);c.stroke();if(next){c.globalAlpha=a*(.5+.5*Math.sin(now/300));c.beginPath();c.arc(p.x,p.y,10,0,7);c.stroke();c.globalAlpha=a}}
+    const lbl=Z.n.toUpperCase(),tw=c.measureText(lbl).width,bx={x:p.x+12,y:p.y-8,w:tw,h:16};
+    if(p.z>.2&&(!small||next)&&!boxes.some(b=>bx.x<b.x+b.w+6&&bx.x+bx.w+6>b.x&&bx.y<b.y+b.h&&bx.y+bx.h>b.y)){boxes.push(bx);c.fillStyle=got?'#ffffff':next?Z.c1:'rgba(255,255,255,.6)';c.fillText(lbl,bx.x,p.y)}c.globalAlpha=1});
+  // orb
+  const op=proj(cur.la,cur.lo,cur.lift);if(visible(op)){const pul=1+.1*Math.sin(now/280),orr=26*pul;const g2=c.createRadialGradient(op.x,op.y,0,op.x,op.y,orr);g2.addColorStop(0,'#ffffff');g2.addColorStop(.25,'rgba(255,255,255,.95)');g2.addColorStop(.5,G.low?'rgba(255,122,138,.55)':col(A,.65));g2.addColorStop(1,col(A,0));c.fillStyle=g2;c.beginPath();c.arc(op.x,op.y,orr,0,7);c.fill()}
+  // arrival ripples and checkpoint bursts
+  G.ripples=G.ripples.filter(r=>{const a=(now-r.t)/1400;if(a>1)return false;const p=proj(r.la,r.lo);if(p.z>0){const e=1-Math.pow(1-a,3);c.strokeStyle=`rgba(255,255,255,${(1-a)*.8})`;c.lineWidth=1.6;c.beginPath();c.arc(p.x,p.y,8+e*70,0,7);c.stroke();c.beginPath();c.arc(p.x,p.y,5+e*40,0,7);c.stroke()}return true});
+  G.bursts=G.bursts.filter(r=>{const a=(now-r.t)/2200;if(a>1)return false;const p=proj(r.la,r.lo);if(p.z<=0)return true;c.save();c.translate(p.x,p.y);c.rotate(now/3000);const al=Math.sin(a*Math.PI)*.5,L=R*.75,lg=c.createLinearGradient(0,0,0,-L);lg.addColorStop(0,col(A,al*.8));lg.addColorStop(1,col(A,0));c.fillStyle=lg;c.beginPath();for(let i=0;i<14;i++){c.rotate(Math.PI*2/14);c.moveTo(-2,0);c.lineTo(-20,-L);c.lineTo(20,-L);c.lineTo(2,0)}c.fill();c.restore();return true});
+  c.restore();
+  // drifting motes + pointer sparks, drawn as one cached glow sprite each
+  const sp=glowSprite();
+  for(const m of G.motes){if(!rm){m.y-=m.v*m.z*f;if(m.y<-10){m.y=h+10;m.x=Math.random()*w}}const r=m.r*m.z*4;c.globalAlpha=.32*m.z;c.drawImage(sp,m.x-G.pmx*20*m.z-r/2,m.y-G.pmy*12*m.z-r/2,r,r)}
+  G.spark=G.spark.filter(p=>{p.l-=.025*f;if(p.l<=0)return false;p.x+=p.vx*f;p.y+=p.vy*f;p.vy+=.02*f;const r=9*p.l;c.globalAlpha=p.l;c.drawImage(sp,p.x-r/2,p.y-r/2,r,r);return true});
+  c.globalAlpha=1;
+}
+G.cv.addEventListener('pointerdown',e=>{G.drag={x:e.clientX,y:e.clientY,lon:G.lon0,lat:G.lat0};G.cv.classList.add('dragging');G.cv.setPointerCapture(e.pointerId);if(!RM())for(let i=0;i<8;i++)G.spark.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*4,vy:(Math.random()-.8)*4,l:1})});
+G.cv.addEventListener('pointermove',e=>{if(!G.drag)return;const k=1/(G.R*G.zoom);G.lon0=G.drag.lon-(e.clientX-G.drag.x)*k;G.lat0=clamp(G.drag.lat+(e.clientY-G.drag.y)*k,-1.2,1.2);G.hold=performance.now()+2500});
+const endDrag=()=>{G.drag=null;G.cv.classList.remove('dragging')};G.cv.addEventListener('pointerup',endDrag);G.cv.addEventListener('pointercancel',endDrag);
+addEventListener('pointermove',e=>{G.mx=e.clientX/G.w-.5;G.my=e.clientY/G.h-.5;if(!RM()&&e.pointerType==='mouse'&&!G.drag&&Math.random()<.4)G.spark.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.2,vy:-Math.random()*1.2,l:1})});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{sizeWorld();railSize()},150)});
+function climbTo(alt,fx){
+  const before=G.alt;G.alt=alt;if(!fx){rail();return}
+  const z0=zoneAt(before),z1=zoneAt(alt);if(alt>before)S.whoosh();
+  const land=clamp(900+Math.abs(alt-G.disp)*1.2,1100,2600);
+  setTimeout(()=>{const p=posAt(alt);G.ripples.push({la:p.la,lo:p.lo,t:performance.now()});
+    if(z1>z0){const Z=CP[z1];G.bursts.push({la:Z.la,lo:Z.lo,t:performance.now()});zoneCard(Z);S.chime()}},RM()?0:land);
+  rail();
+}
+let zTO;function zoneCard(Z){if(G.view==='end'&&innerWidth<=900)return;$('zAlt').textContent=Z.a.toLocaleString()+' '+U+' · checkpoint '+(CP.indexOf(Z)+1)+' of '+CP.length;$('zName').textContent=Z.n;$('zCity').textContent=Z.city;$('zText').textContent=Z.d;$('zone').classList.add('show');clearTimeout(zTO);zTO=setTimeout(()=>$('zone').classList.remove('show'),4200)}
+const railPos=a=>{let i=0;while(i<CP.length-2&&a>=CP[i+1].a)i++;const f=clamp((a-CP[i].a)/(CP[i+1].a-CP[i].a),0,1);return(i+f)/(CP.length-1)*100};
+function railBuild(){$('railZones').innerHTML=CP.map((Z,i)=>`<div class="zt" data-i="${i}" style="bottom:${railPos(Z.a)}%;--mc:${Z.c1}"><i></i>${esc(Z.n)}<b>${Z.a.toLocaleString()}</b></div>`).join('');
+  $('railFill').style.backgroundImage=`linear-gradient(to top,${CP.map(Z=>`${Z.c1} ${railPos(Z.a)}%`).join(',')})`}
+function railSize(){railPlace(G.alt)}
+let railShown=0,railRaf;
+function railPlace(a){const p=railPos(a),H=$('rail').clientHeight;$('railBadge').style.transform=`translateY(calc(50% - ${p/100*H}px))`;$('railFill').style.clipPath=`inset(${100-p}% -10px 0 -10px)`}
+function rail(){const a=G.alt;railPlace(a);$('railZone').textContent=CP[zoneAt(a)].n;
+  const zi=zoneAt(a);document.querySelectorAll('#railZones .zt').forEach(el=>{el.classList.toggle('got',a>=CP[+el.dataset.i].a);el.classList.toggle('here',+el.dataset.i===zi)});
+  cancelAnimationFrame(railRaf);const from=railShown,t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/1500);railShown=Math.round(lerp(from,a,1-(1-k)**3));$('railAlt').textContent=railShown.toLocaleString();if(k<1)railRaf=requestAnimationFrame(step)};railRaf=requestAnimationFrame(step)}
+
+/* ================= FX ================= */
+function banner(txt,col){const b=$('banner');$('bannerTxt').textContent=txt;$('bannerTxt').style.setProperty('--c',col||'#fff');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+function stripHTML(sel){return TIERS.map((t,i)=>`<div class="c" data-i="${i}" style="--c:${t.c}">${ticon(i)}<i></i>${esc(t.n)}</div>`).join('')+(sel?'<span class="mk" style="left:0"></span>':'')}
+
+/* ================= HOME ================= */
+let run=null,timer=null;
+function show(id){for(const s of['home','play','end'])$(s).hidden=s!==id;G.view=id;if(id!=='play'&&innerWidth<=900)$('zone').classList.remove('show');$('dots').hidden=id!=='play'||!run||run.mode==='dm'||run.mode==='inf';scrollTo(0,0)}
+function renderHome(){
+  $('homeStrip').innerHTML=stripHTML(false);
+  const d=today(),done=store.hist[d];
+  $('dailyTxt').textContent=done?"See today's result":"Start today's flight";$('dailyNo').textContent='#'+(dayNum(d)+1);
+  $('dayLbl').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  const y=new Date();y.setDate(y.getDate()-1);
+  $('streak').textContent=(store.last===d||store.last===ymd(y))&&store.streak?store.streak+'-day streak':'No streak yet';
+  $('best').textContent=store.best?fmt(store.best):'none yet';
+  const pd=$('pastDate');pd.max=d;if(!pd.value){const p=new Date();p.setDate(p.getDate()-1);pd.value=ymd(p)}
+  const alt=done?done.tot:0;G.alt=alt;G.disp=alt;G.tw.to=NaN;railShown=alt;rail();
+}
+setInterval(()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);let s=Math.floor((m-n)/1000);const h=Math.floor(s/3600);s%=3600;$('nextIn').textContent=[h,Math.floor(s/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')},1000);
+
+/* ================= GAME ================= */
+const FOCUS={mixed:{n:'Mixed',d:'Everything, shuffled.',c:null},agents:{n:'Agents and abilities',d:'Roles, kits, origins and who does what.',c:['Agents','Abilities']},lore:{n:'Lore and the world',d:'Radiants, Kingdom, maps and where they are.',c:['Lore','Maps']},scene:{n:'Esports and culture',d:'Teams, pros, skins and comms.',c:['Esports','Cosmetics','Comms']}};
+function start(mode,date,focus){
+  audio();const d=date||today();
+  if(mode==='daily'&&store.hist[d]){run={mode,date:d,qids:store.hist[d].qids,picks:store.hist[d].picks,i:7,done:true};return finish(true)}
+  let qids;
+  if(mode==='dm'){const big=Q.filter(q=>q.ans.length>=12);qids=[big[Math.floor(Math.random()*big.length)].id]}
+  else if(mode==='inf'){const F=FOCUS[focus||'mixed'];qids=shuffled(Math.random,F.c?ALL.filter(i=>F.c.includes(Q[i].c)):ALL)}
+  else qids=pickDay(d);
+  run={mode,date:d,qids,i:0,picks:[],found:[],hearts:3,focus:focus||'mixed'};
+  G.alt=0;G.disp=0;G.tw.to=NaN;railShown=0;rail();show('play');S.pop();round();
+}
+const total=()=>run.mode==='dm'?run.found.reduce((s,f)=>s+TIERS[f.t].p,0):run.picks.reduce((s,p)=>s+(p.t>=0?TIERS[p.t].p:0),0);
+function hud(){
+  const m=run.mode;
+  $('hMode').textContent={daily:'Daily #'+(dayNum(run.date)+1),past:'Replay · '+run.date,inf:'Infinity · '+FOCUS[run.focus].n,dm:'Deathmatch'}[m];
+  $('hearts').innerHTML=m==='inf'?[0,1,2].map(i=>heart(i<run.hearts)).join(''):'';
+  $('hRP').textContent=fmt(total());$('bQuit').textContent=m==='inf'||m==='dm'?'End run':'Leave';
+  if(m==='daily'||m==='past')$('dots').innerHTML=Array.from({length:7},(_,i)=>{const p=run.picks[i];return`<li class="${i===run.i&&!p?'cur':''}${p?(p.t>=0?' done':' miss'):''}" style="--c:${p&&p.t>=0?TIERS[p.t].c:'#fff'}"></li>`}).join('');
+}
+function round(){
+  if(run.mode==='inf'&&run.i>=run.qids.length)run.qids=run.qids.concat(shuffled(Math.random,run.qids.slice(0,Math.min(run.qids.length,ALL.length))));
+  const q=Q[run.qids[run.i]],dm=run.mode==='dm';
+  run.tried=[];hud();G.low=false;
+  $('qCat').textContent=q.c;$('qCat').style.color=CATC[q.c]||'';
+  $('qNum').textContent=dm?'60 seconds':run.mode==='inf'?'Round '+(run.i+1):(run.i+1)+' / 7';
+  $('qText').innerHTML=q.t.split(' ').map((w,i)=>`<span style="animation-delay:${i*.06}s">${esc(w)}</span>`).join(' ');
+  $('qHint').textContent=q.h||'';$('qHint').hidden=!q.h;
+  $('ask').hidden=false;$('res').hidden=true;$('res').innerHTML='';$('msg').textContent='';$('tried').innerHTML='';$('dmfeed').innerHTML='';
+  $('subLbl').textContent=run.mode==='daily'?'Counts toward your streak':run.mode==='past'?'Replay, not saved':run.mode==='inf'?'Infinity, not saved to your streak':'Every right answer flies you further';
+  $('guess').value='';$('guess').disabled=true;$('bLock').disabled=true;closeAc();
+  $('guess').placeholder=q.dict==='abilities'?'Ability name, or agent + what it does':q.dict==='agents'?'Type an agent':'Type an answer';
+  $('fill').style.transform='scaleX(1)';$('tDot').style.transform=`translateX(${$('fill').parentNode.clientWidth}px)`;$('timer').classList.remove('low');$('tLeft').textContent=(dm?60:30)+'s';
+  if(dm)banner('Deathmatch',TH.h1);
+  setTimeout(()=>{if(!run||run.done)return;$('guess').disabled=false;$('bLock').disabled=false;$('guess').focus();go(dm?60:30)},dm?900:500);
+  snap();
+}
+function go(dur){
+  const t0=performance.now();run.t0=t0;let last=-1;cancelAnimationFrame(timer);const TW=$('fill').parentNode.clientWidth;
+  const tick=()=>{const left=Math.max(0,dur-(performance.now()-t0)/1000),s=Math.ceil(left);
+    $('fill').style.transform=`scaleX(${left/dur})`;$('tDot').style.transform=`translateX(${left/dur*TW}px)`;
+    if(s!==last){last=s;$('tLeft').textContent=s+'s';if(s<=10){if(!$('timer').classList.contains('low')){$('timer').classList.add('low');G.low=true}if(s>0)S.tick(s<=5)}}
+    if(left<=0)return timeout();timer=requestAnimationFrame(tick)};
+  timer=requestAnimationFrame(tick);
+}
+const stop=()=>cancelAnimationFrame(timer);
+
+/* agent + ability dictionaries for generous matching and the suggestion dropdown */
+const KW={"Updraft":"jump|updraft","Tailwind":"dash","Blade Storm":"ult|knives","Cloudburst":"smoke","Healing Orb":"heal","Barrier Orb":"wall","Slow Orb":"slow","Resurrection":"ult|res|revive",
+"Showstopper":"ult|rocket","Blast Pack":"satchel|boost","Paint Shells":"grenade|nade|cluster","Boom Bot":"bot|robot","Turret":"turret","Alarmbot":"alarm|bot","Nanoswarm":"grenade|nade|swarm|molly","Lockdown":"ult",
+"Recon Bolt":"recon|dart|arrow|scan","Shock Bolt":"shock|shock dart|damage arrow","Owl Drone":"drone","Hunter's Fury":"ult|beam","Curveball":"flash","Hot Hands":"molly|fire","Blaze":"wall|fire wall","Run It Back":"ult|revive",
+"Leer":"flash|eye","Devour":"heal","Dismiss":"dash|invis","Empress":"ult","Sky Smoke":"smoke","Incendiary":"molly","Stim Beacon":"stim|beacon","Orbital Strike":"ult|laser",
+"Toxic Screen":"wall","Poison Cloud":"smoke|orb","Snake Bite":"molly|acid","Viper's Pit":"ult","Dark Cover":"smoke","Paranoia":"flash|blind","Shrouded Step":"teleport|tp","From the Shadows":"ult|teleport",
+"Trapwire":"trap|trip|tripwire","Spycam":"cam|camera","Cyber Cage":"cage|smoke","Neural Theft":"ult","Flashpoint":"flash","Fault Line":"stun|concuss","Aftershock":"damage|aftershock","Rolling Thunder":"ult|stun",
+"Guiding Light":"flash|bird|hawk","Trailblazer":"dog|tiger|wolf","Regrowth":"heal","Seekers":"ult|seekers","Fakeout":"decoy|clone","Blindside":"flash","Gatecrash":"teleport|tp","Dimensional Drift":"ult|invis",
+"Gravity Well":"pull|well","Nova Pulse":"stun|concuss","Nebula":"smoke|nebula|dissipate","Astral Form":"astral|passive","Stars":"stars|star|setup","Cosmic Divide":"ult|wall","FRAG/ment":"molly|grenade|nade","FLASH/drive":"flash","ZERO/point":"knife|suppress","NULL/cmd":"ult",
+"Headhunter":"pistol|sheriff|gun","Rendezvous":"teleport|tp","Trademark":"trap|slow","Tour de Force":"ult|sniper|op","Fast Lane":"wall|walls","Relay Bolt":"stun|concuss","High Gear":"sprint|slide|run","Overdrive":"ult|beam|laser",
+"Prowler":"dog|prowler","Seize":"trap|tether","Haunt":"eye|reveal|recon","Nightfall":"ult","Wingman":"wingman|plant","Dizzy":"flash|blind","Mosh Pit":"molly","Thrash":"ult",
+"High Tide":"wall","Cove":"smoke|shield","Storm Surge":"slow|nearsight","Reckoning":"ult","GravNet":"net|grenade","Sonic Sensor":"sensor|stun","Barrier Mesh":"wall|barrier","Annihilation":"ult",
+"Double Tap":"shield","Undercut":"debuff|vulnerable","Contingency":"wall","Kill Contract":"ult|duel","Pick-Me-Up":"heal|overheal","Meddle":"decay","Ruse":"smoke","Not Dead Yet":"ult|revive",
+"Arc Rose":"flash","Shear":"wall","Razorvine":"slow|trap|molly","Steel Garden":"ult|jam","Stealth Drone":"drone","Special Delivery":"stun|concuss|grenade","Guided Salvo":"missiles|rockets|molly","Armageddon":"ult",
+"Saturate":"slow|hinder","Lightspeed":"dash","Refract":"teleport|tp|return","Convergent Paths":"ult","Chokehold":"trap|tether","Crosscut":"teleport|tp","Interceptor":"anti utility|interceptor","Evolution":"ult",
+"Harmonize":"stim|buff","M-Pulse":"heal|stun|concuss","Waveform":"smoke","Bassquake":"ult","Telekinesis":"passive|telekinesis","Drift":"passive|glide|float","Heating Up":"passive|heal","Soul Harvest":"passive|orbs|soul","Energy":"passive|energy","Terror Trail":"passive|trail","Globules":"passive|globule|orb","Fuel":"passive|fuel","Toxin":"passive|toxin|decay","Flow":"dash","Flashbulb":"flash","Displacement":"pull|stun|concuss","Suspension":"ult"};
+// keybinds from the wiki, so "tejo q" or "jett e" count
+const KEYS={"Curveball":"E","Run It Back":"X","Blaze":"C","Hot Hands":"Q","Blade Storm":"X","Tailwind":"E","Updraft":"Q","Cloudburst":"C","Poison Cloud":"Q","Snake Bite":"C","Toxic Screen":"E","Viper's Pit":"X","Paranoia":"Q","Shrouded Step":"C","From the Shadows":"X","Dark Cover":"E","Incendiary":"Q","Stim Beacon":"C","Sky Smoke":"E","Orbital Strike":"X","Trapwire":"C","Cyber Cage":"Q","Spycam":"E","Neural Theft":"X","Slow Orb":"Q","Barrier Orb":"C","Healing Orb":"E","Resurrection":"X","Shock Bolt":"Q","Hunter's Fury":"X","Recon Bolt":"E","Owl Drone":"C","Fault Line":"E","Flashpoint":"Q","Aftershock":"C","Rolling Thunder":"X","Boom Bot":"C","Paint Shells":"E","Showstopper":"X","Blast Pack":"Q","Prowler":"C","Seize":"Q","Haunt":"E","Nightfall":"X","Cove":"E","High Tide":"Q","Reckoning":"X","Storm Surge":"C","Mosh Pit":"C","Wingman":"Q","Dizzy":"E","Thrash":"X","GravNet":"E","Sonic Sensor":"Q","Barrier Mesh":"C","Annihilation":"X","Contingency":"C","Undercut":"Q","Double Tap":"E","Kill Contract":"X","Pick-Me-Up":"C","Meddle":"Q","Ruse":"E","Not Dead Yet":"X","Razorvine":"C","Shear":"Q","Arc Rose":"E","Steel Garden":"X","Special Delivery":"Q","Stealth Drone":"C","Guided Salvo":"E","Armageddon":"X","Saturate":"C","Evolution":"X","Lightspeed":"Q","Refract":"E","Convergent Paths":"X","Interceptor":"E","Crosscut":"C","Chokehold":"Q","M-Pulse":"C","Harmonize":"Q","Waveform":"E","Bassquake":"X","Empress":"X","Dismiss":"E","Leer":"C","Devour":"Q","Alarmbot":"Q","Nanoswarm":"C","Turret":"E","Lockdown":"X","Guiding Light":"E","Trailblazer":"Q","Regrowth":"C","Seekers":"X","Fakeout":"C","Blindside":"Q","Gatecrash":"E","Dimensional Drift":"X","Gravity Well":"C","Nova Pulse":"Q","Nebula":"E","Cosmic Divide":"X","Trademark":"C","Headhunter":"Q","Rendezvous":"E","Tour de Force":"X","Fast Lane":"C","Relay Bolt":"Q","High Gear":"E","Overdrive":"X","FRAG/ment":"C","FLASH/drive":"Q","ZERO/point":"E","NULL/cmd":"X","Flow":"C","Flashbulb":"Q","Displacement":"E","Suspension":"X"};
+const GEN=['ult','ultimate','ulti','ability','abil','signature','sig'];
+const AGENTS=Q[0].ans.map(a=>a.n),AGK={};Q[0].ans.forEach(a=>{AGK[norm(a.n)]=a.n;a.al.forEach(x=>AGK[norm(x)]=a.n)});
+const AGKEYS=Object.keys(AGK).sort((a,b)=>b.length-a.length);
+const ABIL=Q.find(q=>q.t==='Name any agent ability').ans.map(a=>({n:a.n,ag:a.no,kw:(KW[a.n]||'').split('|').filter(Boolean)}));
+const KWOF={};ABIL.forEach(x=>KWOF[x.n]=x.kw.map(norm).concat(x.kw.includes('ult')?['ultimate','ulti']:[],KEYS[x.n]?[KEYS[x.n].toLowerCase()]:[]));
+Q.forEach(q=>{q.dict=q.c==='Abilities'?'abilities':q.ans.every(a=>AGK[norm(a.n)])?'agents':null});
+function agentSplit(k){for(const key of AGKEYS){if(key.length<3){if(k.startsWith(key))return{ag:AGK[key],rest:k.slice(key.length)};continue}
+  if(k.startsWith(key))return{ag:AGK[key],rest:k.slice(key.length)};
+  if(k.endsWith(key))return{ag:AGK[key],rest:k.slice(0,k.length-key.length)}}return null}
+const kwOne=(name,rest)=>(KWOF[name]||[]).some(w=>w===rest||(rest.length>3&&lev(w,rest)<=1))||(rest.length>=3&&norm(name).startsWith(rest));
+const kwHit=(name,rest)=>kwOne(name,rest)||(rest.length>2&&rest[0]==='s'&&kwOne(name,rest.slice(1)));
+function find(q,raw){const k=norm(raw);if(!k)return{};
+  for(const a of q.ans)if(norm(a.n)===k||a.al.some(x=>norm(x)===k))return{hit:a};
+  if(q.dict==='abilities'){const sp=agentSplit(k);
+    if(sp){const mine=q.ans.filter(a=>a.no===sp.ag);
+      if(!mine.length)return{};
+      if(!sp.rest||GEN.includes(sp.rest)&&!mine.some(a=>kwHit(a.n,sp.rest)))return mine.length===1?{hit:mine[0],via:raw}:{ask:sp.ag};
+      const m=mine.filter(a=>kwHit(a.n,sp.rest));if(m.length)return{hit:m[0],via:raw};
+      const other=ABIL.some(x=>x.ag===sp.ag&&!mine.some(a=>a.n===x.n)&&kwHit(x.n,sp.rest));
+      return!other&&mine.length===1?{hit:mine[0],via:raw}:{}}}
+  let best=null,bd=9;for(const a of q.ans)for(const key of[a.n,...a.al]){const d=lev(k,norm(key));if(d<bd){bd=d;best=a}}
+  return k.length>=4&&bd<=(k.length>=8?2:1)?{near:best}:{}}
+
+
+function submit(raw){
+  if(!run||$('guess').disabled)return;
+  const q=Q[run.qids[run.i]],r=find(q,raw);closeAc();
+  if(r.hit)return hit(r.hit,r.via?{via:r.via}:null,raw);
+  if(r.near)return hit(r.near,{corr:raw},raw);
+  if(r.ask){$('msg').className='msg ok';$('msg').textContent=`Which ${r.ask} ability? Add what it does, like "${r.ask} smoke" or "${r.ask} ult".`;S.pop();$('guess').select();return}
+  if(!norm(raw))return;
+  $('msg').className='msg';$('msg').textContent=`"${raw}" isn't on the list. Try another.`;
+  if(!run.tried.includes(raw)){run.tried.push(raw);$('tried').innerHTML=run.tried.map(t=>`<span>${esc(t)}</span>`).join('')}
+  const c=$('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');S.wrong();$('guess').select();
+}
+function typeOut(el,txt,cb){if(RM()){el.textContent=txt;return cb&&cb()}el.textContent='';let i=0;const iv=setInterval(()=>{el.textContent=txt.slice(0,++i);S.type();if(i>=txt.length){clearInterval(iv);cb&&cb()}},Math.max(22,320/txt.length))}
+function sweep(stripEl,t,cb){const cells=[...stripEl.querySelectorAll('.c')],mk=stripEl.querySelector('.mk');
+  const place=i=>{const r=cells[i].getBoundingClientRect(),pr=stripEl.getBoundingClientRect();mk.style.transform=`translateX(${r.left-pr.left+r.width/2-5}px) rotate(45deg)`};
+  if(RM()||t<0){cells.forEach((c,i)=>c.classList.toggle('lit',i<=t));if(t>=0){cells[t].classList.add('on');place(t)}else mk.hidden=true;return cb&&cb()}
+  let i=0;place(0);const iv=setInterval(()=>{cells[i].classList.add('lit');place(i);S.slot(i);if(i>=t){clearInterval(iv);cells[t].classList.add('on');cb&&cb()}i++},110)}
+function countUp(el,to){if(RM()){el.textContent='+'+to.toLocaleString();return}const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/650);el.textContent='+'+Math.round(to*(1-(1-k)**3)).toLocaleString();if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function hit(a,how,raw){
+  const t=TIERS[a.t];
+  if(run.mode==='dm'){
+    if(run.found.some(f=>f.n===a.n)){$('msg').className='msg ok';$('msg').textContent=a.n+' is already on your list.';$('guess').select();return}
+    run.found.push({n:a.n,t:a.t,no:a.no,s:run.t0?Math.round((performance.now()-run.t0)/1000):null});$('dmfeed').insertAdjacentHTML('afterbegin',`<li>${ticon(a.t)}${esc(a.n)} <b style="color:${t.c}">+${t.p}</b></li>`);
+    $('msg').className='msg ok';$('msg').textContent=(how&&how.corr?`Autocorrected to ${a.n}. `:'')+t.n+'!';$('guess').value='';S.win(a.t);climbTo(total(),true);hud();snap();return}
+  stop();$('guess').disabled=true;$('bLock').disabled=true;$('timer').classList.remove('low');G.low=false;
+  run.picks.push({qid:run.qids[run.i],n:a.n,t:a.t,raw:raw&&norm(raw)!==norm(a.n)?raw:''});
+  reveal(a,how);
+}
+function reveal(a,how){
+  const miss=!a,t=miss?null:TIERS[a.t],q=Q[run.qids[run.i]];
+  $('ask').hidden=true;const R=$('res');R.hidden=false;
+  R.innerHTML=`${how&&how.corr?`<div class="corr">Autocorrected from <s>${esc(how.corr)}</s></div>`:''}${how&&how.via?`<div class="corr">Counted "${esc(how.via)}" as ${esc(a.n)}</div>`:''}
+  <div class="said${miss?' miss':''}" id="said"></div><div class="strip" id="rStrip">${stripHTML(true)}</div>
+  <div class="tierrow" id="trow" hidden></div><p class="quip" id="quip" hidden></p><div id="expl"></div>
+  <div class="pool">${miss?`${q.ans.length} answers would have worked. They're all listed at the end.`:`1 of ${q.ans.length} accepted answers. Full pool at the end.`}</div>
+  <div class="nextrow"><button class="btn cut" id="bNext" hidden></button></div>`;
+  if(miss)R.querySelector('.strip').style.opacity=.4;
+  typeOut($('said'),miss?'Out of time':a.n,()=>sweep($('rStrip'),miss?-1:a.t,()=>{
+    const tr=$('trow');tr.hidden=false;
+    tr.innerHTML=miss?`<span class="tn" style="color:#a39cad">${ticon(0,'#a39cad')}Lost signal</span><span class="pts" style="color:#a39cad">+0 <small>${U}</small></span>`:`<span class="tn" style="color:${t.c}">${ticon(a.t)}${esc(t.n)}</span><span class="pts" style="color:${t.c}"><span id="cu"></span> <small>${U}</small></span>`;
+    if(!miss){countUp($('cu'),t.p);const qp=$('quip');qp.hidden=false;qp.textContent=t.q[Math.floor(Math.random()*t.q.length)]+(a.no?` (${a.no})`:'');S.win(a.t);
+      if(!store.seen[a.t]){store.seen[a.t]=1;save();$('expl').innerHTML=`<div class="explain"><b>What's ${esc(t.n)}?</b> ${esc(t.n)} is for ${EXPL[a.t]} <button type="button" id="gotIt">Got it</button></div>`;$('gotIt').onclick=()=>$('expl').innerHTML=''}
+      if(a.t>=5)banner(t.n,t.c);}
+    climbTo(total(),true);hud();nextBtn()}));
+}
+function timeout(){
+  stop();$('guess').disabled=true;$('bLock').disabled=true;G.low=false;
+  if(run.mode==='dm')return finish();
+  S.boom();run.picks.push({qid:run.qids[run.i],n:null,t:-1});
+  if(run.mode==='inf')run.hearts--;
+  reveal(null,null);
+}
+function nextBtn(){const b=$('bNext'),endNow=run.mode==='inf'?run.hearts<=0:run.i>=6;b.hidden=false;b.innerHTML=(endNow?'Finish':'Next')+' →';b.onclick=()=>{S.pop();if(endNow)return finish();run.i++;round()};b.focus();snap()}
+
+/* shared leaderboard (db) with a per-device fallback */
+let DB=null,USR=null,UID=null;
+const cap=n=>{try{return window.claude?.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const capsReady=(async()=>{try{DB=await cap('db');USR=await cap('user');UID=USR?await USR.id():null}catch(e){}})();
+function localRuns(mode,entry){
+  store.runs=store.runs||{inf:[],dm:[]};const L=store.runs[mode]=store.runs[mode]||[];
+  if(entry){L.push(entry);L.sort((a,b)=>b.score-a.score);L.splice(5);save()}
+  $('myList').innerHTML=L.length?L.map((r,i)=>`<li class="${r===entry?'me':''}"><span class="r">${i+1}</span><span class="nm">${esc(r.date)}<small>${esc(r.n)} ${mode==='dm'?'answers':'rounds'}</small></span><span class="sc">${esc(fmt(r.score))}</span></li>`).join(''):'<li><span class="r">–</span><span class="nm">No runs yet</span><span class="sc"></span></li>';
+}
+async function board(mode,score,n){
+  const el=$('lbList'),note=$('lbNote'),unit=mode==='dm'?'answers':'rounds';
+  await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
+  if(!DB||!UID){el.innerHTML='';note.textContent='The shared leaderboard shows up when you play signed in to Claude. Your runs in this browser are on the right.';return}
+  const col=DB.collection('lb_'+mode);
+  try{const me=col.doc(UID),snap=await me.get(),old=snap.exists?Number(snap.data().score)||0:0;
+    if(score>old)await me.set({score,n,at:Date.now()})}
+  catch(e){note.textContent="Your score couldn't be posted. Posting needs Contributor access or higher to this page; anyone can still view the board."}
+  let done=false;const t=setTimeout(()=>{if(!done)note.textContent='The leaderboard is taking a while to load.'},10000);
+  try{const q=await col.orderBy('score','desc').limit(10).get();done=true;clearTimeout(t);
+    if(q.empty){el.innerHTML='<li><span class="r">–</span><span class="nm">No scores yet. Be the first.</span><span class="sc"></span></li>';return}
+    const ids=q.docs.map(d=>d.id);let ps={};try{ps=USR&&USR.profiles?await USR.profiles(ids):{}}catch(e){}
+    el.innerHTML=q.docs.map((d,i)=>{const v=d.data()||{},mine=d.id===UID,nm=mine?'You':((ps[d.id]&&ps[d.id].name)||'Someone');
+      return`<li class="${mine?'me':''}" style="animation-delay:${i*.05}s"><span class="r">${i+1}</span><span class="nm">${esc(nm)}<small>${esc(Number(v.n)||0)} ${unit}</small></span><span class="sc">${esc(fmt(Number(v.score)||0))}</span></li>`}).join('');
+    if(!ids.includes(UID)){const s=await col.doc(UID).get().catch(()=>null);if(s&&s.exists){const v=s.data();el.insertAdjacentHTML('beforeend',`<li class="me"><span class="r">·</span><span class="nm">You<small>${esc(Number(v.n)||0)} ${unit}</small></span><span class="sc">${esc(fmt(Number(v.score)||0))}</span></li>`)}}
+  }catch(e){done=true;clearTimeout(t);el.innerHTML='';note.textContent="The leaderboard couldn't load right now."}
+}
+
+
+
+/* ================= RESULTS ================= */
+function finish(viewOnly){
+  stop();const m=run.mode,dm=m==='dm',inf=m==='inf',tot=total();
+  if(m==='daily'&&!viewOnly){const y=new Date();y.setDate(y.getDate()-1);
+    store.streak=store.last===ymd(y)?store.streak+1:store.last===run.date?store.streak:1;store.last=run.date;
+    store.hist[run.date]={qids:run.qids.slice(0,7),picks:run.picks,tot};save()}
+  let rec=false;if(inf&&tot>store.best){store.best=tot;save();rec=true}if(dm&&tot>store.dmBest){store.dmBest=tot;save();rec=true}
+  const zi=zoneAt(tot),Z=CP[zi],nx=CP[zi+1];
+  const steps=dm?run.found.map(a=>({n:a.n,t:a.t})):run.picks.map(p=>({n:p.n,t:p.t,raw:p.raw,qid:p.qid}));
+  const good=steps.filter(s=>s.t>=0),best=good.reduce((b,s)=>!b||s.t>b.t?s:b,null);
+  $('eKick').textContent=dm?`Deathmatch ${run.early?'ended':'complete'}${rec?' · new best':''}`:inf?`Infinity run ${run.early?'ended':'over'}${rec?' · new best':''}`:m==='past'?`Replay of ${run.date} complete`:`Daily #${dayNum(run.date)+1} complete`;
+  $('eTitle').textContent=Z.ti;
+  $('eLine').innerHTML=`Reached <b>${esc(Z.n)}</b> (${esc(Z.city.split(' · ')[0])}) at ${fmt(tot)}.`+(nx?` ${(nx.a-tot).toLocaleString()} short of ${esc(nx.n)}.`:' Every map visited.');
+  const code='RA-'+(m==='daily'||m==='past'?'D'+(dayNum(run.date)+1):m==='inf'?'I':'X')+'-'+String(Math.floor(rng(JSON.stringify(steps))()*9000)+1000);
+  $('eCode').textContent=code;$('eName').textContent=`The ${Z.n} ${best?TIERS[best.t].n:'Static'}`;
+  const pts=steps.slice(0,dm?24:inf?40:7),n=pts.length||1,X=i=>40+i*(620/Math.max(1,n-1)),Y=s=>s.t<0?104:96-s.t*13;
+  $('eMap').innerHTML=pts.map((s,i)=>i?`<line x1="${X(i-1)}" y1="${Y(pts[i-1])}" x2="${X(i)}" y2="${Y(s)}" stroke="#ddd6e2" stroke-opacity=".4" stroke-width="1.5"/>`:'').join('')+
+    pts.map((s,i)=>{const isB=best&&s===best;return s.t<0?`<circle cx="${X(i)}" cy="${Y(s)}" r="4" fill="none" stroke="#968fa0"/>`:`<circle cx="${X(i)}" cy="${Y(s)}" r="${isB?9:5}" fill="${isB?'#fff':TIERS[s.t].c}" style="filter:drop-shadow(0 0 6px ${TIERS[s.t].c})"><animate attributeName="r" values="0;${isB?9:5}" dur=".5s" begin="${.2+i*.12}s" fill="freeze"/></circle>`}).join('')+
+    pts.map((s,i)=>`<text x="${X(i)}" y="117" fill="#968fa0" font-size="11" text-anchor="middle" font-family="Inter">${i+1}</text>`).join('');
+  $('eStats').innerHTML=[[fmt(tot),'Distance'],[(dm?run.found.length:good.length)+(dm?'':' / '+steps.length),dm?'Answers found':'Footholds'],[String(steps.filter(s=>s.t===6).length),'Radiant picks'],[best?best.n:'None','Rarest pick']].map(([v,l])=>`<div><b title="${esc(v)}">${esc(v)}</b><small>${l}</small></div>`).join('');
+  recap(m,steps,good,tot);
+  const qs=dm?[{qid:run.qids[0],picks:good}]:run.picks.map(p=>({qid:p.qid,picks:[p]}));
+  $('pools').innerHTML=qs.map(({qid,picks})=>{const q=Q[qid],p=picks[0],mine=new Set(picks.filter(x=>x.t>=0).map(x=>x.n));
+    const rows=[6,5,4,3,2,1,0].map(t=>{const as=q.ans.filter(a=>a.t===t);return as.length?`<div style="--c:${TIERS[t].c}"><b>${ticon(t)}${esc(TIERS[t].n)}</b><span>${as.map(a=>`<span class="${mine.has(a.n)?'me':''}" style="--c:${TIERS[t].c}">${esc(a.n)}${a.no?' · '+esc(a.no):''}</span>`).join('')}</span></div>`:''}).join('');
+    const you=dm?`You found ${picks.length} of ${q.ans.length}`:p.t>=0?`You said ${esc(p.n)}${p.raw?` (typed "${esc(p.raw)}")`:''}`:'No answer in time';
+    const sc=dm?fmt(tot):p.t>=0?`<span style="color:${TIERS[p.t].c}">${TIERS[p.t].n}<br>+${TIERS[p.t].p}</span>`:'<span style="color:#a39cad">Lost signal<br>+0</span>';
+    return`<details class="pq"><summary><span><span class="q">${esc(q.t)}</span><br><span class="you">${you}</span></span><span class="sc">${sc}</span></summary><div class="tiers">${rows}</div></details>`}).join('');
+  $('check').value='';$('checkOut').innerHTML='';
+  $('lbSec').hidden=!(dm||inf);
+  if(dm||inf){$('lbTitle').textContent=dm?'Deathmatch top 10':'Infinity top 10';$('lbList').innerHTML='<li><span class="r">…</span><span class="nm">Loading</span><span class="sc"></span></li>';const nn=dm?run.found.length:run.picks.length;localRuns(m,{score:tot,n:nn,date:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});board(m,tot,nn)}
+  $('bAgain').textContent=dm?'Run it back':'Infinity';
+  show('end');G.disp=0;G.alt=tot;G.tw.to=NaN;railShown=0;rail();run.done=true;snap();
+  setTimeout(()=>{if(tot>=WIN){banner('Touchdown',TH.h1);S.fanfare()}else S.chime()},900);
+}
+function recap(m,steps,good,tot){
+  const dm=m==='dm',inf=m==='inf',miss=steps.length-good.length,cnt=TIERS.map((_,i)=>good.filter(s=>s.t===i).length);
+  let longest=0,cur=0;steps.forEach(s=>{cur=s.t>=0?cur+1:0;longest=Math.max(longest,cur)});
+  const q0=dm?Q[run.qids[0]]:null,secs=dm?(run.early&&run.t0?Math.min(60,Math.round((performance.now()-run.t0)/1000)):60):0;
+  $('recapTitle').textContent=dm?'Deathmatch recap':inf?`Infinity recap · ${FOCUS[run.focus].n}`:'Round by round';
+  const sum=dm?[[`${good.length} / ${q0.ans.length}`,'Answers found'],[Math.round(good.length/q0.ans.length*100)+'%','Of the pool'],[secs+'s','Time used'],[good.length?'+'+Math.round(tot/good.length):'+0','Average per answer'],[cnt.slice(4).reduce((a,b)=>a+b,0),'Ascendant or rarer']]
+    :[[steps.length,inf?'Rounds played':'Rounds'],[good.length,'Answered'],[miss,inf?'Lives lost':'Timed out'],[steps.length?'+'+Math.round(tot/steps.length):'+0','Average per round'],[longest,'Best streak']];
+  $('rSum').innerHTML=sum.map(([v,l],i)=>`<div style="animation-delay:${i*.05}s"><b>${esc(String(v))}</b><small>${l}</small></div>`).join('');
+  const parts=[...cnt.map((c,i)=>({c,col:TIERS[i].c,n:TIERS[i].n,i})),{c:miss,col:'#5d5666',n:'Lost signal',i:-1}].filter(x=>x.c);
+  $('rBar').innerHTML=parts.map((x,k)=>`<i style="flex:${x.c};--c:${x.col};animation-delay:${.15+k*.06}s"></i>`).join('');
+  $('rLeg').innerHTML=parts.map(x=>`<span style="--c:${x.col}">${x.i>=0?ticon(x.i):''}<b>${x.c}×</b> ${esc(x.n)}</span>`).join('');
+  const dl=i=>`animation-delay:${Math.min(i,24)*.035+.2}s`;
+  const rq=$('rQ');rq.hidden=!dm;if(dm){rq.style.setProperty('--cc',CATC[q0.c]||'');rq.innerHTML=`<small>${esc(q0.c)}</small>${esc(q0.t)}`}
+  $('rList').innerHTML=dm?run.found.map((f,i)=>{const t=TIERS[f.t];return`<li style="--c:${t.c};${dl(i)}"><span class="n">${i+1}</span><span class="q">${f.s!=null?`Found at ${f.s}s`:'Found'}</span><span class="a">${esc(f.n)}${f.no?`<small>${esc(f.no)}</small>`:''}</span><span class="t">${ticon(f.t)}${esc(t.n)} <small>+${t.p}</small></span></li>`}).join('')
+    :run.picks.map((p,i)=>{const q=Q[p.qid],t=p.t>=0?TIERS[p.t]:null;return`<li class="${t?'':'miss'}" style="${t?`--c:${t.c};`:''}--cc:${CATC[q.c]||'var(--dim)'};${dl(i)}"><span class="n">${i+1}</span><span class="q"><small>${esc(q.c)}</small>${esc(q.t)}</span><span class="a">${t?esc(p.n):'No answer'}${t&&p.raw?`<small>typed "${esc(p.raw)}"</small>`:''}</span><span class="t">${t?`${ticon(p.t)}${esc(t.n)} <small>+${t.p}</small>`:'Lost signal <small>+0</small>'}</span></li>`}).join('');
+  $('rNote').textContent=dm?(q0.ans.length-good.length?`${q0.ans.length-good.length} answers got away. They're in the answer pool below.`:'You found every answer.'):'Open the answer pools below to see what else would have worked.';
+}
+function shareText(){const m=run.mode,tot=total(),steps=m==='dm'?run.found:run.picks,sq=['⬛','⬜','🟨','🟪','🟩','🟥','🌟'];
+  let s=`Tailwind ${m==='daily'||m==='past'?'#'+(dayNum(run.date)+1):m==='inf'?'Infinity':'Deathmatch'} · ${$('eTitle').textContent}\n${fmt(tot)} · reached ${CP[zoneAt(tot)].n}\n${steps.map(p=>p.t<0?'▫️':sq[p.t]).join('')}`;
+  if($('incRow').checked)s+='\n'+steps.map(p=>p.t<0?'—':p.n).join(' · ');return s}
+$('bCopy').onclick=()=>{const t=shareText();navigator.clipboard.writeText(t).then(()=>$('copied').textContent='Copied. Paste it anywhere.',()=>$('copied').textContent=t)};
+$('bHome').onclick=()=>{run=null;snap();renderHome();show('home');S.pop()};
+$('bAgain').onclick=()=>run&&run.mode==='dm'?start('dm'):openPick();
+$('spoil').onchange=e=>{$('pools').classList.toggle('spoil',e.target.checked);document.querySelectorAll('#pools details').forEach(d=>d.open=false)};
+$('openAll').onclick=()=>{const ds=[...document.querySelectorAll('#pools details')],open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);$('openAll').textContent=open?'Close all':'Open all'};
+$('check').oninput=e=>{const v=e.target.value;if(norm(v).length<2){$('checkOut').innerHTML='';return}
+  const ids=run.mode==='dm'?[run.qids[0]]:run.picks.map(p=>p.qid);
+  const out=ids.map(id=>{const r=find(Q[id],v),a=r.hit||r.near;return a?`<div>${esc(Q[id].t)}: <b style="color:${TIERS[a.t].c}">${esc(a.n)} · ${TIERS[a.t].n} +${TIERS[a.t].p}</b></div>`:''}).join('');
+  $('checkOut').innerHTML=out||`<div>"${esc(v)}" isn't on any of these lists.</div>`};
+
+/* ================= MODALS ================= */
+function openM(id){$(id).hidden=false;$(id).querySelector('button').focus()}
+document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.hidden=true});m.addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true})});
+function openPick(){$('pickOpts').innerHTML=Object.entries(FOCUS).map(([k,f])=>`<button class="opt" data-f="${k}">${esc(f.n)}<small>${esc(f.d)}</small></button>`).join('');
+  $('pickOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{$('mPick').hidden=true;start('inf',null,b.dataset.f)});openM('mPick')}
+const SETDEF={sfx:'on',music:'off',colors:'std',motion:'full'};
+function segBtns(key,opts){return`<div class="seg">${opts.map(([v,l])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${(store.set[key]||SETDEF[key])===v}">${l}</button>`).join('')}</div>`}
+const volRow=(key,label,vk)=>{const on=(store.set[key]||SETDEF[key])==='on',v=volOf(vk);return`<div class="set"><b>${label}</b><div class="vrow${on?'':' off'}">${segBtns(key,[['on','On'],['off','Off']])}<input type="range" min="0" max="100" step="1" value="${v}" data-vol="${vk}" aria-label="${label} volume"><output>${v}%</output></div></div>`};
+function openSet(){$('setOpts').innerHTML=`${volRow('sfx','Sound effects','sfxVol')}${volRow('music','Music','musicVol')}<div class="set"><b>Rank colours</b>${segBtns('colors',[['std','Standard'],['cb','Colour-blind safe']])}</div><div class="set"><b>Motion</b>${segBtns('motion',[['full','Full'],['reduced','Reduced']])}</div>`;
+  $('setOpts').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{store.set[b.dataset.k]=b.dataset.v;save();syncSet();openSet();S.pop()});
+  let pv=0;$('setOpts').querySelectorAll('[data-vol]').forEach(r=>{const paint=()=>r.style.setProperty('--v',r.value+'%');paint();r.oninput=()=>{store.set[r.dataset.vol]=+r.value;r.nextElementSibling.textContent=r.value+'%';paint();audio();applyVol();if(r.dataset.vol==='sfxVol'&&performance.now()-pv>140){pv=performance.now();S.pop()}};r.onchange=save});openM('mSet')}
+function syncSet(){sfx=(store.set.sfx||'on')==='on';if(((store.set.music||'off')==='on')!==music)setMusic(!music);applySettings();if(!$('home').hidden)renderHome()}
+$('bSet').onclick=openSet;$('bHelp').onclick=()=>openM('mHelp');
+
+/* suggestion dropdown: searches the whole game (right and wrong answers), never just this prompt's answers */
+let acItems=[],acSel=-1;
+function closeAc(){acItems=[];acSel=-1;$('ac').hidden=true;$('ac').innerHTML='';$('guess').setAttribute('aria-expanded','false');$('guess').removeAttribute('aria-activedescendant')}
+function suggest(){
+  const q=run&&!run.done&&Q[run.qids[run.i]],inp=$('guess');
+  if(!q||!q.dict||inp.disabled)return closeAc();
+  const k=norm(inp.value);if(k.length<2)return closeAc();
+  let items=[];
+  if(q.dict==='agents'){items=AGENTS.filter(n=>norm(n).startsWith(k)||AGKEYS.some(a=>AGK[a]===n&&a.length>2&&a.startsWith(k))||(k.length>=3&&norm(n).includes(k))).map(n=>({v:n,l:n,s:'',p:norm(n).startsWith(k)?0:1}))}
+  else{const sp=agentSplit(k);
+    items=ABIL.filter(x=>norm(x.n).startsWith(k)||(k.length>=3&&norm(x.n).includes(k))||(sp&&x.ag===sp.ag&&(!sp.rest||x.kw.some(w=>norm(w).startsWith(sp.rest))||norm(x.n).startsWith(sp.rest)))||(!sp&&norm(x.ag).startsWith(k)))
+      .map(x=>({v:x.n,l:x.n,s:x.ag+(x.kw[0]&&x.kw[0]!==x.n.toLowerCase()?' · '+x.kw[0]:''),p:norm(x.n).startsWith(k)?0:1}))}
+  items.sort((a,b)=>a.p-b.p);acItems=items.slice(0,7);acSel=-1;
+  if(!acItems.length)return closeAc();
+  $('ac').innerHTML=acItems.map((it,i)=>`<li role="option" id="ac${i}" aria-selected="false" data-i="${i}"><span>${esc(it.l)}</span>${it.s?`<small>${esc(it.s)}</small>`:''}</li>`).join('');
+  $('ac').hidden=false;inp.setAttribute('aria-expanded','true');
+}
+function acMove(d){if(!acItems.length)return;acSel=(acSel+d+acItems.length)%acItems.length;[...$('ac').children].forEach((li,i)=>li.setAttribute('aria-selected',i===acSel));$('guess').setAttribute('aria-activedescendant','ac'+acSel);$('ac').children[acSel].scrollIntoView({block:'nearest'})}
+function acPick(i){const it=acItems[i];if(!it)return;$('guess').value=it.v;closeAc();submit(it.v)}
+$('guess').addEventListener('input',suggest);
+$('guess').addEventListener('keydown',e=>{if($('ac').hidden)return;
+  if(e.key==='ArrowDown'){e.preventDefault();acMove(1)}else if(e.key==='ArrowUp'){e.preventDefault();acMove(-1)}
+  else if(e.key==='Enter'&&acSel>=0){e.preventDefault();acPick(acSel)}else if(e.key==='Escape'){closeAc()}});
+$('guess').addEventListener('blur',()=>setTimeout(closeAc,120));
+$('ac').addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();acPick(+li.dataset.i)}});
+
+$('form').addEventListener('submit',e=>{e.preventDefault();submit($('guess').value)});
+$('bDaily').onclick=()=>start('daily');
+$('bInf').onclick=openPick;
+$('bDm').onclick=()=>start('dm');
+$('bPast').onclick=()=>{const v=$('pastDate').value;if(v)start(v===today()?'daily':'past',v)};
+$('bQuit').onclick=()=>{if(run&&!run.done&&(run.mode==='inf'&&run.picks.length||run.mode==='dm'&&run.found.length)){stop();closeAc();$('guess').disabled=true;run.early=true;S.pop();return finish()}stop();run=null;snap();renderHome();show('home');S.pop()};
+$('bLogo').onclick=()=>{if(!$('play').hidden)return $('bQuit').click();renderHome();show('home')};
+addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('play').hidden&&$('bNext')&&!$('bNext').hidden&&document.activeElement!==$('guess')&&document.activeElement?.tagName!=='BUTTON')$('bNext').click()});
+function snap(){window.claude?.hot?.snapshot?.(()=>({run:run&&!run.done?run:null}))}
+
+function boot(d){applySettings();sfx=(store.set.sfx||'on')==='on';sizeWorld();railBuild();renderHome();requestAnimationFrame(frame);
+  const r=d&&d.run;
+  if(r&&r.qids){run=r;run.tried=[];show('play');if(r.mode==='dm')run.found=[];else if(r.picks.length>r.i){run.i=r.picks.length;if(run.mode==='inf'?run.hearts<=0:run.i>=7)return finish()}G.alt=total();G.disp=G.alt;G.tw.to=NaN;rail();round()}
+  else show('home')}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
