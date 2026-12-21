@@ -124,13 +124,13 @@ main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
     <h1>Tail<span>wind</span></h1>
     <p class="sub">Seven Valorant prompts a day. Rarer answers fly you further around the world, map by map.</p>
     <div class="modes">
-      <button class="btn main cut" id="bDaily"><span id="dailyTxt">Start today's flight</span><small id="dailyNo"></small></button>
+      <button class="btn main cut" id="bDaily"><span id="dailyTxt">Start today's ascent</span><small id="dailyNo"></small></button>
       <button class="btn ghost m" id="bInf">Infinity<span class="tt" role="tooltip">Endless rounds and three lives. You lose one each time the clock runs out. Pick a focus first.</span></button>
       <button class="btn ghost m" id="bDm">Deathmatch<span class="tt" role="tooltip">One prompt, 60 seconds. Name as many answers as you can.</span></button>
     </div>
     <div class="meta">
       <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9Z"/></svg><b id="streak"></b></span>
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Next flight in <b id="nextIn">--:--:--</b></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Next ascent in <b id="nextIn">--:--:--</b></span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM4 5h3v3a3 3 0 0 1-3-3ZM20 5h-3v3a3 3 0 0 0 3-3ZM12 14v4M8 21h8"/></svg>Infinity best <b id="best"></b></span>
     </div>
     <div class="past"><input type="date" id="pastDate" aria-label="Past day"><button id="bPast" type="button">Replay a past day</button></div>
@@ -343,7 +343,7 @@ form input::placeholder{color:#ffffff55}
 </style>
 <div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
 <div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box"><h2 id="setT">Settings <button type="button" data-close aria-label="Close">×</button></h2><p>Saved in this browser.</p><div id="setOpts"></div></div></div>
-<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (100 RP) to Radiant (1,000 RP).</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,200 RP to finish the tour.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Wrong guesses only cost time. Drag the globe to spin it.</li></ul></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (100 RP) to Radiant (1,000 RP).</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,200 RP to summit.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Wrong guesses only cost time. Drag the globe to spin it.</li></ul></div></div>
 <div id="banner" aria-hidden="true"><b id="bannerTxt"></b></div>
 
 <script>
@@ -353,7 +353,7 @@ const TIERS=[
  {n:'Silver',p:200,c:'#cfd8e6',q:['Common pick, but it counts.','A lot of players went this way.']},
  {n:'Gold',p:300,c:'#f2c14e',q:['Solid. Plenty found it too.','Respectable. Not exactly a secret.']},
  {n:'Diamond',p:450,c:'#c49bff',q:['Now we\'re digging.','A good share of players missed that.']},
- {n:'Ascendant',p:600,c:'#3ddc97',q:['Most players never thought of that.','Picking up speed.']},
+ {n:'Ascendant',p:600,c:'#3ddc97',q:['Most players never thought of that.','Climbing fast.']},
  {n:'Immortal',p:800,c:'#ff5d78',q:['Top of the lobby.','Almost nobody went there.']},
  {n:'Radiant',p:1000,c:'#fff3a8',q:['Nobody saw that coming. Radiant pick.','Top of the leaderboard energy.']}];
 const CB=['#a0a0b4','#8fb8ff','#ffd166','#c7a3ff','#4fc3f7','#ff9f43','#ffffff'];
@@ -378,7 +378,7 @@ const CP=[
  {n:'Breeze',a:1800,city:'Bermuda Triangle, Atlantic',lat:26.5,lon:-70.5,ti:'Island Hopper',d:'Tropical ruins in the middle of the ocean.'},
  {n:'Fracture',a:2200,city:'Santa Fe, New Mexico, USA',lat:35.69,lon:-105.94,ti:'Two-Sided Threat',d:'Attackers spawn on both sides.'},
  {n:'Pearl',a:2700,city:'Lisbon, Portugal · Omega Earth',lat:38.72,lon:-9.14,ti:'Deep Diver',d:'A city under the sea on the mirror world.'},
- {n:'Lotus',a:3200,city:'Western Ghats, India · Omega Earth',lat:14.2,lon:74.8,ti:'Door Spinner',d:'Three sites and rotating stone doors. The finish line.'},
+ {n:'Lotus',a:3200,city:'Western Ghats, India · Omega Earth',lat:14.2,lon:74.8,ti:'Door Spinner',d:'Three sites and rotating stone doors. The summit.'},
  {n:'Sunset',a:3800,city:'Los Angeles, California, USA',lat:34.03,lon:-118.21,ti:'Sunset Strider',d:'Boyle Heights, around a Kingdom sinkhole.'},
  {n:'Abyss',a:4500,city:'Jan Mayen, Norway',lat:70.98,lon:-8.5,ti:'Edge Walker',d:'No walls at the edge. Watch your step.'},
  {n:'Corrode',a:5300,city:'Mont-Saint-Michel, France · Omega Earth',lat:48.64,lon:-1.51,ti:'Salt Miner',d:'A radianite salt mine inside a castle.'}];
@@ -632,7 +632,7 @@ function show(id){for(const s of['home','play','end'])$(s).hidden=s!==id;G.view=
 function renderHome(){
   $('homeStrip').innerHTML=stripHTML(false);
   const d=today(),done=store.hist[d];
-  $('dailyTxt').textContent=done?"See today's result":"Start today's flight";$('dailyNo').textContent='#'+(dayNum(d)+1);
+  $('dailyTxt').textContent=done?"See today's result":"Start today's ascent";$('dailyNo').textContent='#'+(dayNum(d)+1);
   $('dayLbl').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   const y=new Date();y.setDate(y.getDate()-1);
   $('streak').textContent=(store.last===d||store.last===ymd(y))&&store.streak?store.streak+'-day streak':'No streak yet';
@@ -845,7 +845,7 @@ function finish(viewOnly){
   if(dm||inf){$('lbTitle').textContent=dm?'Deathmatch top 10':'Infinity top 10';$('lbList').innerHTML='<li><span class="r">…</span><span class="nm">Loading</span><span class="sc"></span></li>';const nn=dm?run.found.length:run.picks.length;localRuns(m,{score:tot,n:nn,date:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});board(m,tot,nn)}
   $('bAgain').textContent=dm?'Run it back':'Infinity';
   show('end');G.disp=0;G.alt=tot;G.tw.to=NaN;railShown=0;rail();run.done=true;snap();
-  setTimeout(()=>{if(tot>=WIN){banner('Touchdown',TH.h1);S.fanfare()}else S.chime()},900);
+  setTimeout(()=>{if(tot>=WIN){banner('Summit',TH.h1);S.fanfare()}else S.chime()},900);
 }
 function recap(m,steps,good,tot){
   const dm=m==='dm',inf=m==='inf',miss=steps.length-good.length,cnt=TIERS.map((_,i)=>good.filter(s=>s.t===i).length);
