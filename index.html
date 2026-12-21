@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tailwind</title>
-<meta name="claude:search" content="Tailwind is a daily Valorant trivia game. Each day has seven timed prompts about agents, abilities, maps, lore, skins, pro players and esports, and rarer answers rank you higher, from Iron to Radiant. Your score flies a glowing route around a dotted Earth through the real-world locations of every Valorant map, from Bind in Rabat to Corrode at Mont-Saint-Michel, under a starry violet sky. Results show a shard map, answer pools, a leaderboard, Infinity and Deathmatch modes.">
+<meta name="claude:search" content="Tailwind is a daily Valorant trivia game. Each day has seven timed prompts about agents, abilities, maps, lore, skins, pro players and esports, and rarer answers rank you higher, from Iron to Radiant. Your score flies a glowing route around a dotted Earth through the real-world locations of every Valorant map, from Bind in Rabat to Corrode at Mont-Saint-Michel, under a starry violet sky. Results show a shard map, answer pools and a leaderboard. There is also an endless Infinity mode and a daily Agent Grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -120,6 +120,41 @@ main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
 .strip .mk{position:absolute;top:-14px;left:0;width:10px;height:10px;background:#fff;transform:rotate(45deg);box-shadow:0 0 10px #fff,0 0 18px var(--glow);transition:transform .11s linear;will-change:transform}
 .home-foot{margin-top:28px;font-size:12.5px;color:var(--dim);max-width:44em}
 </style>
+<style>
+.gtitle{font-size:clamp(34px,4vw,52px);margin:2px 0 8px;font-weight:600;line-height:1.05}
+.hud .gleft{font-size:14px}.hud .gleft b{font:700 16px var(--hd);color:var(--ink)}
+.board{display:grid;grid-template-columns:minmax(100px,.95fr) repeat(3,minmax(0,1fr));gap:8px;margin-top:18px;max-width:640px}
+.ghd{display:flex;align-items:flex-end;justify-content:center;text-align:center;font:600 15px/1.15 var(--hd);padding:2px 2px 6px;letter-spacing:.02em}
+.ghd.row{justify-content:flex-end;align-items:center;text-align:right;font-size:14px;color:var(--mute);padding:0 8px 0 0}
+.gc{aspect-ratio:1.2;border-radius:14px;background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;min-height:0;transition:box-shadow .2s,background .2s}
+button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
+.gc i{font:300 28px Inter,sans-serif;color:#ffffff3a;font-style:normal;line-height:1}
+.gc.sel{box-shadow:inset 0 0 0 1.5px var(--glow),0 0 20px color-mix(in srgb,var(--glow) 30%,transparent);background:color-mix(in srgb,var(--glow) 8%,transparent)}
+.gc.sel i{color:var(--glow)}
+.gc.done{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 18%,transparent),#ffffff05);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
+.gc.new{animation:pop .4s both}
+.gc.done b{font:700 18px/1.1 var(--hd);text-align:center;overflow-wrap:anywhere}
+.gc.done small{font:600 11px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--c);text-align:center}
+.gc.miss small{font-size:12px;color:var(--dim);text-align:center;line-height:1.3}
+.gc.bad{animation:gshake .35s}
+@keyframes gshake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.gwhich{margin-top:20px;font-size:15px;color:var(--mute)}.gwhich b{color:var(--ink);font-weight:600}
+#gForm{margin-top:4px}
+.ac li.used{opacity:.4}
+.gup{font:500 14px Inter,sans-serif;color:var(--dim);text-decoration:underline;min-height:32px;padding:0;margin-top:4px}
+.gup:hover{color:var(--mute)}
+#gRes{margin-top:24px}
+#gRes .stats{margin-top:10px}
+.glist{list-style:none;padding:0;margin:6px 0 0}
+.glist li{display:flex;gap:14px;padding:10px 0;border-top:1px solid #ffffff1a;align-items:baseline}
+.glist .gq{flex:0 0 40%;font-size:14px;color:var(--mute)}
+.gchip{display:inline-block;margin:2px 6px 2px 0;padding:2px 10px;border-radius:99px;font-size:13.5px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
+.gchip.me{background:color-mix(in srgb,var(--c) 32%,transparent);font-weight:700}
+.gnote{font-size:13.5px;color:var(--dim);margin:4px 0 0}
+#grid .panel{max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+@media(max-width:900px){#grid .panel{max-height:none}}
+@media(max-width:560px){.board{grid-template-columns:72px repeat(3,minmax(0,1fr));gap:5px}.ghd{font-size:13px}.ghd.row{font-size:12px;padding-right:4px}.gc{border-radius:11px;aspect-ratio:1}.gc.done b{font-size:14px}.gc.done small{font-size:9px;letter-spacing:.04em}.gc.miss small{display:none}.glist li{flex-direction:column;gap:4px}.glist .gq{flex:none}}
+</style>
 <section id="home">
   <div class="panel">
     <div class="date" id="dayLbl"></div>
@@ -128,7 +163,7 @@ main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
     <div class="modes">
       <button class="btn main cut" id="bDaily"><span id="dailyTxt">Start today's ascent</span><small id="dailyNo"></small></button>
       <button class="btn ghost m" id="bInf">Infinity<span class="tt" role="tooltip">Endless rounds and three lives. You lose one each time the clock runs out, the clock shrinks as you go, and wrong guesses cost 3 seconds.</span></button>
-      <button class="btn ghost m" id="bDm">Deathmatch<span class="tt" role="tooltip" id="dmTip">One shared prompt a day, 60 seconds. Name as many answers as you can. One ranked try, then practice.</span></button>
+      <button class="btn ghost m" id="bGrid">Agent Grid<span class="tt" role="tooltip" id="gridTip">A 3×3 board of agent pairs. Name an agent who fits each square. 12 guesses, each agent once. One daily grid, then unlimited practice.</span></button>
     </div>
     <div class="meta">
       <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9Z"/></svg><b id="streak"></b></span>
@@ -295,6 +330,22 @@ form input::placeholder{color:#ffffff55}
 .lb li .sc{font:700 14px var(--hd)}
 .lb .note{font-size:13px;color:var(--dim);margin:6px 0 0}
 </style>
+<section id="grid" hidden>
+  <div class="panel" id="gCard">
+    <div class="hud"><span id="gMode"></span><span class="gleft" id="gLeft"></span><span class="grow"></span><span class="rp" id="gRP">0 RP</span><button class="quit" id="gQuit" type="button">Leave</button></div>
+    <h2 class="gtitle">Agent Grid</h2>
+    <p class="hint">Pick a square, then name an agent who fits both its row and its column. Each agent once. Less obvious agents score more.</p>
+    <div class="board" id="board" role="grid" aria-label="Agent Grid"></div>
+    <div id="gAsk">
+      <div class="gwhich" id="gWhich"></div>
+      <form id="gForm" autocomplete="off"><div class="field"><input id="gGuess" aria-label="Agent for the selected square" placeholder="Type an agent" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gAc"><ul id="gAc" class="ac" role="listbox" aria-label="Agents" hidden></ul></div><button class="send" aria-label="Lock in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <div class="msg ok" id="gMsg" aria-live="polite"></div>
+      <button class="gup" id="gGive" type="button">Give up and show the answers</button>
+    </div>
+    <div id="gRes" hidden></div>
+  </div>
+</section>
+
 <section id="end" hidden>
   <div class="panel">
     <div class="kicker" id="eKick"></div>
@@ -352,7 +403,7 @@ form input::placeholder{color:#ffffff55}
 <div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. The clock gets shorter every two rounds and wrong guesses cost 3 seconds. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
 <div class="modal" id="mTiers" hidden role="dialog" aria-modal="true" aria-labelledby="tiersT"><div class="box"><h2 id="tiersT">How scoring works</h2><p>Any answer that fits counts. The fewer players who would think of it, the higher it ranks and the further it flies you.</p><ol class="tlad" id="tLad"></ol><button class="btn cut" id="tGo" type="button">Got it, start</button></div></div>
 <div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box"><h2 id="setT">Settings <button type="button" data-close aria-label="Close">×</button></h2><p>Saved in this browser.</p><div id="setOpts"></div></div></div>
-<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (100 RP) to Radiant (1,000 RP).</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,200 RP to summit.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Deathmatch: one shared prompt a day, 60 seconds, one ranked try. After that you can play practice rounds.</li><li>Infinity: three lives. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (100 RP) to Radiant (1,000 RP).</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,200 RP to summit.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. One daily grid, then unlimited practice.</li><li>Infinity: three lives. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul></div></div>
 <div id="banner" aria-hidden="true"><b id="bannerTxt"></b></div>
 
 <script>
@@ -576,6 +627,7 @@ store.seen=store.seen||{};store.set=store.set||{};
 if(store.tierV!==2){store.seen={};store.tierV=2}
 if(Object.keys(store.seen).length)store.tiersSeen=1;store.dmDay=store.dmDay||{};
 if(store.cur&&store.cur.date!==today())delete store.cur;
+store.grid=store.grid||{hist:{}};if(store.grid.cur&&store.grid.cur.date!==today())delete store.grid.cur;
 const save=()=>{try{localStorage.setItem('radiantascent-v1',JSON.stringify(store))}catch(e){}};
 const RM=()=>store.set.motion==='reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches;
 TIERS.forEach(t=>t.c0=t.c);
@@ -656,7 +708,7 @@ function colEdge(){if(!G.w)return;const v=$(G.view)||$('home'),p=v&&v.querySelec
 function viewTarget(dt){
   const Rz=G.R*G.zoom,tcx=G.w>900&&G.view!=='home'&&G.colR?clamp(Math.max(G.cx0,G.colR+Rz*.45),0,G.w-Rz*.32):G.cx0;G.cx=lerp(G.cx,tcx,damp(.1,dt));
   const user=performance.now()<G.hold;
-  if(G.view==='play'){const p=posAt(G.disp);if(!user){const k=damp(.12,dt);G.lon0=angLerp(G.lon0,p.lo,k);G.lat0=lerp(G.lat0,clamp(p.la*.7,-.1,.75),k)}G.zoom=lerp(G.zoom,1.22,damp(.09,dt))}
+  if(G.view==='play'||G.view==='grid'){const p=posAt(G.disp);if(!user){const k=damp(.12,dt);G.lon0=angLerp(G.lon0,p.lo,k);G.lat0=lerp(G.lat0,clamp(p.la*.7,-.1,.75),k)}G.zoom=lerp(G.zoom,1.22,damp(.09,dt))}
   else{if(!user&&!RM()){G.lon0+=dt/1000*(G.view==='end'?.06:.1);G.lat0=lerp(G.lat0,.38,damp(.3,dt))}G.zoom=lerp(G.zoom,G.view==='end'?1.02:1,damp(.09,dt))}
 }
 // palette: the canvas blends every frame; the page's accent changes once per map and CSS eases it
@@ -745,13 +797,13 @@ function stripHTML(sel){return TIERS.map((t,i)=>`<div class="c" data-i="${i}" st
 
 /* ================= HOME ================= */
 let run=null,timer=null;
-function show(id){for(const s of['home','play','end'])$(s).hidden=s!==id;G.view=id;colEdge();if(id!=='play'&&innerWidth<=900)$('zone').classList.remove('show');$('dots').hidden=id!=='play'||!run||run.mode==='dm'||run.mode==='inf';scrollTo(0,0)}
+function show(id){for(const s of['home','play','end','grid'])$(s).hidden=s!==id;G.view=id;colEdge();if(id!=='play'&&innerWidth<=900)$('zone').classList.remove('show');$('dots').hidden=id!=='play'||!run||run.mode==='dm'||run.mode==='inf';scrollTo(0,0)}
 function renderHome(){
   $('homeStrip').innerHTML=stripHTML(false);
   const d=today(),done=store.hist[d];
   const cur=!done&&store.cur&&store.cur.date===d&&(store.cur.picks.length||store.cur.qs)?store.cur:null;
   $('dailyTxt').textContent=done?"See today's result":cur?"Continue today's ascent":"Start today's ascent";$('dailyNo').textContent=cur?cur.picks.length+' / 7':'#'+(dayNum(d)+1);
-  const dmd=store.dmDay[d];$('dmTip').textContent=dmd!=null?`You've played today's Deathmatch (${fmt(dmd)}). Practice rounds use other prompts and aren't ranked.`:'One shared prompt a day, 60 seconds. Name as many answers as you can. One ranked try, then practice.';
+  const gd=store.grid.hist[d],gc=store.grid.cur&&store.grid.cur.date===d;$('gridTip').textContent=gd?`You've played today's grid (${gd.filled} / 9, ${fmt(gd.tot)}). Practice grids are unlimited.`:gc?'Your grid is saved. Pick up where you left off.':'A 3×3 board of agent pairs. Name an agent who fits each square. 12 guesses, each agent once. One daily grid, then unlimited practice.';
   $('dayLbl').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   const y=new Date();y.setDate(y.getDate()-1);
   $('streak').textContent=(store.last===d||store.last===ymd(y))&&store.streak?store.streak+'-day streak':'No streak yet';
@@ -1029,6 +1081,103 @@ function openSet(){$('setOpts').innerHTML=`${volRow('sfx','Sound effects','sfxVo
 function syncSet(){sfx=(store.set.sfx||'on')==='on';if(((store.set.music||'off')==='on')!==music)setMusic(!music);applySettings();if(!$('home').hidden)renderHome()}
 $('bSet').onclick=openSet;$('bHelp').onclick=()=>openM('mHelp');
 
+/* ================= AGENT GRID ================= */
+const AGQ=Q[0],AGN=AGQ.ans.map(a=>a.n),APOP=Object.fromEntries(AGQ.ans.map(a=>[a.n,a.t]));
+const qByT=t=>Q.find(q=>norm(q.t)===norm(t));
+const GCATS=[
+ ['Duelist','role','Name a Duelist'],['Initiator','role','Name an Initiator'],['Controller','role','Name a Controller'],['Sentinel','role','Name a Sentinel'],
+ ['Launch roster (2020)','era','Name an agent from the 2020 launch roster'],['Released 2021–22','era','Name an agent released in 2021 or 2022'],['Released 2023 or later','era','Name an agent released in 2023 or later'],
+ ['From Europe or Asia','origin','Name an agent from Europe or Asia'],['From the Americas or Africa','origin','Name an agent from the Americas or Africa'],
+ ['Is a Radiant','rad','Name an agent who is a Radiant'],['Not a Radiant','rad',"Name an agent who isn't a Radiant"],
+ ['Can blind','','Name an agent who can blind enemies'],['Can block vision','','Name an agent who can block vision'],['Can heal or revive','','Name an agent who can heal or revive'],
+ ['Can slow, stun or trap','','Name an agent who can slow, stun or trap enemies'],['Has a damaging ability','','Name an agent with a damaging ability'],['Can put up a wall','','Name an agent who can put up a wall'],
+ ['Can dash or teleport','','Name an agent with a dash, teleport or movement ability'],['Uses a drone, bot or creature','','Name an agent who uses a drone, bot or creature'],
+ ['Worked for Kingdom','','Name an agent who has worked for Kingdom Corporation'],['Wears a mask','','Name an agent who wears a mask']
+].map(([label,g,t])=>{const q=qByT(t);return{label,g,s:new Set(q?q.ans.map(a=>a.n):[])}}).filter(c=>c.s.size);
+const AROLE={};GCATS.filter(c=>c.g==='role').forEach(c=>c.s.forEach(a=>AROLE[a]=c.label));
+const gShuf=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const GW={'Is a Radiant':.3,'Has a damaging ability':.35,'Not a Radiant':.8};   // these fit almost any board, so they'd show up every day
+const gWShuf=(r,a)=>a.map(c=>[Math.pow(r(),1/(GW[c.label]||1)),c]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
+function gSolvable(cells){const used=new Set(),ord=cells.map((v,i)=>i).sort((a,b)=>cells[a].length-cells[b].length);
+  const go=k=>{if(k===ord.length)return true;for(const a of cells[ord[k]]){if(used.has(a))continue;used.add(a);if(go(k+1))return true;used.delete(a)}return false};return go(0)}
+// rarity inside a square: the square's most popular agents are Iron, its least popular the top tier it allows
+function gTiers(v){const lv=[...new Set(v.map(a=>APOP[a]))].sort((a,b)=>a-b),mx=Math.min(6,v.length+1),T={};
+  v.forEach(a=>T[a]=lv.length>1?Math.round(lv.indexOf(APOP[a])/(lv.length-1)*mx):Math.min(2,mx));return T}
+function makeGrid(seed){const r=rng('grid'+seed),era=r()<.3,top=GCATS.filter(c=>c.g===(era?'era':'role')),side=GCATS.filter(c=>c.g!==(era?'era':'role'));
+  for(let k=0;k<4000;k++){const cols=gShuf(r,top).slice(0,3),rows=[],g=new Set();
+    for(const c of gWShuf(r,side)){if(rows.length===3)break;if(c.g&&g.has(c.g))continue;rows.push(c);if(c.g)g.add(c.g)}
+    const cells=[];let ok=true;
+    for(const ro of rows){for(const co of cols){const v=AGN.filter(a=>ro.s.has(a)&&co.s.has(a));if(v.length<2||v.length===co.s.size){ok=false;break}cells.push(v)}if(!ok)break}
+    if(!ok||!gSolvable(cells))continue;
+    return{rows,cols,cells:cells.map(v=>({v:v.sort((a,b)=>APOP[a]-APOP[b]||a.localeCompare(b)),T:gTiers(v)}))}}}
+let GR=null,gAcI=-1;
+const gTotal=()=>GR.picks.reduce((s,a,k)=>s+(a?TIERS[GR.grid.cells[k].T[a]].p:0),0);
+function gridOpen(mode){audio();const d=today();let seed=d;
+  if(mode==='practice')seed='p'+Math.floor(Math.random()*1e9);else if(store.grid.hist[d])mode='done';
+  GR={mode:mode==='practice'?'practice':'daily',seed,grid:makeGrid(seed),picks:Array(9).fill(null),left:12,over:false,sel:0,fresh:-1};
+  if(mode==='done'){const h=store.grid.hist[d];GR.picks=h.picks.slice();GR.left=h.left;GR.over=true}
+  else if(mode!=='practice'&&store.grid.cur&&store.grid.cur.date===d){GR.picks=store.grid.cur.picks.slice();GR.left=store.grid.cur.left}
+  const tot=gTotal();G.alt=tot;G.disp=tot;G.tw.to=NaN;railShown=tot;rail();
+  $('gMsg').textContent='';$('gRes').hidden=true;show('grid');gSelNext();gRender();
+  if(GR.over)gResult(false);else setTimeout(()=>$('gGuess').focus({preventScroll:true}),60);S.pop()}
+function gSelNext(){if(!GR.picks.includes(null))return;for(let i=0;i<9;i++){const k=(GR.sel+i)%9;if(!GR.picks[k]){GR.sel=k;return}}}
+function gSave(){if(GR.mode!=='daily')return;
+  if(GR.over){store.grid.hist[GR.seed]={picks:GR.picks,left:GR.left,tot:gTotal(),filled:GR.picks.filter(Boolean).length};delete store.grid.cur}
+  else store.grid.cur={date:GR.seed,picks:GR.picks,left:GR.left};save()}
+function gRender(){const g=GR.grid;
+  $('gMode').textContent=GR.mode==='daily'?'Agent Grid #'+(dayNum(GR.seed)+1):'Practice grid';
+  $('gLeft').innerHTML=GR.over?'':`<b>${GR.left}</b> ${GR.left===1?'guess':'guesses'} left`;
+  $('gRP').textContent=fmt(gTotal());$('gQuit').textContent=GR.over?'Main menu':'Leave';
+  let h='<div></div>'+g.cols.map(c=>`<div class="ghd">${esc(c.label)}</div>`).join('');
+  g.rows.forEach((r,i)=>{h+=`<div class="ghd row">${esc(r.label)}</div>`;
+    for(let j=0;j<3;j++){const k=i*3+j,c=g.cells[k],a=GR.picks[k],lab=esc(r.label+' and '+g.cols[j].label);
+      if(a){const t=c.T[a];h+=`<div class="gc done${k===GR.fresh?' new':''}" style="--c:${TIERS[t].c}" role="gridcell" aria-label="${lab}: ${esc(a)}, ${TIERS[t].n}"><b>${esc(a)}</b><small>${TIERS[t].n} · ${fmt(TIERS[t].p)}</small></div>`}
+      else if(GR.over)h+=`<div class="gc miss" role="gridcell" aria-label="${lab}: empty"><small>${c.v.slice(0,4).map(esc).join(' · ')}${c.v.length>4?' …':''}</small></div>`;
+      else h+=`<button type="button" class="gc${k===GR.sel?' sel':''}" data-k="${k}" aria-label="${lab}" aria-pressed="${k===GR.sel}"><i>+</i></button>`}});
+  $('board').innerHTML=h;GR.fresh=-1;
+  $('board').querySelectorAll('button.gc').forEach(b=>b.onclick=()=>{GR.sel=+b.dataset.k;gRender();$('gGuess').focus({preventScroll:true});S.tick()});
+  $('gAsk').hidden=GR.over;
+  if(!GR.over){const i=Math.floor(GR.sel/3),j=GR.sel%3;$('gWhich').innerHTML=`<b>${esc(g.rows[i].label)}</b> × <b>${esc(g.cols[j].label)}</b>`}
+  colEdge()}
+function gAc(){const ul=$('gAc'),k=norm($('gGuess').value);gAcI=-1;
+  if(!k||!GR||GR.over){ul.hidden=true;$('gGuess').setAttribute('aria-expanded','false');return}
+  const list=AGN.filter(a=>norm(a).includes(k)||AGQ.ans.find(x=>x.n===a).al.some(x=>norm(x).startsWith(k))).sort((a,b)=>(norm(b).startsWith(k)-norm(a).startsWith(k))||a.localeCompare(b)).slice(0,7);
+  if(!list.length){ul.hidden=true;return}
+  ul.innerHTML=list.map((a,i)=>`<li role="option" id="gAc${i}" data-a="${esc(a)}" class="${GR.picks.includes(a)?'used':''}" aria-selected="false">${esc(a)}<small>${GR.picks.includes(a)?'on the board':esc(AROLE[a]||'')}</small></li>`).join('');
+  ul.hidden=false;$('gGuess').setAttribute('aria-expanded','true');
+  ul.querySelectorAll('li').forEach(li=>li.onpointerdown=e=>{e.preventDefault();gGuess(li.dataset.a)})}
+function gAcMove(d){const lis=[...$('gAc').querySelectorAll('li')];if($('gAc').hidden||!lis.length)return;gAcI=(gAcI+d+lis.length)%lis.length;lis.forEach((li,i)=>li.setAttribute('aria-selected',i===gAcI));$('gGuess').setAttribute('aria-activedescendant','gAc'+gAcI)}
+function gCloseAc(){$('gAc').hidden=true;gAcI=-1;$('gGuess').setAttribute('aria-expanded','false')}
+function gGuess(raw){if(!GR||GR.over)return;raw=String(raw).trim();if(!raw)return;gCloseAc();
+  const r=find(AGQ,raw),a=r.hit?r.hit.n:r.near?r.near.n:null,m=$('gMsg');
+  if(!a){m.className='msg';m.textContent=`“${raw}” isn't an agent.`;S.wrong();return}
+  if(GR.picks.includes(a)){m.className='msg';m.textContent=`${a} is already on the board. Each agent can be used once.`;S.wrong();return}
+  const k=GR.sel,c=GR.grid.cells[k],ro=GR.grid.rows[Math.floor(k/3)].label,co=GR.grid.cols[k%3].label;GR.left--;$('gGuess').value='';
+  if(c.v.includes(a)){GR.picks[k]=a;GR.fresh=k;const t=c.T[a];m.className='msg ok';m.innerHTML=`<b style="color:${TIERS[t].c}">${esc(a)} · ${TIERS[t].n}</b> +${fmt(TIERS[t].p)}`;S.win(t);climbTo(gTotal(),true);gSelNext()}
+  else{m.className='msg';m.textContent=`${a} doesn't fit ${ro} × ${co}.`;S.wrong()}
+  if(GR.picks.every(Boolean)||GR.left<=0)GR.over=true;
+  gSave();gRender();
+  if(!c.v.includes(a)){const b=$('board').querySelector(`[data-k="${k}"]`);if(b){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}}
+  if(GR.over)gResult(true);else $('gGuess').focus({preventScroll:true})}
+function gShare(){const sq=['⬛','⬜','🟨','🟪','🟩','🟥','🌟'],g=GR.grid,f=GR.picks.filter(Boolean).length;
+  return[`Tailwind ${GR.mode==='daily'?'Agent Grid #'+(dayNum(GR.seed)+1):'practice grid'}`,...[0,1,2].map(i=>GR.picks.slice(i*3,i*3+3).map((a,j)=>a?sq[g.cells[i*3+j].T[a]]:'❌').join('')),`${f}/9 · ${fmt(gTotal())} · ${12-GR.left} guesses`].join('\n')}
+function gResult(fresh){const g=GR.grid,f=GR.picks.filter(Boolean).length,tot=gTotal(),best=g.cells.reduce((s,c)=>s+TIERS[Math.max(...Object.values(c.T))].p,0);
+  $('gRes').innerHTML=`<div class="kicker">${GR.mode==='daily'?'Agent Grid #'+(dayNum(GR.seed)+1):'Practice grid'} · ${f===9?'full board':f+' of 9 squares'}</div>
+  <div class="stats"><div><b>${f} / 9</b><small>Squares filled</small></div><div><b>${fmt(tot)}</b><small>Scored</small></div><div><b>${12-GR.left}</b><small>Guesses used</small></div><div><b>${fmt(best)}</b><small>Best possible</small></div></div>
+  <div class="erow"><button class="btn cut" id="gShareB">Share result</button><button class="btn ghost" id="gPrac">Practice grid</button><button class="btn ghost" id="gHome">Main menu</button></div>
+  <div class="copied" id="gCopied" aria-live="polite"></div>
+  <div class="sec"><h3>Every agent that fit</h3><p class="gnote">Most obvious first. Yours is filled in.</p><ol class="glist">${g.cells.map((c,k)=>`<li><span class="gq">${esc(g.rows[Math.floor(k/3)].label)} × ${esc(g.cols[k%3].label)}</span><span>${c.v.map(a=>`<span class="gchip${GR.picks[k]===a?' me':''}" style="--c:${TIERS[c.T[a]].c}" title="${TIERS[c.T[a]].n}">${esc(a)}</span>`).join('')}</span></li>`).join('')}</ol></div>`;
+  $('gRes').hidden=false;
+  $('gShareB').onclick=()=>{const t=gShare();navigator.clipboard.writeText(t).then(()=>$('gCopied').textContent='Copied. Paste it anywhere.',()=>$('gCopied').textContent=t)};
+  $('gPrac').onclick=()=>gridOpen('practice');$('gHome').onclick=()=>{renderHome();show('home');S.pop()};
+  if(fresh){if(f===9){banner('Full board',TH.h1);S.fanfare()}else S.boom();setTimeout(()=>$('gRes').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'}),700)}}
+$('gForm').addEventListener('submit',e=>{e.preventDefault();const lis=$('gAc').querySelectorAll('li');gGuess(gAcI>=0&&lis[gAcI]?lis[gAcI].dataset.a:$('gGuess').value)});
+$('gGuess').addEventListener('input',gAc);
+$('gGuess').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();gAcMove(1)}else if(e.key==='ArrowUp'){e.preventDefault();gAcMove(-1)}else if(e.key==='Escape')gCloseAc()});
+$('gGuess').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('gGuess'))gCloseAc()},120));
+$('gGive').onclick=()=>{if(!GR||GR.over)return;GR.over=true;gSave();gRender();gResult(true)};
+$('gQuit').onclick=()=>{gCloseAc();renderHome();show('home');S.pop()};
+
 /* suggestion dropdown: searches the whole game (right and wrong answers), never just this prompt's answers */
 let acItems=[],acSel=-1;
 function closeAc(){acItems=[];acSel=-1;$('ac').hidden=true;$('ac').innerHTML='';$('guess').setAttribute('aria-expanded','false');$('guess').removeAttribute('aria-activedescendant')}
@@ -1058,7 +1207,7 @@ $('ac').addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){
 $('form').addEventListener('submit',e=>{e.preventDefault();submit($('guess').value)});
 $('bDaily').onclick=()=>start('daily');
 $('bInf').onclick=openPick;
-$('bDm').onclick=()=>start('dm');
+$('bGrid').onclick=()=>gridOpen('daily');
 $('bPast').onclick=()=>{const v=$('pastDate').value;if(v&&v>=LAUNCH&&v<=today())start(v===today()?'daily':'past',v)};
 $('bQuit').onclick=()=>{if(run&&!run.done&&(run.mode==='inf'&&run.picks.length||run.mode==='dm'&&run.found.length)){stop();closeAc();$('guess').disabled=true;run.early=true;S.pop();return finish()}stop();run=null;snap();renderHome();show('home');S.pop()};
 $('bLogo').onclick=()=>{if(!$('play').hidden)return $('bQuit').click();renderHome();show('home')};
