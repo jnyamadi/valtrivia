@@ -264,6 +264,12 @@ form input::placeholder{color:#ffffff55}
 @keyframes titleIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
 #eLine{font-size:18px;color:var(--mute)}
 #eLine b{color:var(--ink)}
+.pctl{margin-top:16px;max-width:560px}
+.pctl p{margin:0;font-size:17px;color:var(--mute)}.pctl p b{font:700 24px var(--hd);color:var(--glow)}
+.pbar{position:relative;height:6px;border-radius:99px;background:#ffffff1c;margin-top:12px}
+.pbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--glow2),var(--glow));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.pbar b{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--glow);transition:left 1.2s cubic-bezier(.2,.8,.2,1)}
+.pctl small{display:block;margin-top:8px;font-size:12.5px;color:var(--dim)}
 .shard{margin-top:20px;border-radius:16px;background:linear-gradient(160deg,#ffffff0d,#ffffff03);box-shadow:inset 0 0 0 1px #ffffff1f;padding:18px 20px}
 .shard .hd{display:flex;justify-content:space-between;font:600 12px Inter,sans-serif;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
 .shard h3{font-size:26px;margin:4px 0 6px}
@@ -351,6 +357,7 @@ form input::placeholder{color:#ffffff55}
     <div class="kicker" id="eKick"></div>
     <h1 id="eTitle"></h1>
     <p id="eLine"></p>
+    <div class="pctl" id="ePct" hidden><p>You scored better than <b id="ePctN"></b> of <span id="ePctWho">players</span>.</p><div class="pbar" aria-hidden="true"><i id="ePctFill"></i><b id="ePctMk"></b></div><small id="ePctNote"></small></div>
     <div class="shard"><div class="hd"><span>Shard map</span><span id="eCode"></span></div><h3 id="eName"></h3><svg id="eMap" viewBox="0 0 700 120" preserveAspectRatio="none" aria-label="Shard map of your picks"></svg>
       <div class="stats" id="eStats"></div></div>
     <div class="erow"><button class="btn cut" id="bCopy">Share result</button><button class="btn ghost" id="bAgain">Infinity</button><button class="btn ghost" id="bHome">Main menu</button></div>
@@ -580,6 +587,8 @@ const Q=[
  {c:'Trivia',t:'Name a map with doors that open, spin or break',h:'Mechanical, automatic, rotating or breakable doors',a:'Ascent:0;Lotus:0;Sunset:1;Haven:1;Breeze:3;Fracture:3;Bind:3;Abyss:3'}
 ]
 .map((q,id)=>({...q,id,ans:q.a.split(';').map(s=>{const[n,t,al,no]=s.split(':');return{n,t:+t,al:(al||'').split('|').filter(Boolean),no:no||''}})}));
+// per prompt: share of players who blank, then the share landing in each tier, Iron to Radiant
+const QD=[[0,0.362,0.1978,0.125,0.2272,0.053,0.0224,0.0126],[0.0006,0.4766,0.3638,0.0974,0.0616,0,0,0],[0.0004,0.4816,0.2212,0.0682,0.1296,0.0736,0.0136,0.0118],[0.0082,0.613,0.2748,0.0448,0.0592,0,0,0],[0.0004,0.3764,0.3104,0.1348,0.1202,0.0326,0.013,0.0122],[0.0002,0.4866,0.1712,0.1384,0.1388,0.035,0.0156,0.0142],[0.002,0.4714,0.3392,0.0612,0.0626,0.0338,0.0152,0.0146],[0.0304,0.4958,0.1848,0.259,0.03,0,0,0],[0.0312,0.6644,0.218,0.0554,0.031,0,0,0],[0.0024,0.6714,0.1638,0.069,0.0934,0,0,0],[0.0244,0.7442,0.1932,0,0.0382,0,0,0],[0.0008,0.5188,0.1622,0.168,0.1188,0,0.0174,0.014],[0.0004,0.4768,0.2484,0.1456,0.0808,0.0188,0.0186,0.0106],[0.0008,0.3034,0.2004,0.3618,0.0578,0.0502,0.015,0.0106],[0.0206,0.8268,0.0738,0.0548,0.024,0,0,0],[0.0004,0.4446,0.3422,0.042,0.1708,0,0,0],[0.0076,0.6596,0.1708,0.1028,0.0592,0,0,0],[0.0002,0.4708,0.2114,0.0426,0.1972,0.0518,0.015,0.011],[0.0032,0.422,0.3726,0.1432,0.021,0,0.0198,0.0182],[0,0.1628,0.4254,0.1606,0.1696,0.042,0.0208,0.0188],[0.0054,0.2482,0.3254,0.1486,0.1796,0.0586,0.0188,0.0154],[0.0058,0.7392,0.0714,0.1138,0.0698,0,0,0],[0,0,0.1694,0.253,0.2726,0.1684,0.1202,0.0164],[0.0022,0.389,0.179,0.3206,0.065,0.0172,0.0146,0.0124],[0.0002,0.3172,0.1862,0.3504,0.0804,0.0436,0.0126,0.0094],[0.0026,0.4336,0.3566,0.1656,0.0416,0,0,0],[0.0058,0.6628,0.1682,0.1092,0.054,0,0,0],[0.0012,0.3134,0.0772,0.2456,0.216,0.1102,0.0192,0.0172],[0,0.1528,0.219,0.361,0.1992,0.0262,0.023,0.0188],[0,0.1026,0.3108,0.3786,0.0808,0.0906,0.0204,0.0162],[0,0,0.3962,0.384,0.0294,0.1508,0.0288,0.0108],[0,0.3496,0.0812,0.141,0.3678,0.024,0.0196,0.0168],[0,0.1174,0.3926,0.2458,0.09,0.1172,0.0238,0.0132],[0.0004,0.492,0.1994,0.1514,0.0992,0.0162,0.036,0.0054],[0.0024,0.6746,0.146,0.088,0.0302,0.0338,0.0128,0.0122],[0,0.2582,0.1686,0.119,0.2192,0.1402,0.0816,0.0132],[0,0.2652,0.1436,0.0394,0.1402,0.1356,0.2418,0.0342],[0.0002,0.4562,0.2502,0.1902,0.0728,0,0.0166,0.0138],[0,0.2832,0.0504,0.2326,0.267,0.13,0.0198,0.017],[0.0014,0.5168,0.221,0.1452,0.1034,0,0,0.0122],[0.0004,0.2092,0.4218,0.2744,0.0786,0,0,0.0156],[0,0.2,0.2072,0.0986,0.3032,0.1388,0.0388,0.0134],[0,0.071,0.2222,0.307,0.1412,0.177,0.0686,0.013],[0.0008,0.3886,0.2686,0.2218,0.1058,0,0,0.0144],[0.011,0.6878,0.0754,0.191,0.0348,0,0,0],[0.0674,0.4344,0.1142,0.3594,0.0246,0,0,0],[0.0372,0.5938,0.0918,0.0456,0.0834,0.1166,0.025,0.0066],[0.1264,0.5062,0.2936,0.0534,0.0204,0,0,0],[0.0608,0.347,0.1456,0.3454,0.0862,0,0,0.015],[0.2316,0,0,0.2926,0.3378,0.0808,0.031,0.0262],[0.5448,0,0.1492,0.1948,0.1112,0,0,0],[0.267,0,0.1558,0.0418,0.3878,0.1016,0.024,0.022],[0.2006,0,0.0844,0.0784,0.4452,0.1302,0.0324,0.0288],[0.023,0,0.0468,0.1042,0.4206,0.2956,0.0608,0.049],[0.0308,0,0.2386,0.0652,0.2838,0.306,0.0426,0.033],[0.0018,0.4654,0.1688,0,0.1562,0.1492,0.0466,0.012],[0.0022,0.4028,0,0.1898,0.187,0.1758,0.0262,0.0162],[0.1142,0.5066,0.2906,0.0546,0.034,0,0,0],[0.0684,0,0.0768,0.4648,0.2248,0.1056,0.0312,0.0284],[0,0.072,0.1434,0.046,0.4258,0.1998,0.0956,0.0174],[0.0072,0.1188,0.4134,0.0524,0.1728,0.191,0.0312,0.0132],[0.0338,0,0.3084,0.2922,0.3056,0.0166,0.0272,0.0162],[0.0316,0.725,0.1104,0.1018,0.0312,0,0,0],[0.0046,0.8148,0,0.1078,0.0728,0,0,0],[0.0542,0.3656,0.5242,0.056,0,0,0,0],[0.06,0.7094,0.1036,0.0602,0.0668,0,0,0],[0.0052,0.5016,0.1152,0.2822,0.0694,0,0.0132,0.0132],[0.0022,0.4098,0.353,0.1052,0.0862,0.018,0.0136,0.012],[0.0146,0.7658,0.1634,0,0.0562,0,0,0],[0.0076,0.2804,0.2144,0.3232,0.0778,0.0722,0.0126,0.0118],[0.0012,0.363,0.257,0.1632,0.205,0,0,0.0106],[0.0132,0.6962,0.0884,0.1466,0.0556,0,0,0],[0,0.1432,0.3624,0.185,0.2072,0.0684,0.0222,0.0116],[0,0.2322,0.2728,0.2326,0.165,0.054,0.03,0.0134],[0,0.217,0.2338,0.2764,0.1702,0.069,0.0214,0.0122],[0,0.152,0.375,0.2052,0.151,0.086,0.0202,0.0106],[0.0342,0.827,0,0.099,0.0398,0,0,0],[0.0064,0.8024,0,0.1168,0.0744,0,0,0],[0.0532,0.482,0.415,0.0498,0,0,0,0],[0.05,0.6914,0.1828,0,0.0758,0,0,0],[0,0.4026,0.219,0.1068,0.214,0.0182,0.03,0.0094],[0.025,0.75,0.1858,0,0.0392,0,0,0],[0.0002,0.543,0.094,0.1622,0.181,0,0,0.0196],[0.0006,0.4538,0.4978,0.0478,0,0,0,0],[0.0014,0.5918,0.3712,0,0.0356,0,0,0],[0.0004,0.587,0.1096,0.119,0.184,0,0,0],[0.0016,0.8602,0.0834,0.0548,0,0,0,0],[0.3262,0,0.3196,0.3542,0,0,0,0],[0.3044,0,0.2996,0.396,0,0,0,0],[0.0014,0.4152,0.3404,0.05,0.125,0.0478,0.0106,0.0096],[0.0002,0.5276,0.3772,0.0552,0.0398,0,0,0],[0.2802,0.149,0.3688,0.202,0,0,0,0],[0.2722,0.4148,0.0754,0.176,0.0616,0,0,0],[0.1658,0,0.2254,0.0438,0.4562,0.051,0.0356,0.0222],[0.0066,0.5462,0.4062,0.041,0,0,0,0],[0.4574,0.1286,0.3592,0.0548,0,0,0,0],[0,0.5576,0.1052,0.2614,0.0596,0,0,0.0162],[0.0248,0.2916,0.287,0.1178,0.1946,0.046,0.02,0.0182],[0.0046,0,0.6262,0.3114,0.0578,0,0,0],[0.0004,0,0.0436,0.2522,0.2622,0.3812,0.043,0.0174],[0.0526,0.1118,0,0.1686,0.667,0,0,0],[0.068,0,0.0714,0.2958,0.549,0,0,0.0158],[0.0834,0,0.1516,0.4946,0.2704,0,0,0],[0.048,0,0.2858,0.178,0.3424,0.0698,0.0388,0.0372],[0.0314,0.787,0,0.1086,0.073,0,0,0],[0.0642,0.745,0.0894,0.1014,0,0,0,0],[0,0.3702,0.173,0.0392,0.149,0.108,0.1508,0.0098],[0,0.3324,0.154,0.091,0.1236,0.1616,0.1274,0.01],[0,0.5614,0,0.0648,0.1472,0.094,0.122,0.0106],[0.0004,0.3636,0.1242,0.11,0.1158,0.162,0.1132,0.0108],[0.0002,0.4182,0,0.1028,0.197,0.179,0.0894,0.0134],[0.001,0.4694,0.0434,0.035,0.1814,0.1464,0.1134,0.01],[0.0002,0.471,0,0.066,0.1594,0.188,0.1066,0.0088],[0.0038,0.5462,0,0.0762,0.082,0.2194,0.0614,0.011],[0.0094,0.2856,0.1424,0.0828,0.1776,0.2564,0.0286,0.0172],[0.0056,0.61,0,0.0324,0.1368,0.1768,0.0256,0.0128],[0.2634,0.6468,0,0.0898,0,0,0,0],[0.2478,0.6198,0.0778,0.0546,0,0,0,0],[0.3034,0.3744,0.2658,0,0.0564,0,0,0],[0.2566,0.3188,0.2238,0.1648,0.036,0,0,0],[0.2744,0.2464,0.2938,0.1008,0.0846,0,0,0],[0.203,0.508,0.0954,0.159,0.0346,0,0,0],[0.3024,0.5494,0.1158,0,0.0324,0,0,0],[0.16,0.667,0.0906,0.0532,0.0292,0,0,0],[0.128,0.722,0.0784,0.046,0.0256,0,0,0],[0.1242,0.606,0.1416,0,0.1282,0,0,0]];
 
 const $=i=>document.getElementById(i);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
@@ -835,6 +844,13 @@ function start(mode,date,focus){
   G.alt=total();G.disp=G.alt;G.tw.to=NaN;railShown=G.alt;rail();show('play');S.pop();round();
 }
 function tierIntro(go){$('tLad').innerHTML=TIERS.map((t,i)=>`<li style="--c:${t.c}">${ticon(i)}<b>${esc(t.n)}</b><span>${esc(EXPL[i].split('. Worth')[0].replace(/^./,c=>c.toUpperCase()))}.</span><i>${t.p.toLocaleString()} ${U}</i></li>`).join('');$('tGo').onclick=()=>{$('mTiers').hidden=true;go()};openM('mTiers')}
+// where a daily score lands: combine each prompt's odds across the day's seven
+function pctEst(qids,score){let d=new Map([[0,1]]);
+  for(const id of qids){const p=QD[id];if(!p)continue;const nd=new Map();for(const[s,pr]of d){nd.set(s,(nd.get(s)||0)+pr*p[0]);for(let t=0;t<7;t++){const k=s+TIERS[t].p;nd.set(k,(nd.get(k)||0)+pr*p[t+1])}}d=nd}
+  let lo=0,eq=0;for(const[s,p]of d){if(s<score)lo+=p;else if(s===score)eq+=p}return Math.max(0,Math.min(99,Math.round(100*(lo+eq/2))))}
+function showPct(n,kind,cnt){if(!run)return;run.pct=n;$('ePct').hidden=false;$('ePctN').textContent=n+'%';$('ePctWho').textContent=kind==='real'?"today's players":'players';
+  $('ePctNote').textContent=kind==='real'?`${cnt} players have finished today.`:kind==='past'?"Estimated for this day's prompts.":"Estimated for now. It switches to today's real players once 10 have finished.";
+  const f=$('ePctFill'),m=$('ePctMk');f.style.width='0';m.style.left='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.width=n+'%';m.style.left=n+'%'}))}
 const total=()=>run.mode==='dm'?run.found.reduce((s,f)=>s+TIERS[f.t].p,0):run.picks.reduce((s,p)=>s+(p.t>=0?TIERS[p.t].p:0),0);
 function hud(){
   const m=run.mode;
@@ -1002,6 +1018,21 @@ async function board(mode,score,n,day,qid){
 }
 
 
+/* today's daily scores: one row per player, replaced the next day; the end screen compares against them once 10 others have played */
+async function dailyPct(score,day){
+  await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
+  if(!DB)return;
+  const col=DB.collection('lb_daily');
+  try{if(UID){const me=col.doc(UID),snap=await me.get(),v=snap.exists?snap.data():null;if(!v||v.day!==day)await me.set({score,day,at:Date.now()})}}catch(e){}
+  try{let docs;
+    try{docs=(await col.where('day','==',day).limit(1000).get()).docs}
+    catch(e){docs=(await col.limit(1000).get()).docs.filter(d=>(d.data()||{}).day===day)}
+    const others=docs.filter(d=>d.id!==UID&&(d.data()||{}).day===day).map(d=>Number((d.data()||{}).score)||0);
+    if(others.length<10||!run||run.mode!=='daily'||run.date!==day)return;
+    const lo=others.filter(x=>x<score).length,eq=others.filter(x=>x===score).length;
+    showPct(Math.max(0,Math.min(99,Math.round(100*(lo+eq/2)/others.length))),'real',others.length+1)}catch(e){}
+}
+
 
 /* ================= RESULTS ================= */
 function finish(viewOnly){
@@ -1015,6 +1046,7 @@ function finish(viewOnly){
   const good=steps.filter(s=>s.t>=0),best=good.reduce((b,s)=>!b||s.t>b.t?s:b,null);
   $('eKick').textContent=dm?`${run.ranked?"Today's Deathmatch":'Deathmatch practice'} ${run.early?'ended':'complete'}`:inf?`Infinity run ${run.early?'ended':'over'}${rec?' · new best':''}`:m==='past'?`Replay of ${run.date} complete`:`Daily #${dayNum(run.date)+1} complete`;
   $('eTitle').textContent=Z.ti;
+  $('ePct').hidden=true;if(m==='daily'||m==='past'){showPct(pctEst(run.qids.slice(0,7),tot),m==='daily'?'est':'past');if(m==='daily')dailyPct(tot,run.date)}
   $('eLine').innerHTML=`Reached <b>${esc(Z.n)}</b> (${esc(Z.city.split(' · ')[0])}) at ${fmt(tot)}.`+(nx?` ${(nx.a-tot).toLocaleString()} short of ${esc(nx.n)}.`:' Every map visited.');
   const code='TW-'+(m==='daily'||m==='past'?'D'+(dayNum(run.date)+1):m==='inf'?'I':'X')+'-'+String(Math.floor(rng(JSON.stringify(steps))()*9000)+1000);
   $('eCode').textContent=code;$('eName').textContent=`The ${Z.n} ${best?TIERS[best.t].n:'Static'}`;
@@ -1055,7 +1087,7 @@ function recap(m,steps,good,tot){
   $('rNote').textContent=dm?(q0.ans.length-good.length?`${q0.ans.length-good.length} answers got away. They're in the answer pool below.`:'You found every answer.'):'Open the answer pools below to see what else would have worked.';
 }
 function shareText(){const m=run.mode,tot=total(),steps=m==='dm'?run.found:run.picks,sq=['⬛','⬜','🟨','🟪','🟩','🟥','🌟'];
-  let s=`Tailwind ${m==='daily'||m==='past'?'#'+(dayNum(run.date)+1):m==='inf'?'Infinity':run.ranked?'Deathmatch #'+(dayNum(run.date)+1):'Deathmatch practice'} · ${$('eTitle').textContent}\n${fmt(tot)} · reached ${CP[zoneAt(tot)].n}\n${steps.map(p=>p.t<0?'▫️':sq[p.t]).join('')}`;
+  let s=`Tailwind ${m==='daily'||m==='past'?'#'+(dayNum(run.date)+1):m==='inf'?'Infinity':run.ranked?'Deathmatch #'+(dayNum(run.date)+1):'Deathmatch practice'} · ${$('eTitle').textContent}\n${fmt(tot)} · reached ${CP[zoneAt(tot)].n}${(m==='daily'||m==='past')&&run.pct!=null?` · better than ${run.pct}% of players`:''}\n${steps.map(p=>p.t<0?'▫️':sq[p.t]).join('')}`;
   if($('incRow').checked)s+='\n'+steps.map(p=>p.t<0?'—':p.n).join(' · ');return s}
 $('bCopy').onclick=()=>{const t=shareText();navigator.clipboard.writeText(t).then(()=>$('copied').textContent='Copied. Paste it anywhere.',()=>$('copied').textContent=t)};
 $('bHome').onclick=()=>{run=null;snap();renderHome();show('home');S.pop()};
