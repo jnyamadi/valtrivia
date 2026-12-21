@@ -74,6 +74,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .zone p{margin:4px 0 0;color:var(--mute)}
 @media(max-width:900px){.zone{top:auto;bottom:12px;left:12px;right:12px;margin:auto;text-align:center;background:#15101bf0;border-radius:12px;padding:7px 12px;box-shadow:0 0 0 1px color-mix(in srgb,var(--glow) 25%,transparent);max-width:none}.zone::before{display:none}.zone small{display:none}.zone h2{font-size:22px;display:inline}.zone .city{display:inline;margin-left:10px;font-size:14px}.zone p{display:none}}
 main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
+@media(min-width:901px){.top,#rail,main,.zone{zoom:var(--z,1)}#home .panel{padding-top:var(--hp,0px)}}
 .panel{pointer-events:auto;width:min(760px,54vw);margin-left:calc(200px + 1.5vw)}
 @media(max-width:1100px){.panel{margin:0 auto;width:min(760px,calc(100% - 36px))}}
 @media(min-width:901px) and (max-width:1100px){.panel{margin:0 0 0 28px;width:min(640px,63vw)}}
@@ -195,7 +196,7 @@ button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
 .gchip{display:inline-block;margin:2px 6px 2px 0;padding:2px 10px;border-radius:99px;font-size:13.5px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
 .gchip.me{background:color-mix(in srgb,var(--c) 32%,transparent);font-weight:700}
 .gnote{font-size:13.5px;color:var(--dim);margin:4px 0 0}
-#grid .panel{max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+#grid .panel{max-height:calc((100vh - 104px * var(--z,1)) / var(--z,1));overflow:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
 @media(max-width:900px){#grid .panel{max-height:none}}
 @media(max-width:560px){.board{grid-template-columns:72px repeat(3,minmax(0,1fr));gap:5px}.ghd{font-size:13px}.ghd.row{font-size:12px;padding-right:4px}.gc{border-radius:11px;aspect-ratio:1}.gc.done b{font-size:14px}.gc.done small{font-size:9px;letter-spacing:.04em}.gc.miss small{display:none}.glist li{flex-direction:column;gap:4px}.glist .gq{flex:none}}
 </style>
@@ -301,7 +302,7 @@ form input::placeholder{color:#ffffff55}
 </section>
 
 <style>
-#end .panel{max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+#end .panel{max-height:calc((100vh - 104px * var(--z,1)) / var(--z,1));overflow:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
 @media(max-width:900px){#end .panel{max-height:none}}
 .kicker{font:700 14px var(--hd);color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
 #eTitle{font-size:clamp(40px,7vw,92px);overflow-wrap:anywhere;text-transform:uppercase;letter-spacing:.04em;margin:6px 0 10px;text-shadow:0 0 34px color-mix(in srgb,var(--glow) 44%,transparent);animation:titleIn 1.1s both}
@@ -346,7 +347,15 @@ form input::placeholder{color:#ffffff55}
 .rlist li.miss{--c:#ffffff30}.rlist li.miss .a{color:var(--dim);font-weight:500}.rlist li.miss .t{color:#a39cad}
 @keyframes rowIn{from{opacity:0;transform:translateY(8px)}}
 @keyframes barIn{from{transform:scaleX(0)}}
-@media(max-width:560px){.rlist li{grid-template-columns:1.6em minmax(0,1fr) auto;grid-template-areas:"n q q" ". a t"}}
+.rlist li.rx{display:block;padding:0}
+.rlist li.rx summary{list-style:none;display:grid;grid-template-columns:2.2em minmax(0,1.5fr) minmax(0,1fr) auto 14px;grid-template-areas:"n q a t v";gap:4px 14px;align-items:center;padding:10px 14px;cursor:pointer;border-radius:12px}
+.rlist li.rx summary::-webkit-details-marker{display:none}
+.rlist li.rx summary:hover{background:#ffffff08}
+.rlist li.rx summary:focus-visible{outline:2px solid var(--glow);outline-offset:-2px}
+.rlist .v{grid-area:v;width:14px;height:14px;color:var(--dim);transition:transform .2s}
+.rlist details[open] .v{transform:rotate(180deg);color:var(--glow)}
+.rlist .tiers{margin:0;padding:4px 14px 14px calc(2.2em + 28px)}
+@media(max-width:560px){.rlist li{grid-template-columns:1.6em minmax(0,1fr) auto;grid-template-areas:"n q q" ". a t"}.rlist li.rx summary{grid-template-columns:1.6em minmax(0,1fr) auto 14px;grid-template-areas:"n q q v" ". a t v"}.rlist .tiers{padding:4px 12px 12px}.rlist .tiers div{grid-template-columns:88px minmax(0,1fr)}}
 .sec h3{font-size:22px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .sec h3 .ctl{display:flex;gap:14px;align-items:center;font:600 13.5px Inter,sans-serif;color:var(--mute)}
 .sec h3 .ctl label{display:flex;gap:6px;align-items:center}
@@ -407,12 +416,11 @@ form input::placeholder{color:#ffffff55}
     <div class="erow"><button class="btn cut" id="bCopy">Share result</button><button class="btn ghost" id="bAgain">Infinity</button><button class="btn ghost" id="bHome">Main menu</button></div>
     <label class="inc"><input type="checkbox" id="incRow"> Include my answers when sharing</label>
     <div class="copied" id="copied" aria-live="polite"></div>
-    <div class="sec" id="recapSec"><h3 id="recapTitle">Recap</h3><p class="rq" id="rQ" hidden></p><div class="rsum" id="rSum"></div><div class="tbar" id="rBar" aria-hidden="true"></div><div class="tleg" id="rLeg"></div><ol class="rlist" id="rList"></ol><p class="note" id="rNote"></p></div>
-    <div class="sec" id="lbSec" hidden><h3>Leaderboard</h3><div class="lbs"><div class="lb"><h4 id="lbTitle">Top 10</h4><ol id="lbList"></ol><p class="note" id="lbNote"></p></div><div class="lb"><h4>Your best runs</h4><ol id="myList"></ol><p class="note">Saved in this browser.</p></div></div></div>
-    <div class="sec"><h3>Answer pools <span class="ctl"><label><input type="checkbox" id="spoil"> Spoiler mode</label><button type="button" id="openAll">Open all</button></span></h3>
+    <div class="sec" id="recapSec"><h3><span id="recapTitle">Recap</span><span class="ctl"><label><input type="checkbox" id="spoil"> Spoiler mode</label><button type="button" id="openAll">Open all</button></span></h3><p class="rq" id="rQ" hidden></p><div class="rsum" id="rSum"></div><div class="tbar" id="rBar" aria-hidden="true"></div><div class="tleg" id="rLeg"></div><ol class="rlist" id="rList"></ol><p class="note" id="rNote"></p>
       <input class="check" id="check" placeholder="Check another answer: type any guess to see where it lands" autocomplete="off" spellcheck="false" aria-label="Check another answer">
-      <div class="checkout" id="checkOut" aria-live="polite"></div>
-      <div id="pools"></div></div>
+      <div class="checkout" id="checkOut" aria-live="polite"></div></div>
+    <div class="sec" id="lbSec" hidden><h3>Leaderboard</h3><div class="lbs"><div class="lb"><h4 id="lbTitle">Top 10</h4><ol id="lbList"></ol><p class="note" id="lbNote"></p></div><div class="lb"><h4>Your best runs</h4><ol id="myList"></ol><p class="note">Saved in this browser.</p></div></div></div>
+    <div class="sec" id="poolSec" hidden><h3>Answer pool</h3><div id="pools"></div></div>
   </div>
 </section>
 </main>
@@ -585,7 +593,7 @@ const Q=[
  {c:'Lore',t:'Name a weapon maker from the lore',h:'Brands that build the guns and knives',a:'Bulwark Armory:1:bulwark;Falcon Firearms:2:falcon;Kingdom Defense:1;Teknika Firearms:2:teknika;Frontier:3;Kodiak Steel:2:kodiak;K/TAC:2:ktac;Mammoth:3;Segreto:3;Connore Industries:3:connore'},
  {c:'Agents',t:'Name an agent\'s English voice actor',h:'First or last name is enough',dm:'0',a:'Steve Blum:1:blum|steve:Brimstone;Ashly Burch:1:ashly|burch:Viper;Jason Marnocha:3:jason|marnocha:Omen;Eva Feiler:3:feiler:Killjoy;Nabil Elouahabi:3:elouahabi|nabil:Cypher;Aaron Vodovoz:3:aaron|vodovoz:Sova;Naomi Yang:3:naomi|yang:Sage;Afolabi Alli:3:afolabi|alli:Phoenix;Shannon Williams:2:shannon|williams:Jett;Karina Altamirano:3:altamirano|karina:Reyna;Carolina Ravassa:3:carolina|ravassa:Raze;David Menkin:3:david|menkin:Breach;Miranda O\'Hare:3:miranda|o\'hare:Skye;Daisuke Takahashi:3:daisuke|takahashi:Yoru;Effie Nkrumah:3:effie|nkrumah:Astra;Gabe Kunda:3:gabe|kunda:KAY/O;Hugo Pierre Martin:3:hugo|martin:Chamber;Vanille Velasquez:3:vanille|velasquez:Neon;Selin Çuhadaroğlu:5:cuhadaroglu|selin:Fade;Sunil Malhotra:3:malhotra|sunil:Harbor;Alejandro Antonio Ruiz:6:alejandro|ruiz:Gekko;Nora Gjestvang:4:gjestvang|nora:Deadlock;Ye Zichun:4:zichun:Iso;Isla Campbell:4:campbell|isla:Clove;Marta Svetek:4:marta|svetek:Vyse;Victor Turpin:4:turpin|victor:Tejo;Mo Rodvanich:4:rodvanich:Waylay;Bamar Kane:6:bamar|kane:Veto;Jan Kovačić:4:kovacic:Miks;Sanly Linlin:5:linlin|sanly:Hush'},
  {c:'Maps',t:'Name a shop or brand you can spot on a map',h:'Signs, stalls and adverts all count',dm:'0',a:'Spike Rush:1::The Range;Kingdom Cola:2::Split;Pizzeria de Marzio:2:pizzeria:Ascent;Vini Venari:3::Ascent;Gelato la Crusca:3:gelato:Ascent;Mercato del Pesce:3:fish market:Ascent;Bar Volante:6::Ascent;Carpentiere Navale:4::Ascent;Ashraf Lanterns:3::Bind;Desmond\'s Chop Shop:3:chop shop:Breeze;The Roti Boatie:5:roti boatie:Breeze;Rudy\'s Record Shack:5:record shack:Breeze;K Tea:3:ktea:Icebox;Kingdom Shipping Company:3:kingdom shipping:Icebox;Hi Tide Comics:3:hi tide:Pearl;Odyssey:3::Pearl;Pérola Café:3:perola|perola cafe:Pearl;Museu do Multiverso:5:multiverse museum:Pearl;Vórtice Records:4:vortice:Pearl;Ilha das Flores:4::Pearl;Recanto da Sereia:4::Pearl;Pep-Pep:3:pep pep:Split;Crown Coffee:3:kcoffee:Split;Happy Store:3::Split;Friend Bank:4::Split;Scuttle Shack:3::Split;Snake Shop:4::Split;Dream Bubble:3::Sunset;Hurm Burger:3::Sunset;Bun Bun:3::Sunset;Charli\'s Churros:3:churros:Sunset;Market Mejor:3::Sunset;Paola\'s Pawn Shop:3:pawn shop:Sunset;On The Low:4::Sunset;Spin To Win:4::Sunset;Heatwave 94.5:4:heatwave:Sunset;Daytrip Skateboards:6:daytrip:Sunset;Boulangerie:6::Corrode;Cidrerie:4::Corrode;Apothicaire:4::Corrode'},
- {c:'Cosmetics',t:'Name a Select edition skin collection',h:'The cheapest tier, 875 VP a gun',a:'Brainwaves:3;Crash Out:3::Battle Pass;Gourmand:3::Battle Pass;Soulburst:3::Battle Pass;Galleria:3;Datalink:3::Battle Pass;Intergrade:6;Smite:3;Daydreams:3;Switchback:2;Reverie:4;Storm Maw:1;Fiber Optic:4:fiberoptic:Battle Pass;Striker:3::Battle Pass;Red Alert:3::Battle Pass;Surge:3::Battle Pass;Superset:3::Battle Pass;Shimmer:3::Battle Pass;Goldwing:4::Battle Pass;Prism III:4:prism 3:Battle Pass;Yoonseul:4::Battle Pass;Tacti-Series:5:tacti series:Battle Pass;9 Lives:3:nine lives:Battle Pass;Premiere Collision:4::Battle Pass;Panoramic:6::Battle Pass;Refractrix:5::Battle Pass;Tacti-Guild:3:tacti guild:Battle Pass;Prism II:4:prism 2;Rune Stone:2::Battle Pass;Doom Wing:4::Battle Pass;Dragon Gate:6:dragongate:Battle Pass;Monarch:2::Battle Pass;Intertwine:4::Battle Pass;Aquatica:4::Battle Pass;Perch:4::Battle Pass;Hue Shift:3::Battle Pass;Keepsake:4::Battle Pass;Aerosol:3::Battle Pass;Heartseeker:4::Battle Pass;Cloudweaver:3::Battle Pass;Wayfinder:3;Rush:4;Sensation:3;Wonderstallion:4;Bulletbox:3::Battle Pass;Hydrodip:4::Battle Pass;Blush:3::Battle Pass;Couture:5::Battle Pass;Coalition Cobra:4:coalition|coalition cobra|coaliton cobra:Battle Pass;Insidious:3::Battle Pass;Moondash:3::Battle Pass;Spitfire:4::Battle Pass;Aero:4::Battle Pass;Divine Swine:2::Battle Pass;Lightwave:3::Battle Pass;Silhouette:3::Battle Pass;Spellbound:3::Battle Pass;Haloform:4::Battle Pass;Convergence:4::Battle Pass;Endeavour:4;Infantry:4;Luxe:4;Rupture:2;Fortune\'s Hand:4;Frequency:4::Battle Pass;Celestia:3::Battle Pass;Bumble Brigade:4::Battle Pass;Tacti-Treat:3:tacti treat:Battle Pass;Starlit Odyssey:3::Battle Pass;Topotek:6::Battle Pass;.EXE:6:exe:Battle Pass;Digihex:3::Battle Pass;Outpost:4::Battle Pass;Serenity:5::Battle Pass;Belaflaire:4::Battle Pass;Libretto:3::Battle Pass;Jigsaw:3::Battle Pass;Freehand:3::Battle Pass;Gridcrash:3::Battle Pass;Depths:5::Battle Pass;Convex:4;Immortalized:4::Battle Pass;Space Piercer:6::Battle Pass;Heartbreaker:3::Battle Pass;Moon Scout:5::Battle Pass;Last Stop:4:laststop:Battle Pass;Nanobreak:5::Battle Pass;Retrowave:3::Battle Pass;Monstrocity:3::Battle Pass;Signature:3::Battle Pass;POLYfox:5::Battle Pass;POLYfrog:4::Battle Pass;Schema:3::Battle Pass;Stormborne:6::Battle Pass;Varnish:4::Battle Pass;Tactiplay:4::Battle Pass;Nitro:3::Battle Pass'},
+ {c:'Cosmetics',t:'Name a Select edition skin collection',h:'The cheapest tier, 875 VP a gun',off:'1',a:'Brainwaves:3;Crash Out:3::Battle Pass;Gourmand:3::Battle Pass;Soulburst:3::Battle Pass;Galleria:3;Datalink:3::Battle Pass;Intergrade:6;Smite:3;Daydreams:3;Switchback:2;Reverie:4;Storm Maw:1;Fiber Optic:4:fiberoptic:Battle Pass;Striker:3::Battle Pass;Red Alert:3::Battle Pass;Surge:3::Battle Pass;Superset:3::Battle Pass;Shimmer:3::Battle Pass;Goldwing:4::Battle Pass;Prism III:4:prism 3:Battle Pass;Yoonseul:4::Battle Pass;Tacti-Series:5:tacti series:Battle Pass;9 Lives:3:nine lives:Battle Pass;Premiere Collision:4::Battle Pass;Panoramic:6::Battle Pass;Refractrix:5::Battle Pass;Tacti-Guild:3:tacti guild:Battle Pass;Prism II:4:prism 2;Rune Stone:2::Battle Pass;Doom Wing:4::Battle Pass;Dragon Gate:6:dragongate:Battle Pass;Monarch:2::Battle Pass;Intertwine:4::Battle Pass;Aquatica:4::Battle Pass;Perch:4::Battle Pass;Hue Shift:3::Battle Pass;Keepsake:4::Battle Pass;Aerosol:3::Battle Pass;Heartseeker:4::Battle Pass;Cloudweaver:3::Battle Pass;Wayfinder:3;Rush:4;Sensation:3;Wonderstallion:4;Bulletbox:3::Battle Pass;Hydrodip:4::Battle Pass;Blush:3::Battle Pass;Couture:5::Battle Pass;Coalition Cobra:4:coalition|coalition cobra|coaliton cobra:Battle Pass;Insidious:3::Battle Pass;Moondash:3::Battle Pass;Spitfire:4::Battle Pass;Aero:4::Battle Pass;Divine Swine:2::Battle Pass;Lightwave:3::Battle Pass;Silhouette:3::Battle Pass;Spellbound:3::Battle Pass;Haloform:4::Battle Pass;Convergence:4::Battle Pass;Endeavour:4;Infantry:4;Luxe:4;Rupture:2;Fortune\'s Hand:4;Frequency:4::Battle Pass;Celestia:3::Battle Pass;Bumble Brigade:4::Battle Pass;Tacti-Treat:3:tacti treat:Battle Pass;Starlit Odyssey:3::Battle Pass;Topotek:6::Battle Pass;.EXE:6:exe:Battle Pass;Digihex:3::Battle Pass;Outpost:4::Battle Pass;Serenity:5::Battle Pass;Belaflaire:4::Battle Pass;Libretto:3::Battle Pass;Jigsaw:3::Battle Pass;Freehand:3::Battle Pass;Gridcrash:3::Battle Pass;Depths:5::Battle Pass;Convex:4;Immortalized:4::Battle Pass;Space Piercer:6::Battle Pass;Heartbreaker:3::Battle Pass;Moon Scout:5::Battle Pass;Last Stop:4:laststop:Battle Pass;Nanobreak:5::Battle Pass;Retrowave:3::Battle Pass;Monstrocity:3::Battle Pass;Signature:3::Battle Pass;POLYfox:5::Battle Pass;POLYfrog:4::Battle Pass;Schema:3::Battle Pass;Stormborne:6::Battle Pass;Varnish:4::Battle Pass;Tactiplay:4::Battle Pass;Nitro:3::Battle Pass'},
  {c:'Cosmetics',t:'Name a Deluxe edition skin collection',h:'The 1,275 VP tier',a:'SilkLeaf:4;Snowfall:4;Solarium:2::Battle Pass;Avalanche:5;Kohaku & Matsuba:4:kohaku|matsuba;Sakura:3;ATLAS // CMD:3:atlas|atlas cmd:Battle Pass;Verdant Cafe:3:verdant|verdant café:Battle Pass;Songsteel:4::Battle Pass;Interhelm:2::Battle Pass;Bubble Pop:4::Battle Pass;Bound:4::Battle Pass;Kingdom:1::Battle Pass;Torque:4::Battle Pass;Infinity:6::Battle Pass;Chromedek:4;Jellybeam:4;Tigris:3;Wasteland:4;Hivemind:3::Battle Pass;Velocity:4::Battle Pass;Ruin:4::Battle Pass;Guardrail:4::Battle Pass;Genesis:4::Battle Pass;Transition:4::Battle Pass;Tilde:4::Battle Pass;Emberclad:3;Nanomight:1;Sarmad:3;Team Ace:6;Horizon:4;Nunca Olvidados:4;Combat Crafts:4;Orion:4;Titanmail:5;Holomoku:1;Task Force 809:5:task force:Battle Pass;Venturi:4::Battle Pass;Hieroscape:4::Battle Pass;Montage:3::Battle Pass;Shellspire:6::Battle Pass;Paceline:3::Battle Pass;VALORANT GO! Vol. 3:1:go vol 3|valorant go 3|valorant go vol 3;Aperture:1;Prism:1;Minima:4;Luna:4;NO LIMITS:3;Winterwunderland:4;Sky Reaper:3:skyreaper:Battle Pass;Piedra del Sol:6::Battle Pass;Comet:3::Battle Pass;Heartstopper:3::Battle Pass;Artisan:4::Battle Pass;Lycan\'s Bane:3:lycan|lycans bane:Battle Pass;Byteshift:4::Battle Pass;Cavalier:6::Battle Pass;Altitude:4;Aristocrat:4;Abyssal:5;Silvanus:2;Hi-DR0:5:hi dro|hi-dro|hidr0|hidro;Composite:4::Battle Pass;Overlay:3::Battle Pass;.SYS:4:sys:Battle Pass;K/TAC:3:ktac:Battle Pass;Iridian Thorn:4::Battle Pass;Keys to Elysium:4::Battle Pass;Sandswept:5::Battle Pass;Solarex:4::Battle Pass;MK.VII Liberty:4;RDVR:4::Battle Pass;Prism//Reloaded:3:prism reloaded'},
  {c:'Cosmetics',t:'Name a Premium edition skin collection',h:'The 1,775 VP tier, usually with upgrades',a:'Reaver:0;Prime:0;VALORANT GO! Vol. 2:5:go vol 2|valorant go 2|valorant go vol 2;Neptune:4;Radiant Crisis 001:5;Undercity:4;Forsaken:3;Black.Market:4:black market;Spline:3;Cryostasis:5;Gravitational Uranium Neuroblaster:5:g.u.n.|gun;Gaia\'s Vengeance:3:gaia|gaias vengeance;Doodle Buds:4;Oni:1;Xenohunter:5;Bolt:5;Origin:3;Prime//2.0:4:prime 2|prime 2.0;Celestial:4;Ion:1;Sovereign:0;VALORANT GO! Vol. 1:4:go vol 1|valorant go 1|valorant go vol 1;Soulstrife:5;XERØFANG:4:xerofang;Magepunk:3;Valiant Hero:3;Tethered Realms:6;Recon:4;Ego:4;Nebula:4;Aemondir:4;Crimsonbeast:6;Helix:4;Solarstride:3'},
  {c:'Cosmetics',t:'Name an Exclusive edition skin collection',h:'Limited bundles and event skins',a:'Aeris:3;Rogue:4;Spectrum:2;RGX 11z Pro:0:rgx;Divergence:3;Nocturnum:4;Glitchpop:0;Dolmir\'s Revenge:5;Blackthorn:3;Araxys:2;Prelude to Chaos:4:prelude;Neo Frontier:4;Primordium:5;Sentinels of Light:5:sentinels of light;BlastX:4;Kuronami:2;Ayakashi:4;Singularity:2;Ruination:3;Mystbloom:3;CYRAX:6;EX.O:3;Doombringer:4;ChronoVoid:4;Imperium:4;Popmonz:3;Bubblegum Deathwish:3;Overdrive:4;Holo Meridian:4;Blackspyre:4;Arcane:4;Champions:0:champions 2021|champions 2022|champions 2023|champions 2024|champions 2025|champions 2026|champs;SplashX:6;5 Years // Beta Remastered:5:5 years|beta remastered;Ignite:4;VCT LOCK//IN:6:lock in|lockin|vct lock in'},
@@ -928,7 +936,10 @@ G.cv.addEventListener('pointerdown',e=>{G.drag={x:e.clientX,y:e.clientY,lon:G.lo
 G.cv.addEventListener('pointermove',e=>{if(!G.drag)return;const k=1/(G.R*G.zoom);G.lon0=G.drag.lon-(e.clientX-G.drag.x)*k;G.lat0=clamp(G.drag.lat+(e.clientY-G.drag.y)*k,-1.2,1.2);G.hold=performance.now()+2500});
 const endDrag=()=>{G.drag=null;G.cv.classList.remove('dragging')};G.cv.addEventListener('pointerup',endDrag);G.cv.addEventListener('pointercancel',endDrag);
 addEventListener('pointermove',e=>{G.mx=e.clientX/G.w-.5;G.my=e.clientY/G.h-.5;if(!RM()&&e.pointerType==='mouse'&&!G.drag&&Math.random()<.4)G.spark.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.2,vy:-Math.random()*1.2,l:1})});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{sizeWorld();railSize()},150)});
+function fitUI(){const r=document.documentElement.style,wide=innerWidth>900,z=wide?Math.max(1,Math.min(innerHeight/880,innerWidth/1400,1.9)):1;r.setProperty('--z',z.toFixed(3));
+  const p=$('home').querySelector('.panel');if(!wide){r.setProperty('--hp','0px');return}if($('home').hidden||!p)return;
+  r.setProperty('--hp','0px');const h=p.getBoundingClientRect().height;if(h<100)return;const T=(innerHeight-h)/2,top=84*z;r.setProperty('--hp',Math.round(Math.max(0,(T-top)*.7)/z)+'px')}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitUI();sizeWorld();railSize()},150)});
 function climbTo(alt,fx){
   const before=G.alt;G.alt=alt;if(!fx){rail();return}
   const z0=zoneAt(before),z1=zoneAt(alt);if(alt>before)S.whoosh();
@@ -954,7 +965,7 @@ function stripHTML(sel){return TIERS.map((t,i)=>`<div class="c" data-i="${i}" st
 
 /* ================= HOME ================= */
 let run=null,timer=null;
-function show(id){for(const s of['home','play','end','grid'])$(s).hidden=s!==id;G.view=id;colEdge();if(id!=='play'&&innerWidth<=900)$('zone').classList.remove('show');$('dots').hidden=id!=='play'||!run||run.mode==='dm'||run.mode==='inf';scrollTo(0,0)}
+function show(id){for(const s of['home','play','end','grid'])$(s).hidden=s!==id;G.view=id;if(id==='home')fitUI();colEdge();if(id!=='play'&&innerWidth<=900)$('zone').classList.remove('show');$('dots').hidden=id!=='play'||!run||run.mode==='dm'||run.mode==='inf';scrollTo(0,0)}
 function renderHome(){
   $('homeStrip').innerHTML=stripHTML(false);
   const d=today(),done=store.hist[d];
@@ -1114,7 +1125,7 @@ function reveal(a,how){
   R.innerHTML=`${how&&how.corr?`<div class="corr">Autocorrected from <s>${esc(how.corr)}</s></div>`:''}${how&&how.via?`<div class="corr">Counted "${esc(how.via)}" as ${esc(a.n)}</div>`:''}
   <div class="said${miss?' miss':''}" id="said"></div><div class="strip" id="rStrip">${stripHTML(true)}</div>
   <div class="tierrow" id="trow" hidden></div><p class="quip" id="quip" hidden></p><div id="expl"></div>
-  <div class="pool">${miss?`${q.ans.length} answers would have worked. They're all listed at the end.`:`1 of ${q.ans.length} accepted answers. Full pool at the end.`}</div>
+  <div class="pool">${miss?`${q.ans.length} answers would have worked. Tap this round in the recap to see them.`:`1 of ${q.ans.length} accepted answers. See them all in the recap.`}</div>
   <div class="nextrow"><button class="btn cut" id="bNext" hidden></button></div>`;
   if(miss)R.querySelector('.strip').style.opacity=.4;
   typeOut($('said'),miss?'Out of time':a.n,()=>sweep($('rStrip'),miss?-1:a.t,()=>{
@@ -1206,9 +1217,8 @@ function finish(viewOnly){
     pts.map((s,i)=>lab(i)?`<text x="${X(i)}" y="117" fill="#968fa0" font-size="11" text-anchor="middle" font-family="Inter">${i+1}</text>`:'').join('');
   $('eStats').innerHTML=[[fmt(tot),'Distance'],[(dm?run.found.length:good.length)+(dm?'':' / '+steps.length),dm?'Answers found':'Footholds'],[String(steps.filter(s=>s.t===6).length),'Radiant picks'],[best?best.n:'None','Rarest pick']].map(([v,l])=>`<div><b class="${String(v).length>13?'long':''}" title="${esc(v)}">${esc(v)}</b><small>${l}</small></div>`).join('');
   recap(m,steps,good,tot);
-  const qs=dm?[{qid:run.qids[0],picks:good}]:run.picks.map(p=>({qid:p.qid,picks:[p]}));
-  $('pools').innerHTML=qs.map(({qid,picks})=>{const q=Q[qid],p=picks[0],mine=new Set(picks.filter(x=>x.t>=0).map(x=>x.n));
-    const rows=[6,5,4,3,2,1,0].map(t=>{const as=q.ans.filter(a=>a.t===t);return as.length?`<div style="--c:${TIERS[t].c}"><b>${ticon(t)}${esc(TIERS[t].n)}</b><span>${as.map(a=>`<span class="${mine.has(a.n)?'me':''}" style="--c:${TIERS[t].c}">${esc(a.n)}${a.no?' · '+esc(a.no):''}</span>`).join('')}</span></div>`:''}).join('');
+  const qs=dm?[{qid:run.qids[0],picks:good}]:[];$('poolSec').hidden=!dm;
+  $('pools').innerHTML=qs.map(({qid,picks})=>{const q=Q[qid],p=picks[0],rows=poolRows(q,new Set(picks.filter(x=>x.t>=0).map(x=>x.n)));
     const you=dm?`You found ${picks.length} of ${q.ans.length}`:p.t>=0?`You said ${esc(p.n)}${p.raw?` (typed "${esc(p.raw)}")`:''}`:'No answer in time';
     const sc=dm?fmt(tot):p.t>=0?`<span style="color:${TIERS[p.t].c}">${TIERS[p.t].n}<br>+${TIERS[p.t].p}</span>`:'<span style="color:#a39cad">Lost signal<br>+0</span>';
     return`<details class="pq"><summary><span><span class="q">${esc(q.t)}</span><br><span class="you">${you}</span></span><span class="sc">${sc}</span></summary><div class="tiers">${rows}</div></details>`}).join('');
@@ -1220,6 +1230,8 @@ function finish(viewOnly){
   if(run.skHit){const m=run.skHit;run.skHit=null;setTimeout(()=>celebrate(m),2800)}else if(run.skDay&&!viewOnly){const m=run.skDay;run.skDay=null;setTimeout(()=>banner(m.d+'-day streak',m.c),2600)}
   setTimeout(()=>{if(tot>=WIN){if(innerWidth>900){$('banner').classList.add('side');banner('Daily cleared',TH.h1);setTimeout(()=>$('banner').classList.remove('side'),1500)}S.fanfare()}else S.chime()},900);
 }
+function poolRows(q,mine){return[6,5,4,3,2,1,0].map(t=>{const as=q.ans.filter(a=>a.t===t);return as.length?`<div style="--c:${TIERS[t].c}"><b>${ticon(t)}${esc(TIERS[t].n)}</b><span>${as.map(a=>`<span class="${mine.has(a.n)?'me':''}" style="--c:${TIERS[t].c}">${esc(a.n)}${a.no?' · '+esc(a.no):''}</span>`).join('')}</span></div>`:''}).join('')}
+const CHEV='<svg class="v" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function recap(m,steps,good,tot){
   const dm=m==='dm',inf=m==='inf',miss=steps.length-good.length,cnt=TIERS.map((_,i)=>good.filter(s=>s.t===i).length);
   let longest=0,cur=0;steps.forEach(s=>{cur=s.t>=0?cur+1:0;longest=Math.max(longest,cur)});
@@ -1234,8 +1246,8 @@ function recap(m,steps,good,tot){
   const dl=i=>`animation-delay:${Math.min(i,24)*.035+.2}s`;
   const rq=$('rQ');rq.hidden=!dm;if(dm){rq.style.setProperty('--cc',CATC[q0.c]||'');rq.innerHTML=`<small>${esc(q0.c)}</small>${esc(q0.t)}`}
   $('rList').innerHTML=dm?run.found.map((f,i)=>{const t=TIERS[f.t];return`<li style="--c:${t.c};${dl(i)}"><span class="n">${i+1}</span><span class="q">${f.s!=null?`Found at ${f.s}s`:'Found'}</span><span class="a">${esc(f.n)}${f.no?`<small>${esc(f.no)}</small>`:''}</span><span class="t">${ticon(f.t)}${esc(t.n)} <small>+${t.p}</small></span></li>`}).join('')
-    :run.picks.map((p,i)=>{const q=Q[p.qid],t=p.t>=0?TIERS[p.t]:null;return`<li class="${t?'':'miss'}" style="${t?`--c:${t.c};`:''}--cc:${CATC[q.c]||'var(--dim)'};${dl(i)}"><span class="n">${i+1}</span><span class="q"><small>${esc(q.c)}</small>${esc(q.t)}</span><span class="a">${t?esc(p.n):'No answer'}${t&&p.raw?`<small>typed "${esc(p.raw)}"</small>`:''}</span><span class="t">${t?`${ticon(p.t)}${esc(t.n)} <small>+${t.p}</small>`:'Lost signal <small>+0</small>'}</span></li>`}).join('');
-  $('rNote').textContent=dm?(q0.ans.length-good.length?`${q0.ans.length-good.length} answers got away. They're in the answer pool below.`:'You found every answer.'):'Open the answer pools below to see what else would have worked.';
+    :run.picks.map((p,i)=>{const q=Q[p.qid],t=p.t>=0?TIERS[p.t]:null;return`<li class="rx ${t?'':'miss'}" style="${t?`--c:${t.c};`:''}--cc:${CATC[q.c]||'var(--dim)'};${dl(i)}"><details><summary aria-label="Round ${i+1}: show every accepted answer"><span class="n">${i+1}</span><span class="q"><small>${esc(q.c)}</small>${esc(q.t)}</span><span class="a">${t?esc(p.n):'No answer'}${t&&p.raw?`<small>typed "${esc(p.raw)}"</small>`:''}</span><span class="t">${t?`${ticon(p.t)}${esc(t.n)} <small>+${t.p}</small>`:'Lost signal <small>+0</small>'}</span>${CHEV}</summary><div class="tiers">${poolRows(q,new Set(t?[p.n]:[]))}</div></details></li>`}).join('');
+  $('rNote').textContent=dm?(q0.ans.length-good.length?`${q0.ans.length-good.length} answers got away. They're in the answer pool below.`:'You found every answer.'):'Tap any round to see every answer that would have worked.';
 }
 function shareText(){const m=run.mode,tot=total(),steps=m==='dm'?run.found:run.picks,sq=['⬛','⬜','🟨','🟪','🟩','🟥','🌟'];
   let s=`Valorillion ${m==='daily'||m==='past'?'#'+(dayNum(run.date)+1):m==='inf'?'Infinity':run.ranked?'Deathmatch #'+(dayNum(run.date)+1):'Deathmatch practice'} · ${$('eTitle').textContent}\n${fmt(tot)} · reached ${CP[zoneAt(tot)].n}${(m==='daily'||m==='past')&&run.pct!=null?` · better than ${run.pct}% of players`:''}\n${steps.map(p=>p.t<0?'▫️':sq[p.t]).join('')}`;
@@ -1243,8 +1255,8 @@ function shareText(){const m=run.mode,tot=total(),steps=m==='dm'?run.found:run.p
 $('bCopy').onclick=()=>{const t=shareText();navigator.clipboard.writeText(t).then(()=>$('copied').textContent='Copied. Paste it anywhere.',()=>$('copied').textContent=t)};
 $('bHome').onclick=()=>{run=null;snap();renderHome();show('home');S.pop()};
 $('bAgain').onclick=()=>run&&run.mode==='dm'?start('dm'):openPick();
-$('spoil').onchange=e=>{$('pools').classList.toggle('spoil',e.target.checked);document.querySelectorAll('#pools details').forEach(d=>d.open=false)};
-$('openAll').onclick=()=>{const ds=[...document.querySelectorAll('#pools details')],open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);$('openAll').textContent=open?'Close all':'Open all'};
+$('spoil').onchange=e=>{['pools','rList'].forEach(id=>$(id).classList.toggle('spoil',e.target.checked));document.querySelectorAll('#pools details,#rList details').forEach(d=>d.open=false);$('openAll').textContent='Open all'};
+$('openAll').onclick=()=>{const ds=[...document.querySelectorAll('#pools details,#rList details')],open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);$('openAll').textContent=open?'Close all':'Open all'};
 $('check').oninput=e=>{const v=e.target.value;if(norm(v).length<2){$('checkOut').innerHTML='';return}
   const ids=run.mode==='dm'?[run.qids[0]]:run.picks.map(p=>p.qid);
   const out=ids.map(id=>{const r=find(Q[id],v),a=r.hit||r.near;return a?`<div>${esc(Q[id].t)}: <b style="color:${TIERS[a.t].c}">${esc(a.n)} · ${TIERS[a.t].n} +${TIERS[a.t].p}</b></div>`:''}).join('');
@@ -1427,7 +1439,7 @@ $('bLogo').onclick=()=>{if(!$('play').hidden)return $('bQuit').click();renderHom
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('play').hidden&&$('bNext')&&!$('bNext').hidden&&document.activeElement!==$('guess')&&document.activeElement?.tagName!=='BUTTON')$('bNext').click()});
 function snap(){window.claude?.hot?.snapshot?.(()=>({run:run&&!run.done?run:null}))}
 
-function boot(d){applySettings();sfx=(store.set.sfx||'on')==='on';sizeWorld();railBuild();renderHome();requestAnimationFrame(frame);
+function boot(d){applySettings();sfx=(store.set.sfx||'on')==='on';fitUI();sizeWorld();railBuild();renderHome();fitUI();if(document.fonts)document.fonts.ready.then(()=>{fitUI();colEdge()});requestAnimationFrame(frame);
   const r=d&&d.run;
   if(r&&r.qids){run=r;run.tried=[];show('play');if(r.mode==='dm')run.found=[];else if(r.picks.length>r.i){run.i=r.picks.length;if(run.mode==='inf'?run.hearts<=0:run.i>=7)return finish()}G.alt=total();G.disp=G.alt;G.tw.to=NaN;rail();round()}
   else show('home')}
