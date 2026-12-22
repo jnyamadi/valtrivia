@@ -800,7 +800,7 @@ function applySettings(){const cb=store.set.colors==='cb';TIERS.forEach((t,i)=>t
 /* audio */
 let ac=null,sfx=true,music=false,mTimer=null,mStep=0,mNext=0,busS=null,busM=null;
 // two volume buses: sound effects and music, each with its own slider in Settings
-const volOf=k=>{const v=store.set[k];return v==null?(k==='sfxVol'?80:70):+v},volGain=v=>Math.pow(v/80,1.6);
+const volOf=k=>{const v=store.set[k];return v==null?25:+v},volGain=v=>Math.pow(v/80,1.6);
 function applyVol(){if(!ac||!busS)return;const t=ac.currentTime;busS.gain.setTargetAtTime(volGain(volOf('sfxVol')),t,.03);busM.gain.setTargetAtTime(volGain(volOf('musicVol')),t,.06)}
 function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();busS=ac.createGain();busM=ac.createGain();busS.connect(ac.destination);busM.connect(ac.destination);busS.gain.value=volGain(volOf('sfxVol'));busM.gain.value=volGain(volOf('musicVol'))}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
 function tone(f,d=.1,type='triangle',v=.08,when=0,bus){const a=audio();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus||busS||a.destination);o.start(t);o.stop(t+d+.02)}
