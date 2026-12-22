@@ -1,9 +1,11 @@
 {
   // The name must match the project name you type in the Cloudflare dashboard.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "valorillion",
+  "name": "valtrivia",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  // keeps the free workers.dev address switched on
+  "workers_dev": true,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -12,9 +14,9 @@
     "run_worker_first": ["/api/*"]
   },
   // The leaderboard's database. The site goes live without it; to switch the leaderboard on, create a D1 database
-  // called valorillion-db in the Cloudflare dashboard, paste its ID below, and remove the slashes from these lines.
+  // called valtrivia-db in the Cloudflare dashboard, paste its ID below, and remove the slashes from these lines.
   // "d1_databases": [
-  //   { "binding": "DB", "database_name": "valorillion-db", "database_id": "PASTE-THE-ID-HERE" }
+  //   { "binding": "DB", "database_name": "valtrivia-db", "database_id": "PASTE-THE-ID-HERE" }
   // ],
   "observability": { "enabled": true }
 }

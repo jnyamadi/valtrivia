@@ -1,4 +1,4 @@
-// Valorillion's website: Cloudflare serves the game from /public, and this file answers /api/*.
+// Valtrivia's website: Cloudflare serves the game from /public, and this file answers /api/*.
 // It keeps the leaderboards in a D1 database (binding: DB). Tables are created on first use.
 //
 // What is stored: a one-way hash of a random ID the browser made up, the nickname, scores, and feedback notes.
@@ -22,7 +22,7 @@ class Bad extends Error { constructor(message, status = 400) { super(message); t
 
 async function playerId(token) {
   if (typeof token !== 'string' || !/^[0-9a-f]{32}$/.test(token)) throw new Bad('bad player');
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vl:' + token));
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vt:' + token));
   return [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -30,7 +30,7 @@ async function playerId(token) {
 const plain = (list) => list.split(' ').map((w) => w.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 84) % 26) + 97)));
 const ANYWHERE = plain('shpx fuvg phag ovgpu avttre avttn snttbg snttvg ergneq juber fyhg cbea encvfg uvgyre anmv cravf intvan qvyqb pbpxfhpx chffl nffubyr genaal');
 const WHOLE = plain('crqb encr puvax fcvp xvxr snt pbpx qvpx wrex');   // only as the whole name, so Torpedo and Spice are fine
-const RESERVED = /^(riot|riotgames|admin|moderator|mod|official|valorant|valorillion|you)$/;
+const RESERVED = /^(riot|riotgames|admin|moderator|mod|official|valorant|valtrivia|you)$/;
 function cleanName(raw) {
   const name = String(raw ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim();
   if (!/^[\p{L}\p{N} _-]{3,18}$/u.test(name)) throw new Bad('Use 3 to 18 letters, numbers, spaces, dashes or underscores.');

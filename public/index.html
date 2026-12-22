@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Valorillion</title>
+<title>Valtrivia</title>
 <meta name="description" content="A daily Valorant trivia game. Seven timed prompts a day, and rarer answers fly you further around the world, map by map.">
-<meta property="og:title" content="Valorillion"><meta property="og:type" content="website"><meta property="og:description" content="A daily Valorant trivia game. Rarer answers fly you further around the world, map by map.">
+<meta property="og:title" content="Valtrivia"><meta property="og:type" content="website"><meta property="og:description" content="A daily Valorant trivia game. Rarer answers fly you further around the world, map by map.">
 <meta name="theme-color" content="#120e17">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%23120e17'/%3E%3Ccircle cx='13' cy='13' r='8' fill='none' stroke='%23ffab5e' stroke-width='2'/%3E%3Cpath d='M5 13h16M13 5c3.400 3 3.400 13 0 16M13 5c-3.400 3-3.400 13 0 16' fill='none' stroke='%23ffab5e' stroke-width='1.300'/%3E%3Ccircle cx='18' cy='8' r='2.400' fill='%23ffd98a'/%3E%3C/svg%3E">
-<meta name="claude:search" content="Valorillion is a daily Valorant trivia game. Each day has seven timed prompts about agents, abilities, maps, lore, skins, pro players and esports, and rarer answers rank you higher, from Iron to Radiant. Your score flies a glowing route around a dotted Earth through the real-world locations of every Valorant map, from Bind in Rabat to the VALORANT Protocol’s hidden HQ, under a starry violet sky. Results show a shard map, answer pools and a leaderboard. There is also an endless Infinity mode and a daily Agent Grid.">
+<meta name="claude:search" content="Valtrivia is a daily Valorant trivia game. Each day has seven timed prompts about agents, abilities, maps, lore, skins, pro players and esports, and rarer answers rank you higher, from Iron to Radiant. Your score flies a glowing route around a dotted Earth through the real-world locations of every Valorant map, from Bind in Rabat to the VALORANT Protocol’s hidden HQ, under a starry violet sky. Results show a shard map, answer pools and a leaderboard. There is also an endless Infinity mode and a daily Agent Grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -17,6 +17,7 @@
 :root{transition:--glow 1.6s ease,--glow2 1.6s ease;color-scheme:dark;--ink:#f6f2ee;--mute:#cdc5cf;--dim:#9c94a4;--glow:#ffab5e;--glow2:#ff6a4d;--gold:#ffd98a;--line:#ffffff2a;--bg:#120e17;--hd:"Chakra Petch","Trebuchet MS",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
+html{overflow-x:clip}
 body{color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
 h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.04;font-weight:700}
 button{font:600 16px var(--hd);cursor:pointer;border:0;color:inherit;background:none;min-height:44px}
@@ -84,7 +85,7 @@ main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
 @media(min-width:901px) and (max-width:1100px){.panel{margin:0 0 0 28px;width:min(640px,63vw)}}
 </style>
 <header class="top">
-  <button class="logo" id="bLogo" type="button" aria-label="Valorillion, main menu"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" style="stroke:var(--glow)" stroke-width="2"/><path d="M3 13h20M13 3c4 3 4 17 0 20M13 3c-4 3-4 17 0 20" fill="none" style="stroke:var(--glow)" stroke-width="1.4" opacity=".7"/><circle cx="19" cy="7" r="2.6" fill="#ffd98a"/></svg><span class="lt">Valorillion</span></button>
+  <button class="logo" id="bLogo" type="button" aria-label="Valtrivia, main menu"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" style="stroke:var(--glow)" stroke-width="2"/><path d="M3 13h20M13 3c4 3 4 17 0 20M13 3c-4 3-4 17 0 20" fill="none" style="stroke:var(--glow)" stroke-width="1.4" opacity=".7"/><circle cx="19" cy="7" r="2.6" fill="#ffd98a"/></svg><span class="lt">Valtrivia</span></button>
   <ol id="dots" aria-label="Round progress" hidden></ol>
   <div class="icons">
     <button class="ib" id="bSet" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
@@ -209,7 +210,7 @@ button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
 <section id="home">
   <div class="panel">
     <div class="date" id="dayLbl"></div>
-    <h1>Valor<span>illion</span></h1>
+    <h1>Val<span>trivia</span></h1>
     <p class="sub">Seven Valorant prompts a day. Rarer answers fly you further around the world, map by map.</p>
     <div class="modes">
       <button class="btn main cut" id="bDaily"><span id="dailyTxt">Start today's ascent</span><small id="dailyNo"></small></button>
@@ -223,7 +224,7 @@ button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
     </div>
     <div class="past"><input type="date" id="pastDate" aria-label="Past day"><button id="bPast" type="button">Replay a past day</button></div>
     <div class="strip" id="homeStrip" aria-label="Ranks, lowest to highest"></div>
-    <p class="home-foot">Valorillion is an unofficial, fan-made game. It is not affiliated with, endorsed by or sponsored by Riot Games, Inc. VALORANT and all related names are trademarks of Riot Games, Inc.</p>
+    <p class="home-foot">Valtrivia is an unofficial, fan-made game. It is not affiliated with, endorsed by or sponsored by Riot Games, Inc. VALORANT and all related names are trademarks of Riot Games, Inc.</p>
   </div>
 </section>
 
@@ -534,7 +535,7 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 <div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. Every answer in a row builds a combo, up to double points, and fast answers score extra. Time out and you lose a life and your combo. The clock gets shorter every two rounds and wrong guesses cost 3 seconds. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
 <div class="modal" id="mTiers" hidden role="dialog" aria-modal="true" aria-labelledby="tiersT"><div class="box"><h2 id="tiersT">How scoring works</h2><p>Any answer that fits counts. The fewer players who would think of it, the higher it ranks and the further it flies you.</p><ol class="tlad" id="tLad"></ol><button class="btn cut" id="tGo" type="button">Got it, start</button></div></div>
 <div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box"><h2 id="setT">Settings <button type="button" data-close aria-label="Close">×</button></h2><p>Saved in this browser.</p><div id="setOpts"></div></div></div>
-<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order, with a stop every 400 to 450 RP. Reach Lotus at 3,400 RP to clear the daily. The Protocol’s hidden HQ is at 5,500, and it takes several Radiants to get there. One Radiant is worth about two and a half stops on its own.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valorillion is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valorillion was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order, with a stop every 400 to 450 RP. Reach Lotus at 3,400 RP to clear the daily. The Protocol’s hidden HQ is at 5,500, and it takes several Radiants to get there. One Radiant is worth about two and a half stops on its own.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valtrivia is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valtrivia was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div></div>
 <div class="modal" id="mStreak" hidden role="dialog" aria-modal="true" aria-labelledby="skT"><div class="box"><h2 id="skT">Streak <button type="button" data-close aria-label="Close">×</button></h2>
   <div class="sknow"><b id="skNow">0</b><span id="skSub"></span></div>
   <p>Play the daily every day to keep your streak going. Missing a day resets it, but every reward you unlock stays yours.</p>
@@ -1341,7 +1342,7 @@ function finish(viewOnly){
   $('eTitle').textContent=Z.ti;
   $('ePct').hidden=true;if(m==='daily'||m==='past'){showPct(pctEst(run.qids.slice(0,7),tot),m==='daily'?'est':'past');if(m==='daily')dailyPct(tot,run.date)}
   $('eLine').innerHTML=`Reached <b>${esc(Z.n)}</b> (${esc(Z.city.split(' · ')[0])}) at ${fmt(tot)}.`+(nx?` ${(nx.a-tot).toLocaleString()} short of ${esc(nx.n)}.`:' Every map visited.');
-  const code='VL-'+(m==='daily'||m==='past'?'D'+(dayNum(run.date)+1):m==='inf'?'I':'X')+'-'+String(Math.floor(rng(JSON.stringify(steps))()*9000)+1000);
+  const code='VT-'+(m==='daily'||m==='past'?'D'+(dayNum(run.date)+1):m==='inf'?'I':'X')+'-'+String(Math.floor(rng(JSON.stringify(steps))()*9000)+1000);
   $('eCode').textContent=code;$('eName').textContent=`The ${Z.n} ${best?TIERS[best.t].n:'Static'}`;
   const pts=steps.slice(0,dm?40:inf?80:7),n=pts.length||1,X=i=>40+i*(620/Math.max(1,n-1)),Y=s=>s.t<0?104:96-s.t*13,dense=n>30,lab=i=>n<=14||i===0||(i+1)%(n>40?10:5)===0;
   $('eMap').innerHTML=pts.map((s,i)=>i?`<line x1="${X(i-1)}" y1="${Y(pts[i-1])}" x2="${X(i)}" y2="${Y(s)}" stroke="#ddd6e2" stroke-opacity=".4" stroke-width="1.5"/>`:'').join('')+
@@ -1384,7 +1385,7 @@ function recap(m,steps,good,tot){
   $('rNote').textContent=dm?(q0.ans.length-good.length?`${q0.ans.length-good.length} answers got away. They're in the answer pool below.`:'You found every answer.'):'Tap any round to see every answer that would have worked.';
 }
 function shareText(){const m=run.mode,tot=total(),steps=m==='dm'?run.found:run.picks,sq=['⬛','⬜','🟨','🟪','🟩','🟥','🌟'];
-  let s=`Valorillion ${m==='daily'||m==='past'?'#'+(dayNum(run.date)+1):m==='inf'?'Infinity':run.ranked?'Deathmatch #'+(dayNum(run.date)+1):'Deathmatch practice'} · ${$('eTitle').textContent}\n${fmt(tot)} · reached ${CP[zoneAt(tot)].n}${(m==='daily'||m==='past')&&run.pct!=null?` · better than ${run.pct}% of players`:''}\n${steps.map(p=>p.t<0?'▫️':sq[p.t]).join('')}`;
+  let s=`Valtrivia ${m==='daily'||m==='past'?'#'+(dayNum(run.date)+1):m==='inf'?'Infinity':run.ranked?'Deathmatch #'+(dayNum(run.date)+1):'Deathmatch practice'} · ${$('eTitle').textContent}\n${fmt(tot)} · reached ${CP[zoneAt(tot)].n}${(m==='daily'||m==='past')&&run.pct!=null?` · better than ${run.pct}% of players`:''}\n${steps.map(p=>p.t<0?'▫️':sq[p.t]).join('')}`;
   if($('incRow').checked)s+='\n'+steps.map(p=>p.t<0?'—':p.n).join(' · ');return s}
 $('bCopy').onclick=()=>{const t=shareText();navigator.clipboard.writeText(t).then(()=>$('copied').textContent='Copied. Paste it anywhere.',()=>$('copied').textContent=t)};
 $('bHome').onclick=()=>{run=null;snap();renderHome();show('home');S.pop()};
@@ -1496,7 +1497,7 @@ function gGuess(raw){if(!GR||GR.over)return;raw=String(raw).trim();if(!raw)retur
   if(!c.v.includes(a)){const b=$('board').querySelector(`[data-k="${k}"]`);if(b){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}}
   if(GR.over)gResult(true);else $('gGuess').focus({preventScroll:true})}
 function gShare(){const sq=['⬛','⬜','🟨','🟪','🟩','🟥','🌟'],g=GR.grid,f=GR.picks.filter(Boolean).length;
-  return[`Valorillion ${GR.mode==='daily'?'Agent Grid #'+(dayNum(GR.seed)+1):'practice grid'}`,...[0,1,2].map(i=>GR.picks.slice(i*3,i*3+3).map((a,j)=>a?sq[g.cells[i*3+j].T[a]]:'❌').join('')),`${f}/9 · ${fmt(gTotal())} · ${12-GR.left} guesses`].join('\n')}
+  return[`Valtrivia ${GR.mode==='daily'?'Agent Grid #'+(dayNum(GR.seed)+1):'practice grid'}`,...[0,1,2].map(i=>GR.picks.slice(i*3,i*3+3).map((a,j)=>a?sq[g.cells[i*3+j].T[a]]:'❌').join('')),`${f}/9 · ${fmt(gTotal())} · ${12-GR.left} guesses`].join('\n')}
 function gResult(fresh){const g=GR.grid,f=GR.picks.filter(Boolean).length,tot=gTotal(),best=gBest(g),pt=gParts();
   $('gRes').innerHTML=`<div class="kicker">${GR.mode==='daily'?'Agent Grid #'+(dayNum(GR.seed)+1):'Practice grid'} · ${f===9?'full board':f+' of 9 squares'}</div>
   <div class="stats"><div><b>${f} / 9</b><small>Squares filled</small></div><div><b>${fmt(tot)}</b><small>Scored</small></div><div><b>${12-GR.left}</b><small>Guesses used</small></div><div><b>${fmt(best)}</b><small>Best possible</small></div></div>
