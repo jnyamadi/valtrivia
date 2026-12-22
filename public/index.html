@@ -386,6 +386,12 @@ form input::placeholder{color:#ffffff55}
 .tiers span span.me{background:var(--c);color:#170f1d;font-weight:700;box-shadow:0 0 12px var(--c)}
 .spoil .tiers{filter:blur(6px);user-select:none}
 .spoil details[open] .tiers{filter:none;user-select:auto}
+.fb{display:block;margin:0}.fb label{display:block;margin-top:6px;color:var(--mute);font-size:15px}
+.fb textarea{display:block;width:100%;min-height:96px;resize:vertical;font:500 16px/1.45 Inter,sans-serif;color:var(--ink);background:#ffffff10;border:0;box-shadow:inset 0 0 0 1px #ffffff30;border-radius:9px;padding:10px 12px;margin:10px 0}
+.fb textarea:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--glow)}
+.fb textarea::placeholder{color:var(--dim)}
+.fbr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.fbr .btn{font-size:16px;padding:10px 20px}
+.fbr small{color:var(--mute);font-size:14px;flex:1;min-width:150px}
 .lbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:12px}
 @media(max-width:560px){.lbs{grid-template-columns:minmax(0,1fr)}}
 .lb h4{margin:0 0 8px;font:700 15px var(--hd);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
@@ -430,6 +436,9 @@ form input::placeholder{color:#ffffff55}
       <div class="checkout" id="checkOut" aria-live="polite"></div></div>
     <div class="sec" id="lbSec" hidden><h3>Leaderboard</h3><div class="lbs"><div class="lb"><h4 id="lbTitle">Top 10</h4><ol id="lbList"></ol><p class="note" id="lbNote"></p></div><div class="lb"><h4>Your best runs</h4><ol id="myList"></ol><p class="note">Saved in this browser.</p></div></div></div>
     <div class="sec" id="poolSec" hidden><h3>Answer pool</h3><div id="pools"></div></div>
+    <div class="sec" id="fbSec" hidden><h3>Feedback</h3><form class="fb" id="fbForm"><label class="note" for="fbText">Have an idea for a future update, or think an answer is wrong? Say it here.</label>
+      <textarea id="fbText" maxlength="800" rows="3" placeholder="I'd like to see…"></textarea>
+      <div class="fbr"><button class="btn cut" type="submit" id="fbSend">Send feedback</button><small id="fbMsg" aria-live="polite"></small></div></form></div>
   </div>
 </section>
 <style>
@@ -1239,8 +1248,9 @@ const capsReady=(async()=>{try{DB=await cap('db');USR=await cap('user');UID=USR?
 const NAMEA=['Swift','Quiet','Lucky','Rapid','Frosty','Golden','Silent','Brave','Cosmic','Midnight','Clever','Mellow','Stormy','Scarlet','Hidden','Electric'],NAMEB=['Falcon','Otter','Comet','Wolf','Lynx','Raven','Tiger','Heron','Panda','Badger','Orca','Bison','Gecko','Moose','Hawk','Koala'];
 const anyOf=a=>a[Math.floor(Math.random()*a.length)];
 function player(){let p=store.player;if(!p||!/^[0-9a-f]{32}$/.test(p.t||'')){const b=crypto.getRandomValues(new Uint8Array(16));p=store.player={t:[...b].map(x=>x.toString(16).padStart(2,'0')).join(''),name:`${anyOf(NAMEA)} ${anyOf(NAMEB)} ${10+Math.floor(Math.random()*90)}`};save()}return p}
+let noDb=false;   // the website answers 503 until its database is connected
 async function api(route,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
-  try{const r=await fetch('/api/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:player().t,...body}),signal:c.signal}),d=await r.json();if(!r.ok)throw Object.assign(new Error(d.error||'failed'),{told:r.status<500});return d}finally{clearTimeout(t)}}
+  try{const r=await fetch('/api/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:player().t,...body}),signal:c.signal}),d=await r.json();if(noDb!==(r.status===503)){noDb=!noDb;fbShow()}if(!r.ok)throw Object.assign(new Error(d.error||'failed'),{told:r.status<500});return d}finally{clearTimeout(t)}}
 const lbRow=(r,nm,n,unit,score,me,i=0)=>`<li class="${me?'me':''}" style="animation-delay:${i*.05}s"><span class="r">${esc(r)}</span><span class="nm">${esc(nm)}<small>${esc(Number(n)||0)} ${unit}</small></span><span class="sc">${esc(fmt(Number(score)||0))}</span></li>`;
 function localRuns(mode,entry){
   store.runs=store.runs||{inf:[],dm:[]};const L=store.runs[mode]=store.runs[mode]||[];
@@ -1295,10 +1305,26 @@ async function dailyPct(score,day){
     realPct(day,others.length,others.filter(x=>x<score).length,others.filter(x=>x===score).length)}catch(e){}
 }
 /* Settings on the website: nickname, and a way to take your scores down */
-const siteSet=()=>SITE?`<div class="set"><b>Leaderboard name</b><form class="plf" id="plForm"><input id="plName" maxlength="18" value="${esc(player().name)}" autocomplete="off" spellcheck="false" aria-label="Leaderboard name"><button type="submit">Save</button></form><small class="tdmnote" id="plMsg" aria-live="polite">Other players see this name and your scores. No account or email needed.</small><button type="button" class="lnk" id="plDel">Remove my scores from the leaderboard</button></div>`:'';
+const siteSet=()=>SITE?`<div class="set"><b>Leaderboard name</b><form class="plf" id="plForm"><input id="plName" maxlength="18" value="${esc(player().name)}" autocomplete="off" spellcheck="false" aria-label="Leaderboard name"><button type="submit">Save</button></form><small class="tdmnote" id="plMsg" aria-live="polite">Other players see this name and your scores. No account or email needed.</small><button type="button" class="lnk" id="plDel">Remove my scores and feedback</button></div>`:'';
 function siteSetWire(){const f=$('plForm');if(!f)return;const say=t=>$('plMsg').textContent=t;
   f.onsubmit=async e=>{e.preventDefault();try{const d=await api('name',{name:$('plName').value});player().name=d.name;save();$('plName').value=d.name;say('Saved.');S.pop()}catch(x){say(x.told?x.message:"Couldn't save right now. Try again in a bit.")}};
-  let sure=false;$('plDel').onclick=async()=>{if(!sure){sure=true;$('plDel').textContent='Tap again to remove them for good';return}try{await api('forget',{});delete store.player;save();$('plName').value=player().name;$('mSet').querySelector('[data-close]').focus();$('plDel').hidden=true;say('Your scores are gone and you have a new name.')}catch(x){say("Couldn't remove them right now. Try again in a bit.")}}}
+  let sure=false;$('plDel').onclick=async()=>{if(!sure){sure=true;$('plDel').textContent='Tap again to remove them for good';return}try{await api('forget',{});delete store.player;save();$('plName').value=player().name;$('mSet').querySelector('[data-close]').focus();$('plDel').hidden=true;say('Your scores and feedback are gone, and you have a new name.')}catch(x){say("Couldn't remove them right now. Try again in a bit.")}}}
+/* feedback box on the result screen. Only the game's owner can read what is sent; it stays hidden when there is nowhere to send it */
+const FBNOTE=SITE?"Only the game's maker reads this. No name or email is attached, so there's no reply.":"Only the game's maker reads this, and they can see it's from you.";
+function fbShow(fresh){$('fbSec').hidden=SITE?noDb:!(DB&&UID);if(fresh)$('fbMsg').textContent=FBNOTE}
+capsReady.then(()=>fbShow());
+$('fbText').oninput=()=>{const n=800-$('fbText').value.length;$('fbMsg').textContent=n<=100?n+(n===1?' character left':' characters left'):FBNOTE};
+let fbBusy=false;
+$('fbForm').onsubmit=async e=>{e.preventDefault();const T=$('fbText'),say=t=>$('fbMsg').textContent=t,note=T.value.trim();
+  if(!note){say('Write something first.');T.focus();return}
+  if(fbBusy)return;fbBusy=true;say('Sending…');const mode=run?run.mode:'',day=run&&run.date||'';
+  try{if(SITE)await api('feedback',{note,mode,day});
+    else{const me=DB.collection('feedback').doc(UID),snap=await me.get(),notes={[Date.now()]:{note,mode,day}};
+      if(snap.exists&&Object.keys(snap.data().notes||{}).length>=100)throw Object.assign(new Error("You've sent 100 notes, which is the most one player can."),{told:true});
+      await(snap.exists?me.update({notes}):me.set({notes}))}
+    if(T.value.trim()===note)T.value='';say('Sent. Thank you!');S.pop()}
+  catch(x){say(x.told?x.message:"Couldn't send it right now. Your note is still here, so try again in a bit.")}
+  fbBusy=false};
 
 
 /* ================= RESULTS ================= */
@@ -1332,7 +1358,7 @@ function finish(viewOnly){
   $('check').value='';$('checkOut').innerHTML='';
   const ranked=dm&&run.ranked||inf;$('lbSec').hidden=!ranked;
   if(ranked){$('lbTitle').textContent=dm?"Today's Deathmatch top 10":'Infinity top 10';$('lbList').innerHTML='<li><span class="r">…</span><span class="nm">Loading</span><span class="sc"></span></li>';const nn=dm?run.found.length:run.picks.length;localRuns(m,{score:tot,n:nn,date:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});board(m,tot,nn,run.date,run.qids[0])}
-  $('bAgain').textContent=dm?'Practice round':'Infinity';
+  $('bAgain').textContent=dm?'Practice round':'Infinity';fbShow(true);
   show('end');G.disp=0;G.alt=tot;G.tw.to=NaN;railShown=0;rail();run.done=true;snap();
   if(run.skHit){const m=run.skHit;run.skHit=null;setTimeout(()=>celebrate(m),2800)}else if(run.skDay&&!viewOnly){const m=run.skDay;run.skDay=null;setTimeout(()=>banner(m.d+'-day streak',m.c),2600)}
   setTimeout(()=>{const hq=tot>=altMax();if(tot>=CP[LOTUS].a){if(innerWidth>900&&(hq||m==='daily'||m==='past')){$('banner').classList.add('side');banner(hq?'Protocol HQ reached':'Daily cleared',TH.h1);setTimeout(()=>$('banner').classList.remove('side'),1500)}S.fanfare()}else S.chime()},900);

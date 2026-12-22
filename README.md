@@ -12,7 +12,7 @@ A daily Valorant trivia game in the browser. Type answers to prompts, and the ra
 |---|---|
 | `public/index.html` | The whole game |
 | `public/404.html`, `public/_headers` | Not-found page and security headers |
-| `src/worker.js` | The leaderboard: Infinity top 10, daily percentile, nicknames |
+| `src/worker.js` | The leaderboard (Infinity top 10, daily percentile, nicknames) and the feedback box |
 | `wrangler.jsonc` | Tells Cloudflare how to run all of this |
 | `package.json`, `package-lock.json` | Pin the version of Cloudflare's deploy tool |
 
@@ -42,14 +42,30 @@ Needs [Node.js](https://nodejs.org) 22 or newer. Run `npm install`, then `npm ru
 
 ## Running the leaderboard
 
-- Players get a random nickname and can change it, or remove their scores, in Settings.
-- Stored: a scrambled random ID, the nickname, and scores. No accounts, emails or IP addresses.
+- Players get a random nickname and can change it, or remove their scores and feedback, in Settings.
+- Stored: a scrambled random ID, the nickname, scores, and any feedback notes. No accounts, emails or IP addresses.
 - Scores are checked for being possible, but the game runs in the player's browser, so a determined cheater can still fake one.
 - To remove someone, open the database's console in the dashboard and run these, with their name filled in:
 
 ```sql
 DELETE FROM scores WHERE mode != 'daily' AND pid IN (SELECT pid FROM players WHERE name = 'their name');
 DELETE FROM players WHERE name = 'their name';
+```
+
+## Reading feedback
+
+The result screen has a feedback box. Notes are saved in the same database, and no page or API route shows them, so only people with access to the Cloudflare account can read them. The box stays hidden until the database is connected. Each player can send up to 10 notes a day.
+
+To read the newest ones, open the database's console in the dashboard and run:
+
+```sql
+SELECT id, datetime(at / 1000, 'unixepoch') AS sent_utc, mode, day, note FROM feedback ORDER BY at DESC LIMIT 100;
+```
+
+To delete one, use its `id`:
+
+```sql
+DELETE FROM feedback WHERE id = 1;
 ```
 
 ## Disclaimer

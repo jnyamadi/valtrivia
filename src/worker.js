@@ -1,7 +1,7 @@
 // Valorillion's website: Cloudflare serves the game from /public, and this file answers /api/*.
 // It keeps the leaderboards in a D1 database (binding: DB). Tables are created on first use.
 //
-// What is stored: a one-way hash of a random ID the browser made up, the nickname, and scores.
+// What is stored: a one-way hash of a random ID the browser made up, the nickname, scores, and feedback notes.
 // No accounts, emails or IP addresses.
 
 const SCHEMA = [
@@ -10,6 +10,8 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS scores_rank ON scores (mode, day, score DESC, at)`,
   // how many players finished a day's seven on each score: keeps the percentile cheap however many people play
   `CREATE TABLE IF NOT EXISTS daily_hist (day TEXT NOT NULL, score INTEGER NOT NULL, c INTEGER NOT NULL, PRIMARY KEY (day, score))`,
+  `CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT NOT NULL, at INTEGER NOT NULL, mode TEXT NOT NULL, day TEXT NOT NULL, note TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS feedback_at ON feedback (at)`,
 ];
 let ready = null;
 const setup = (db) => (ready ??= db.batch(SCHEMA.map((s) => db.prepare(s))).catch((e) => { ready = null; throw e; }));
@@ -101,12 +103,25 @@ const ROUTES = {
     await db.prepare(`UPDATE players SET name = ?2 WHERE pid = ?1`).bind(pid, name).run();
     return { name };
   },
+  // feedback: written here, read only in the Cloudflare dashboard (see README). Up to 10 notes a day per player and 500 in all.
+  async feedback(db, b) {
+    const pid = await playerId(b.t), now = Date.now(), DAY = 864e5;
+    const note = typeof b.note === 'string' ? b.note.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '';
+    if (!note) throw new Bad('Write something first.');
+    if (note.length > 800) throw new Bad('Keep it under 800 characters.');
+    const mode = ['daily', 'past', 'inf', 'dm'].includes(b.mode) ? b.mode : '', day = /^\d{4}-\d\d-\d\d$/.test(b.day) ? b.day : '';
+    const put = await db.prepare(`INSERT INTO feedback (pid, at, mode, day, note) SELECT ?1, ?2, ?3, ?4, ?5
+      WHERE (SELECT COUNT(*) FROM feedback WHERE at > ?6 AND pid = ?1) < 10 AND (SELECT COUNT(*) FROM feedback WHERE at > ?6) < 500`).bind(pid, now, mode, day, note, now - DAY).run();
+    if (!put.meta.changes) throw new Bad('The feedback box is full for today. Try again tomorrow.', 429);
+    return { ok: true };
+  },
   async forget(db, b) {
     const pid = await playerId(b.t);
     await db.batch([
       db.prepare(`UPDATE daily_hist SET c = c - 1 WHERE c > 0 AND (day, score) IN (SELECT day, score FROM scores WHERE mode = 'daily' AND pid = ?1)`).bind(pid),
       db.prepare(`DELETE FROM scores WHERE pid = ?1`).bind(pid),
       db.prepare(`DELETE FROM players WHERE pid = ?1`).bind(pid),
+      db.prepare(`DELETE FROM feedback WHERE pid = ?1`).bind(pid),
     ]);
     return { ok: true };
   },
@@ -134,7 +149,7 @@ export default {
     } catch (e) {
       if (e instanceof Bad) return json({ error: e.message }, e.status);
       console.error(e);
-      return json({ error: 'The leaderboard is having trouble right now.' }, 500);
+      return json({ error: 'The server is having trouble right now.' }, 500);
     }
   },
 };
