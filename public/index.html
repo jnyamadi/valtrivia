@@ -1310,10 +1310,9 @@ function siteSetWire(){const f=$('plForm');if(!f)return;const say=t=>$('plMsg').
   f.onsubmit=async e=>{e.preventDefault();try{const d=await api('name',{name:$('plName').value});player().name=d.name;save();$('plName').value=d.name;say('Saved.');S.pop()}catch(x){say(x.told?x.message:"Couldn't save right now. Try again in a bit.")}};
   let sure=false;$('plDel').onclick=async()=>{if(!sure){sure=true;$('plDel').textContent='Tap again to remove them for good';return}try{await api('forget',{});delete store.player;save();$('plName').value=player().name;$('mSet').querySelector('[data-close]').focus();$('plDel').hidden=true;say('Your scores and feedback are gone, and you have a new name.')}catch(x){say("Couldn't remove them right now. Try again in a bit.")}}}
 /* feedback box on the result screen. Only the game's owner can read what is sent; it stays hidden when there is nowhere to send it */
-const FBNOTE=SITE?"Only the game's maker reads this. No name or email is attached, so there's no reply.":"Only the game's maker reads this, and they can see it's from you.";
-function fbShow(fresh){$('fbSec').hidden=SITE?noDb:!(DB&&UID);if(fresh)$('fbMsg').textContent=FBNOTE}
+function fbShow(fresh){$('fbSec').hidden=SITE?noDb:!(DB&&UID);if(fresh)$('fbMsg').textContent=''}
 capsReady.then(()=>fbShow());
-$('fbText').oninput=()=>{const n=800-$('fbText').value.length;$('fbMsg').textContent=n<=100?n+(n===1?' character left':' characters left'):FBNOTE};
+$('fbText').oninput=()=>{const n=800-$('fbText').value.length;$('fbMsg').textContent=n<=100?n+(n===1?' character left':' characters left'):''};
 let fbBusy=false;
 $('fbForm').onsubmit=async e=>{e.preventDefault();const T=$('fbText'),say=t=>$('fbMsg').textContent=t,note=T.value.trim();
   if(!note){say('Write something first.');T.focus();return}
