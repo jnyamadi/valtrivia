@@ -39,6 +39,6 @@ DELETE FROM scores WHERE mode != 'daily' AND pid IN (SELECT pid FROM players WHE
 DELETE FROM players WHERE name = 'their name';
 ```
 
-## Legal
+## Disclaimer
 
-Valorillion was created under Riot Games' "[Legal Jibber Jabber](https://www.riotgames.com/en/legal)" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. VALORANT is a trademark of Riot Games, Inc.
+Valorillion is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc.
