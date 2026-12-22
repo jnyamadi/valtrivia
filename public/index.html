@@ -1248,9 +1248,9 @@ const capsReady=(async()=>{try{DB=await cap('db');USR=await cap('user');UID=USR?
 const NAMEA=['Swift','Quiet','Lucky','Rapid','Frosty','Golden','Silent','Brave','Cosmic','Midnight','Clever','Mellow','Stormy','Scarlet','Hidden','Electric'],NAMEB=['Falcon','Otter','Comet','Wolf','Lynx','Raven','Tiger','Heron','Panda','Badger','Orca','Bison','Gecko','Moose','Hawk','Koala'];
 const anyOf=a=>a[Math.floor(Math.random()*a.length)];
 function player(){let p=store.player;if(!p||!/^[0-9a-f]{32}$/.test(p.t||'')){const b=crypto.getRandomValues(new Uint8Array(16));p=store.player={t:[...b].map(x=>x.toString(16).padStart(2,'0')).join(''),name:`${anyOf(NAMEA)} ${anyOf(NAMEB)} ${10+Math.floor(Math.random()*90)}`};save()}return p}
-let noDb=false;   // the website answers 503 until its database is connected
+let noDb=false;   // true while the website has no database (503) or no server at all (the answer isn't JSON)
 async function api(route,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
-  try{const r=await fetch('/api/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:player().t,...body}),signal:c.signal}),d=await r.json();if(noDb!==(r.status===503)){noDb=!noDb;fbShow()}if(!r.ok)throw Object.assign(new Error(d.error||'failed'),{told:r.status<500});return d}finally{clearTimeout(t)}}
+  try{const r=await fetch('/api/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:player().t,...body}),signal:c.signal}),d=await r.json().catch(()=>null),off=!d||r.status===503;if(noDb!==off){noDb=off;fbShow()}if(!r.ok||!d)throw Object.assign(new Error(d&&d.error||'failed'),{told:!!d&&r.status<500});return d}finally{clearTimeout(t)}}
 const lbRow=(r,nm,n,unit,score,me,i=0)=>`<li class="${me?'me':''}" style="animation-delay:${i*.05}s"><span class="r">${esc(r)}</span><span class="nm">${esc(nm)}<small>${esc(Number(n)||0)} ${unit}</small></span><span class="sc">${esc(fmt(Number(score)||0))}</span></li>`;
 function localRuns(mode,entry){
   store.runs=store.runs||{inf:[],dm:[]};const L=store.runs[mode]=store.runs[mode]||[];
