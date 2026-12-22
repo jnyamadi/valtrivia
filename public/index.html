@@ -223,7 +223,8 @@ button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
     </div>
     <div class="past"><input type="date" id="pastDate" aria-label="Past day"><button id="bPast" type="button">Replay a past day</button></div>
     <div class="strip" id="homeStrip" aria-label="Ranks, lowest to highest"></div>
-    <div class="flinks"><button type="button" class="flink" id="bFb" hidden>Feedback</button><a class="flink" id="bContact" target="_blank" rel="noopener" hidden>Contact</a></div>
+    <div class="flinks"><button type="button" class="flink" id="bFb" hidden>Feedback</button><a class="flink" id="bContact" target="_blank" rel="noopener" hidden>Contact</a><button type="button" class="flink" id="bShare" aria-live="polite">Share</button></div>
+    <p class="shl" id="shLink" hidden></p>
     <p class="home-foot">Valtrivia is an unofficial, fan-made game. It is not affiliated with, endorsed by or sponsored by Riot Games, Inc. VALORANT and all related names are trademarks of Riot Games, Inc.</p>
   </div>
 </section>
@@ -393,9 +394,9 @@ form input::placeholder{color:#ffffff55}
 .tiers span span.me{background:var(--c);color:#170f1d;font-weight:700;box-shadow:0 0 12px var(--c)}
 .spoil .tiers{filter:blur(6px);user-select:none}
 .spoil details[open] .tiers{filter:none;user-select:auto}
-.flinks{display:flex;gap:10px;margin-top:calc(16px + var(--g,0px)*.15)}.flinks:not(:has(>:not([hidden]))){display:none}
+.flinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:calc(16px + var(--g,0px)*.15)}.shl{margin:10px 0 0;font-size:14px;user-select:all;overflow-wrap:anywhere}
 .flink{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9px;font:600 14.5px Inter,sans-serif;color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1px #ffffff38;transition:box-shadow .2s}.flink[hidden]{display:none}
-.flink:hover{box-shadow:inset 0 0 0 1px var(--glow)}.flinks+.home-foot{margin-top:14px}
+.flink:hover{box-shadow:inset 0 0 0 1px var(--glow)}.shl+.home-foot{margin-top:14px}
 .fb{display:block;margin:0}.fb label{display:block;margin-top:6px;color:var(--mute);font-size:15px}
 .fb textarea{display:block;width:100%;min-height:96px;resize:vertical;font:500 16px/1.45 Inter,sans-serif;color:var(--ink);background:#ffffff10;border:0;box-shadow:inset 0 0 0 1px #ffffff30;border-radius:9px;padding:10px 12px;margin:10px 0}
 .fb textarea:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--glow)}
@@ -673,7 +674,7 @@ const Q=[
  {c:'Abilities',t:'Name a passive ability',h:'Always on, no button needed',a:'Drift:0::Jett;Soul Harvest:0:vitality:Reyna;Astral Form:2::Astra;Heating Up:1:inner fire:Phoenix;Energy:2:battery:Neon;Terror Trail:2:terror trails:Fade;Globules:2:globule:Gekko;Telekinesis:3::Hush;Fuel:2::Viper;Toxin:2::Viper;Flow State:2:focus:Iso'},
  {c:'Lore',t:'Name an organization from the lore',h:'Agencies, companies and secret groups',a:'VALORANT Protocol:0:protocol|the protocol|valorant protocol;Kingdom Corporation:0:kingdom|kingdom corp;VALORANT Legion:1:legion;Kingdom Industries:2;Scions of Hourglass:3:hourglass|scions;REALM:3;K-SEC:3:ksec;Ståljeger:4:staljeger;Atlas:4;Guardians:4:the guardians;Kingdom Defense:4;Kingdom R&D:4:kingdom research|kingdom rnd;Kingdom Shipping Company:4:kingdom shipping;Culverin:5;Sonic Collective:5;Ragged Ravens:6;IREA:5;Everett-Linde:4:everett linde;First Light Freight Company:4:flfc'},
  {c:'Lore',t:'Name an agent who has worked for Kingdom Corporation',h:'Any Kingdom branch counts',a:'Killjoy:0:kj;Viper:0;Brimstone:1:brim;Chamber:0;Neon:1;Omen:1;Vyse:2;Hush:3'},
- {c:'Lore',t:'Name an agent\'s home city',h:'Hometowns from the agent profiles',a:'Seoul:0::Jett;London:0::Phoenix;Baltimore:2::Brimstone;Rabat:2::Cypher;Istanbul:2::Fade;Los Angeles:2:la:Gekko;Manila:2::Neon;Accra:3::Astra;Edinburgh:2::Clove;Chongqing:3::Iso;Salvador:2:bahia:Raze;Nimbin:3::Skye;Severomorsk:2:murmansk:Sova;Guangdong:6::Hush;Tokyo:1::Yoru'},
+ {c:'Lore',t:'Name an agent\'s home city',h:'Hometowns from the agent profiles',off:'1',a:'Seoul:0::Jett;London:0::Phoenix;Baltimore:2::Brimstone;Rabat:2::Cypher;Istanbul:2::Fade;Los Angeles:2:la:Gekko;Manila:2::Neon;Accra:3::Astra;Edinburgh:2::Clove;Chongqing:3::Iso;Salvador:2:bahia:Raze;Nimbin:3::Skye;Severomorsk:2:murmansk:Sova;Guangdong:6::Hush;Tokyo:1::Yoru'},
  {c:'Lore',t:'Name a development codename for an agent or map',h:'The names they had before release',dm:'0',a:'Wushu:2::Jett;Sarge:2::Brimstone;Wraith:2::Omen;Vampire:2::Reyna;Hunter:2::Sova;Stealth:2::Yoru;Thorne:3::Sage;Pandemic:3::Viper;Gumshoe:3::Cypher;Clay:3::Raze;Guide:3::Skye;Rift:3::Astra;Grenadier:3::KAY/O;Deadeye:3::Chamber;Sprinter:3::Neon;BountyHunter:3:bounty hunter:Fade;Mage:3::Harbor;Aggrobot:3::Gekko;Cable:3::Deadlock;Sequoia:5::Iso;Smonk:4::Clove;Nox:4::Vyse;Cashew:4::Tejo;Terra:4::Waylay;Pine:4::Veto;Iris:4::Miks;Paprika:4::Hush;Duality:2::Bind;Triad:2::Haven;Bonsai:3::Split;Port:3::Icebox;Foxtrot:3::Breeze;Canyon:3::Fracture;Pitt:4::Pearl;Jam:4::Lotus;Juliett:5::Sunset;Infinity:4::Abyss;Rook:4::Corrode;Apollo:3::Phoenix;Plummet:5::Summit;Alley:6::District;Bowl:6::Kasbah;Yard:6::Piazza'},
  {c:'Lore',t:'Name a weapon maker from the lore',h:'Brands that build the guns and knives',off:'1',a:'Bulwark Armory:1:bulwark;Falcon Firearms:2:falcon;Kingdom Defense:1;Teknika Firearms:2:teknika;Frontier:3;Kodiak Steel:2:kodiak;K/TAC:2:ktac;Mammoth:3;Segreto:3;Connore Industries:3:connore'},
  {c:'Agents',t:'Name an agent\'s English voice actor',h:'First or last name is enough',off:'1',dm:'0',a:'Steve Blum:1:blum|steve:Brimstone;Ashly Burch:1:ashly|burch:Viper;Jason Marnocha:3:jason|marnocha:Omen;Eva Feiler:3:feiler:Killjoy;Nabil Elouahabi:3:elouahabi|nabil:Cypher;Aaron Vodovoz:3:aaron|vodovoz:Sova;Naomi Yang:3:naomi|yang:Sage;Afolabi Alli:3:afolabi|alli:Phoenix;Shannon Williams:2:shannon|williams:Jett;Karina Altamirano:3:altamirano|karina:Reyna;Carolina Ravassa:3:carolina|ravassa:Raze;David Menkin:3:david|menkin:Breach;Miranda O\'Hare:3:miranda|o\'hare:Skye;Daisuke Takahashi:3:daisuke|takahashi:Yoru;Effie Nkrumah:3:effie|nkrumah:Astra;Gabe Kunda:3:gabe|kunda:KAY/O;Hugo Pierre Martin:3:hugo|martin:Chamber;Vanille Velasquez:3:vanille|velasquez:Neon;Selin Çuhadaroğlu:5:cuhadaroglu|selin:Fade;Sunil Malhotra:3:malhotra|sunil:Harbor;Alejandro Antonio Ruiz:6:alejandro|ruiz:Gekko;Nora Gjestvang:4:gjestvang|nora:Deadlock;Ye Zichun:4:zichun:Iso;Isla Campbell:4:campbell|isla:Clove;Marta Svetek:4:marta|svetek:Vyse;Victor Turpin:4:turpin|victor:Tejo;Mo Rodvanich:4:rodvanich:Waylay;Bamar Kane:6:bamar|kane:Veto;Jan Kovačić:4:kovacic:Miks;Sanly Linlin:5:linlin|sanly:Hush'},
@@ -781,9 +782,11 @@ const dayNum=d=>Math.round((new Date(d+'T12:00:00')-new Date(LAUNCH+'T12:00:00')
 const FAMS=[[/made by|weapon maker/,'maker'],[/skin line that has|Sheriff skin/,'gunskin'],[/Battle Pass line from/,'bpera'],[/edition skin collection/,'edition'],[/ultimate/,'ult'],[/\b(Q|C|\(E\)) ability/,'key'],[/^Name an agent (who can|with a damaging)/,'agentcan'],[/^Name an? (Duelist|Initiator|Controller|Sentinel)$|Controller or a Sentinel|Duelist or an Initiator/,'role'],[/^Name an? (Duelist|Initiator|Controller|Sentinel) ability/,'roleab'],[/melee/,'melee'],[/cinematic/,'cine'],[/costs|aim down sights/,'price']];
 const FAM=Q.map(q=>(FAMS.find(([r])=>r.test(q.t))||[0,null])[1]);
 // days already played stay fixed when prompts are added or retired: 21 and 22 Dec 2026
-const PIN=[[89,26,6,50,55,61,27],[10,107,38,73,124,48,83]];
+const PIN=[[89,26,6,50,55,61,27],[10,107,38,73,124,17,83]];
 // 22 Dec 2026 was dealt three times (Jason asked). REDEAL counts the deals: anyone who played an earlier set can play again, and DEALT1, the earlier sets, stays out of the next few days
 const REDEAL={'2026-12-22':3},DEALT1=[85,11,7,94,19,37,120,117,113,82,5,21,78,35];
+// later on 22 Dec Jason had prompt 48 (home city) removed: 17 took its place. Results that already have 48 stay as they are
+const SWAP={'2026-12-22':[48,17]};
 const SCH={days:[],deck:[],pend:[],cyc:0},WINDOW=Math.max(0,Math.min(12,Math.floor(ALL.length/7)-3));
 const topRP=i=>TIERS[Math.max(...Q[i].ans.map(a=>a.t))].p;
 function sched(n){
@@ -807,6 +810,10 @@ function sched(n){
     SCH.days.push(shuffled(rng('order'+SCH.days.length),day))}
   return SCH.days[n]}
 function pickDay(d){const n=dayNum(d);return n>=0?sched(n):shuffled(rng('day'+d)).slice(0,7)}
+// is q this day's set, or the same set from before its swap?
+function isSet(d,q){const a=(q||[]).slice(0,7).join(),now=pickDay(d),s=SWAP[d];return a===now.join()||!!s&&a===now.map(i=>i===s[1]?s[0]:i).join()}
+// a started set gets the new prompt too, unless the old one is already answered. True if the prompt on screen changed
+function swapIn(d,q,done){const s=SWAP[d],k=s?q.indexOf(s[0]):-1;if(k<done)return false;q[k]=s[1];return k===done}
 // Deathmatch: one shared prompt a day, never one of that day's seven
 const BIG=ALL.filter(i=>Q[i].ans.length>=12&&Q[i].dm!=='0');
 function dmRaw(d){const day=new Set(pickDay(d)),c=BIG.filter(i=>!day.has(i));return{c,i:c[Math.floor(rng('dm'+d)()*c.length)]}}
@@ -822,7 +829,7 @@ if(store.tierV!==2){store.seen={};store.tierV=2}
 if(Object.keys(store.seen).length)store.tiersSeen=1;store.dmDay=store.dmDay||{};
 if(store.cur&&store.cur.date!==today())delete store.cur;
 // a re-dealt day opens again for anyone who played an earlier set; the streak already counts today, so it stays
-if(REDEAL[today()]){const d=today(),q=pickDay(d).join(),h=store.hist[d];if(h&&(h.qids||[]).join()!==q)delete store.hist[d];if(store.cur&&(store.cur.qids||[]).join()!==q)delete store.cur}
+if(REDEAL[today()]){const d=today(),h=store.hist[d],c=store.cur;if(h&&!isSet(d,h.qids))delete store.hist[d];if(c&&!isSet(d,c.qids))delete store.cur;else if(c&&swapIn(d,c.qids,c.picks.length))c.qs=0}
 store.bestStreak=Math.max(store.bestStreak||0,store.streak||0);
 store.grid=store.grid||{hist:{}};if(store.grid.cur&&store.grid.cur.date!==today())delete store.grid.cur;
 const save=()=>{try{localStorage.setItem('radiantascent-v1',JSON.stringify(store))}catch(e){}};
@@ -1106,7 +1113,7 @@ function start(mode,date,focus){
   else if(mode==='inf'){const F=FOCUS[focus||'mixed'];qids=spaced(shuffled(Math.random,F.c?ALL.filter(i=>F.c.includes(Q[i].c)):ALL))}
   else qids=pickDay(d);
   run={mode,date:d,qids,i:0,picks:[],found:[],hearts:3,focus:focus||'mixed',ranked};
-  if(mode==='daily'){const c=store.cur;if(c&&c.date===d&&c.qids.join()===qids.join()){run.picks=c.picks.slice();run.i=run.picks.length}else{store.cur={date:d,qids,picks:[],i:-1,qs:0};save()}
+  if(mode==='daily'){const c=store.cur;if(c&&c.date===d&&isSet(d,c.qids)){run.qids=c.qids.slice();run.picks=c.picks.slice();run.i=run.picks.length}else{store.cur={date:d,qids,picks:[],i:-1,qs:0};save()}
     if(run.i>=7)return finish()}
   setRoute(mode);G.alt=total();G.disp=G.alt;G.tw.to=NaN;railShown=G.alt;rail();show('play');S.pop();round();
 }
@@ -1426,6 +1433,12 @@ document.addEventListener('visibilitychange',()=>{if(ac&&music)document.hidden?a
 const CONTACT='';
 if(CONTACT){$('bContact').href=CONTACT;$('bContact').hidden=false}
 $('bFb').onclick=()=>{$('fhMsg').textContent='';openM('mFb');$('fhText').focus();S.pop()};
+// Share: a phone's own share sheet, otherwise the link is copied. Always the website's address, also from the Claude version
+const LINK=SITE?location.origin+'/':'https://valtrivia.valtrivia.workers.dev/';
+$('bShare').onclick=async()=>{const b=$('bShare');S.pop();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'Valtrivia',text:'Valtrivia: a daily Valorant trivia game. The rarer your answer, the more it scores.',url:LINK});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(LINK);b.textContent='Link copied';clearTimeout(b.t);b.t=setTimeout(()=>b.textContent='Share',2500)}
+  catch(e){$('shLink').textContent=LINK;$('shLink').hidden=false}};
 $('bSet').onclick=openSet;$('bHelp').onclick=()=>openM('mHelp');
 
 /* ================= AGENT GRID ================= */
@@ -1611,7 +1624,7 @@ function snap(){window.claude?.hot?.snapshot?.(()=>({run:run&&!run.done?run:null
 function newPoints(){if(store.ptsV===2)return;for(const h of Object.values(store.hist))if(h&&h.picks)h.tot=h.picks.reduce((s,p)=>s+ptsOf(p),0);
   for(const[d,h]of Object.entries(store.grid.hist))try{GR={grid:makeGrid(d),picks:h.picks,left:h.left};h.tot=gTotal()}catch(e){}GR=null;store.ptsV=2;save()}
 function boot(d){newPoints();applySettings();sfx=(store.set.sfx||'on')==='on';fitUI();sizeWorld();railBuild();renderHome();fitUI();if(document.fonts)document.fonts.ready.then(()=>{fitUI();colEdge()});requestAnimationFrame(frame);
-  let r=d&&d.run;if(r&&r.mode==='daily'&&REDEAL[r.date]&&r.qids.slice(0,7).join()!==pickDay(r.date).join())r=null;
+  let r=d&&d.run;if(r&&r.mode==='daily'&&REDEAL[r.date]){if(isSet(r.date,r.qids))swapIn(r.date,r.qids,r.picks.length);else r=null}
   if(r&&r.qids){run=r;run.tried=[];setRoute(r.mode);show('play');if(r.mode==='dm')run.found=[];else if(r.picks.length>r.i){run.i=r.picks.length;if(run.mode==='inf'?run.hearts<=0:run.i>=7)return finish()}G.alt=total();G.disp=G.alt;G.tw.to=NaN;rail();round()}
   else show('home')}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
