@@ -1,0 +1,23 @@
+{
+  // The name must match the project name you type in the Cloudflare dashboard.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "valorillion",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // the game itself is served for free; only leaderboard calls run code
+    "run_worker_first": ["/api/*"]
+  },
+  // Cloudflare creates this database on the first deploy. If a deploy ever asks for an ID, add
+  // "database_id": "..." on the line below database_name (Cloudflare dashboard > D1 > valorillion-db).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "valorillion-db"
+    }
+  ],
+  "observability": { "enabled": true }
+}

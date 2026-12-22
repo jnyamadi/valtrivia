@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Valorillion</title>
+<meta name="description" content="A daily Valorant trivia game. Seven timed prompts a day, and rarer answers fly you further around the world, map by map.">
+<meta property="og:title" content="Valorillion"><meta property="og:type" content="website"><meta property="og:description" content="A daily Valorant trivia game. Rarer answers fly you further around the world, map by map.">
+<meta name="theme-color" content="#120e17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%23120e17'/%3E%3Ccircle cx='13' cy='13' r='8' fill='none' stroke='%23ffab5e' stroke-width='2'/%3E%3Cpath d='M5 13h16M13 5c3.400 3 3.400 13 0 16M13 5c-3.400 3-3.400 13 0 16' fill='none' stroke='%23ffab5e' stroke-width='1.300'/%3E%3Ccircle cx='18' cy='8' r='2.400' fill='%23ffd98a'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Valorillion is a daily Valorant trivia game. Each day has seven timed prompts about agents, abilities, maps, lore, skins, pro players and esports, and rarer answers rank you higher, from Iron to Radiant. Your score flies a glowing route around a dotted Earth through the real-world locations of every Valorant map, from Bind in Rabat to the VALORANT Protocol’s hidden HQ, under a starry violet sky. Results show a shard map, answer pools and a leaderboard. There is also an endless Infinity mode and a daily Agent Grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
@@ -163,7 +167,9 @@ main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
 #homeStrip .c{color:var(--mute)}
 #homeStrip .c i{background:var(--c);opacity:.65}
 .strip .mk{position:absolute;top:-14px;left:0;width:10px;height:10px;background:#fff;transform:rotate(45deg);box-shadow:0 0 10px #fff,0 0 18px var(--glow);transition:transform .11s linear;will-change:transform}
-.home-foot{margin-top:28px;font-size:12.5px;color:var(--dim);max-width:44em}
+.home-foot{margin-top:28px;font-size:12.5px;color:var(--mute);max-width:44em}.home-foot a,.legal a{color:inherit}
+.lnk{font:600 13px Inter,sans-serif;color:var(--glow);text-decoration:underline;min-height:28px;padding:0}
+.plf{display:flex;gap:8px;margin:0 0 6px;max-width:320px}.plf input{flex:1;font:600 16px Inter,sans-serif;color:var(--ink);background:#ffffff10;border:0;box-shadow:inset 0 0 0 1px #ffffff30;border-radius:9px;padding:0 12px;min-height:40px}.plf button{background:var(--glow);color:#170f1d;border-radius:9px;padding:0 16px;min-height:40px;font-size:15px}
 </style>
 <style>
 .gtitle{font-size:clamp(34px,4vw,52px);margin:2px 0 8px;font-weight:600;line-height:1.05}
@@ -217,7 +223,7 @@ button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
     </div>
     <div class="past"><input type="date" id="pastDate" aria-label="Past day"><button id="bPast" type="button">Replay a past day</button></div>
     <div class="strip" id="homeStrip" aria-label="Ranks, lowest to highest"></div>
-    <p class="home-foot">Unofficial fan game, not affiliated with or endorsed by Riot Games. VALORANT is a trademark of Riot Games, Inc. Drag the globe to spin it.</p>
+    <p class="home-foot">Valorillion was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>
   </div>
 </section>
 
@@ -450,6 +456,7 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 .board{max-width:480px;gap:6px;margin-top:12px;grid-template-columns:minmax(88px,.9fr) repeat(3,minmax(0,1fr))}.ghd{font-size:13.5px}.ghd.row{font-size:13px}.gc{aspect-ratio:1.35;border-radius:11px}.gc i{font-size:22px}.gc.done b{font-size:15.5px}.gc.done small{font-size:10px}.gwhich{margin-top:14px;font-size:14px}
 #eTitle{font-size:clamp(34px,4vw,56px)}
 .stats b{font-size:17px}.stats b.long{font-size:14px}
+.lbs{grid-template-columns:1fr}
 #rail .badge{left:120px}#rail .badge b{font-size:21px}
 }
 @media(min-width:561px) and (max-width:1100px){.panel{margin:0 0 0 28px;width:min(500px,54vw)}}
@@ -515,7 +522,7 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 <div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. The clock gets shorter every two rounds and wrong guesses cost 3 seconds. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
 <div class="modal" id="mTiers" hidden role="dialog" aria-modal="true" aria-labelledby="tiersT"><div class="box"><h2 id="tiersT">How scoring works</h2><p>Any answer that fits counts. The fewer players who would think of it, the higher it ranks and the further it flies you.</p><ol class="tlad" id="tLad"></ol><button class="btn cut" id="tGo" type="button">Got it, start</button></div></div>
 <div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box"><h2 id="setT">Settings <button type="button" data-close aria-label="Close">×</button></h2><p>Saved in this browser.</p><div id="setOpts"></div></div></div>
-<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (100 RP) to Radiant (1,000 RP).</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,200 RP to clear the daily. The Protocol’s hidden HQ waits at the very top.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. One daily grid, then unlimited practice.</li><li>Infinity: three lives. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (100 RP) to Radiant (1,000 RP).</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,200 RP to clear the daily. The Protocol’s hidden HQ waits at the very top.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. One daily grid, then unlimited practice.</li><li>Infinity: three lives. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal">Valorillion was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. VALORANT is a trademark of Riot Games, Inc.</p></div></div>
 <div class="modal" id="mStreak" hidden role="dialog" aria-modal="true" aria-labelledby="skT"><div class="box"><h2 id="skT">Streak <button type="button" data-close aria-label="Close">×</button></h2>
   <div class="sknow"><b id="skNow">0</b><span id="skSub"></span></div>
   <p>Play the daily every day to keep your streak going. Missing a day resets it, but every reward you unlock stays yours.</p>
@@ -1197,19 +1204,37 @@ function timeout(){
 }
 function nextBtn(){const b=$('bNext'),endNow=run.mode==='inf'?run.hearts<=0:run.i>=6;b.hidden=false;b.innerHTML=(endNow?'Finish':'Next')+' →';b.onclick=()=>{S.pop();if(endNow)return finish();run.i++;round()};b.focus();snap()}
 
-/* shared leaderboard (db) with a per-device fallback */
+/* shared leaderboard. Inside Claude it uses Claude's database; on the game's own website it uses /api (see src/worker.js); opened as a plain file it only shows this browser's runs */
 let DB=null,USR=null,UID=null;
+const SITE=!window.claude&&/^https?:$/.test(location.protocol)&&!/(claude|anthropic)/.test(location.hostname);
 const cap=n=>{try{return window.claude?.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 const capsReady=(async()=>{try{DB=await cap('db');USR=await cap('user');UID=USR?await USR.id():null}catch(e){}})();
+// website players get a random nickname and a random ID; there are no accounts
+const NAMEA=['Swift','Quiet','Lucky','Rapid','Frosty','Golden','Silent','Brave','Cosmic','Midnight','Clever','Mellow','Stormy','Scarlet','Hidden','Electric'],NAMEB=['Falcon','Otter','Comet','Wolf','Lynx','Raven','Tiger','Heron','Panda','Badger','Orca','Bison','Gecko','Moose','Hawk','Koala'];
+const anyOf=a=>a[Math.floor(Math.random()*a.length)];
+function player(){let p=store.player;if(!p||!/^[0-9a-f]{32}$/.test(p.t||'')){const b=crypto.getRandomValues(new Uint8Array(16));p=store.player={t:[...b].map(x=>x.toString(16).padStart(2,'0')).join(''),name:`${anyOf(NAMEA)} ${anyOf(NAMEB)} ${10+Math.floor(Math.random()*90)}`};save()}return p}
+async function api(route,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  try{const r=await fetch('/api/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:player().t,...body}),signal:c.signal}),d=await r.json();if(!r.ok)throw Object.assign(new Error(d.error||'failed'),{told:r.status<500});return d}finally{clearTimeout(t)}}
+const lbRow=(r,nm,n,unit,score,me,i=0)=>`<li class="${me?'me':''}" style="animation-delay:${i*.05}s"><span class="r">${esc(r)}</span><span class="nm">${esc(nm)}<small>${esc(Number(n)||0)} ${unit}</small></span><span class="sc">${esc(fmt(Number(score)||0))}</span></li>`;
 function localRuns(mode,entry){
   store.runs=store.runs||{inf:[],dm:[]};const L=store.runs[mode]=store.runs[mode]||[];
   if(entry){L.push(entry);L.sort((a,b)=>b.score-a.score);L.splice(5);save()}
   $('myList').innerHTML=L.length?L.map((r,i)=>`<li class="${r===entry?'me':''}"><span class="r">${i+1}</span><span class="nm">${esc(r.date)}<small>${esc(r.n)} ${mode==='dm'?'answers':'rounds'}</small></span><span class="sc">${esc(fmt(r.score))}</span></li>`).join(''):'<li><span class="r">–</span><span class="nm">No runs yet</span><span class="sc"></span></li>';
 }
+const NONE='<li><span class="r">–</span><span class="nm">No scores yet. Be the first.</span><span class="sc"></span></li>';
+async function siteBoard(mode,score,n,day){
+  const el=$('lbList'),note=$('lbNote'),unit=mode==='dm'?'answers':'rounds',p=player();note.textContent='';
+  try{const d=await api('score',{name:p.name,mode,day,score,n});
+    el.innerHTML=d.top.length?d.top.map((r,i)=>lbRow(i+1,r.me?r.name+' (you)':r.name,r.n,unit,r.score,r.me,i)).join(''):NONE;
+    if(d.me&&!d.top.some(r=>r.me))el.insertAdjacentHTML('beforeend',lbRow(d.me.rank,p.name+' (you)',d.me.n,unit,d.me.score,true));
+    note.innerHTML=`You're <b>${esc(p.name)}</b>. Names and scores are public. <button type="button" class="lnk" id="lbName">Change name</button>`;$('lbName').onclick=()=>{openSet();$('plName').focus()}}
+  catch(e){el.innerHTML='';note.textContent=e.told?e.message:"The leaderboard couldn't load right now. Your runs in this browser are saved."}
+}
 async function board(mode,score,n,day,qid){
+  if(SITE)return siteBoard(mode,score,n,day);
   const el=$('lbList'),note=$('lbNote'),unit=mode==='dm'?'answers':'rounds';
   await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
-  if(!DB||!UID){el.innerHTML='';note.textContent='The shared leaderboard shows up when you play signed in to Claude. Your runs in this browser are on the right.';return}
+  if(!DB||!UID){el.innerHTML='';note.textContent=window.claude?'The shared leaderboard shows up when you play signed in to Claude. Your runs in this browser are on the right.':'The shared leaderboard only works on the website. Your runs in this browser are saved here.';return}
   const col=DB.collection('lb_'+mode);
   // Deathmatch boards are per day: everyone plays the same prompt, and a new day replaces yesterday's row
   const dm=mode==='dm';
@@ -1221,18 +1246,18 @@ async function board(mode,score,n,day,qid){
     if(dm){try{docs=(await col.where('day','==',day).orderBy('score','desc').limit(10).get()).docs}
       catch(e){docs=(await col.orderBy('score','desc').limit(200).get()).docs.filter(d=>(d.data()||{}).day===day).slice(0,10)}}
     else docs=(await col.orderBy('score','desc').limit(10).get()).docs;
-    const q={docs,empty:!docs.length};done=true;clearTimeout(t);
-    if(q.empty){el.innerHTML='<li><span class="r">–</span><span class="nm">No scores yet. Be the first.</span><span class="sc"></span></li>';return}
-    const ids=q.docs.map(d=>d.id);let ps={};try{ps=USR&&USR.profiles?await USR.profiles(ids):{}}catch(e){}
-    el.innerHTML=q.docs.map((d,i)=>{const v=d.data()||{},mine=d.id===UID,nm=mine?'You':((ps[d.id]&&ps[d.id].name)||'Someone');
-      return`<li class="${mine?'me':''}" style="animation-delay:${i*.05}s"><span class="r">${i+1}</span><span class="nm">${esc(nm)}<small>${esc(Number(v.n)||0)} ${unit}</small></span><span class="sc">${esc(fmt(Number(v.score)||0))}</span></li>`}).join('');
-    if(!ids.includes(UID)){const s=await col.doc(UID).get().catch(()=>null);if(s&&s.exists&&(!dm||s.data().day===day)){const v=s.data();el.insertAdjacentHTML('beforeend',`<li class="me"><span class="r">·</span><span class="nm">You<small>${esc(Number(v.n)||0)} ${unit}</small></span><span class="sc">${esc(fmt(Number(v.score)||0))}</span></li>`)}}
+    done=true;clearTimeout(t);
+    if(!docs.length){el.innerHTML=NONE;return}
+    const ids=docs.map(d=>d.id);let ps={};try{ps=USR&&USR.profiles?await USR.profiles(ids):{}}catch(e){}
+    el.innerHTML=docs.map((d,i)=>{const v=d.data()||{},mine=d.id===UID;return lbRow(i+1,mine?'You':((ps[d.id]&&ps[d.id].name)||'Someone'),v.n,unit,v.score,mine,i)}).join('');
+    if(!ids.includes(UID)){const s=await col.doc(UID).get().catch(()=>null);if(s&&s.exists&&(!dm||s.data().day===day)){const v=s.data();el.insertAdjacentHTML('beforeend',lbRow('·','You',v.n,unit,v.score,true))}}
   }catch(e){done=true;clearTimeout(t);el.innerHTML='';note.textContent="The leaderboard couldn't load right now."}
 }
 
-
-/* today's daily scores: one row per player, replaced the next day; the end screen compares against them once 10 others have played */
+/* today's daily scores: the end screen compares against real players once 10 others have finished */
+const realPct=(day,others,lo,eq)=>{if(others<10||!run||run.mode!=='daily'||run.date!==day)return;showPct(Math.max(0,Math.min(99,Math.round(100*(lo+eq/2)/others))),'real',others+1)};
 async function dailyPct(score,day){
+  if(SITE){try{const d=await api('daily',{day,score});realPct(day,d.others,d.below,d.equal)}catch(e){}return}
   await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
   if(!DB)return;
   const col=DB.collection('lb_daily');
@@ -1241,10 +1266,13 @@ async function dailyPct(score,day){
     try{docs=(await col.where('day','==',day).limit(1000).get()).docs}
     catch(e){docs=(await col.limit(1000).get()).docs.filter(d=>(d.data()||{}).day===day)}
     const others=docs.filter(d=>d.id!==UID&&(d.data()||{}).day===day).map(d=>Number((d.data()||{}).score)||0);
-    if(others.length<10||!run||run.mode!=='daily'||run.date!==day)return;
-    const lo=others.filter(x=>x<score).length,eq=others.filter(x=>x===score).length;
-    showPct(Math.max(0,Math.min(99,Math.round(100*(lo+eq/2)/others.length))),'real',others.length+1)}catch(e){}
+    realPct(day,others.length,others.filter(x=>x<score).length,others.filter(x=>x===score).length)}catch(e){}
 }
+/* Settings on the website: nickname, and a way to take your scores down */
+const siteSet=()=>SITE?`<div class="set"><b>Leaderboard name</b><form class="plf" id="plForm"><input id="plName" maxlength="18" value="${esc(player().name)}" autocomplete="off" spellcheck="false" aria-label="Leaderboard name"><button type="submit">Save</button></form><small class="tdmnote" id="plMsg" aria-live="polite">Other players see this name and your scores. No account or email needed.</small><button type="button" class="lnk" id="plDel">Remove my scores from the leaderboard</button></div>`:'';
+function siteSetWire(){const f=$('plForm');if(!f)return;const say=t=>$('plMsg').textContent=t;
+  f.onsubmit=async e=>{e.preventDefault();try{const d=await api('name',{name:$('plName').value});player().name=d.name;save();$('plName').value=d.name;say('Saved.');S.pop()}catch(x){say(x.told?x.message:"Couldn't save right now. Try again in a bit.")}};
+  let sure=false;$('plDel').onclick=async()=>{if(!sure){sure=true;$('plDel').textContent='Tap again to remove them for good';return}try{await api('forget',{});delete store.player;save();$('plName').value=player().name;$('mSet').querySelector('[data-close]').focus();$('plDel').hidden=true;say('Your scores are gone and you have a new name.')}catch(x){say("Couldn't remove them right now. Try again in a bit.")}}}
 
 
 /* ================= RESULTS ================= */
@@ -1323,9 +1351,9 @@ function openPick(){$('pickOpts').innerHTML=Object.entries(FOCUS).map(([k,f])=>`
 const SETDEF={sfx:'on',music:'off',colors:'std',motion:'full'};
 function segBtns(key,opts){return`<div class="seg">${opts.map(([v,l])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${(store.set[key]||SETDEF[key])===v}">${l}</button>`).join('')}</div>`}
 const volRow=(key,label,vk)=>{const on=(store.set[key]||SETDEF[key])==='on',v=volOf(vk);return`<div class="set"><b>${label}</b><div class="vrow${on?'':' off'}">${segBtns(key,[['on','On'],['off','Off']])}<input type="range" min="0" max="100" step="1" value="${v}" data-vol="${vk}" aria-label="${label} volume"><output>${v}%</output></div></div>`};
-function openSet(){$('setOpts').innerHTML=`${volRow('sfx','Sound effects','sfxVol')}${volRow('music','Music','musicVol')}<div class="set"><b>Rank colours</b>${segBtns('colors',[['std','Standard'],['cb','Colour-blind safe']])}</div><div class="set"><b>Motion</b>${segBtns('motion',[['full','Full'],['reduced','Reduced']])}</div>`;
+function openSet(){$('setOpts').innerHTML=`${siteSet()}${volRow('sfx','Sound effects','sfxVol')}${volRow('music','Music','musicVol')}<div class="set"><b>Rank colours</b>${segBtns('colors',[['std','Standard'],['cb','Colour-blind safe']])}</div><div class="set"><b>Motion</b>${segBtns('motion',[['full','Full'],['reduced','Reduced']])}</div>`;
   $('setOpts').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{store.set[b.dataset.k]=b.dataset.v;save();syncSet();openSet();S.pop()});
-  let pv=0;$('setOpts').querySelectorAll('[data-vol]').forEach(r=>{const paint=()=>r.style.setProperty('--v',r.value+'%');paint();r.oninput=()=>{store.set[r.dataset.vol]=+r.value;r.nextElementSibling.textContent=r.value+'%';paint();audio();applyVol();if(r.dataset.vol==='sfxVol'&&performance.now()-pv>140){pv=performance.now();S.pop()}};r.onchange=save});openM('mSet')}
+  siteSetWire();let pv=0;$('setOpts').querySelectorAll('[data-vol]').forEach(r=>{const paint=()=>r.style.setProperty('--v',r.value+'%');paint();r.oninput=()=>{store.set[r.dataset.vol]=+r.value;r.nextElementSibling.textContent=r.value+'%';paint();audio();applyVol();if(r.dataset.vol==='sfxVol'&&performance.now()-pv>140){pv=performance.now();S.pop()}};r.onchange=save});openM('mSet')}
 function syncSet(){sfx=(store.set.sfx||'on')==='on';if(((store.set.music||'off')==='on')!==music)setMusic(!music);applySettings();if(!$('home').hidden)renderHome()}
 $('bSet').onclick=openSet;$('bHelp').onclick=()=>openM('mHelp');
 
