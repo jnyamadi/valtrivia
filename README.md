@@ -12,7 +12,7 @@ A daily Valorant trivia game in the browser. Type answers to prompts, and the ra
 |---|---|
 | `public/index.html` | The whole game |
 | `public/404.html`, `public/_headers` | Not-found page and security headers |
-| `src/worker.js` | The leaderboard (Infinity top 10, daily percentile, nicknames) and the feedback box |
+| `src/worker.js` | Saves scores and feedback, and works out the daily "better than X% of players" |
 | `wrangler.jsonc` | Tells Cloudflare how to run all of this |
 | `package.json`, `package-lock.json` | Pin the version of Cloudflare's deploy tool |
 
@@ -26,9 +26,9 @@ A daily Valorant trivia game in the browser. Type answers to prompts, and the ra
 4. Leave the build command empty and the deploy command as `npx wrangler deploy`. Select **Save and Deploy**.
 5. Open the `workers.dev` address it gives you. Every push to `main` updates the site.
 
-Everything in the game works at this point. Leaderboards show only the player's own best runs, and the daily percentile is an estimate.
+Everything in the game works at this point, but no scores or feedback reach you yet, and "better than X% of players" is an estimate. Feedback notes wait in each player's browser until Part 2 is done.
 
-**Part 2: the shared leaderboard**
+**Part 2: the database for scores and feedback**
 
 1. In the dashboard, open **D1 SQL database → Create Database** and name it `valtrivia-db`.
 2. Copy its ID into the `d1_databases` lines in `wrangler.jsonc`, remove the slashes in front of those lines, and push. The ID isn't a password, so it's fine in this repo.
@@ -40,21 +40,33 @@ Why it isn't automatic: the access token Cloudflare makes for GitHub builds [doe
 
 Needs [Node.js](https://nodejs.org) 22 or newer. Run `npm install`, then `npm run dev`, and open the address it prints.
 
-## Running the leaderboard
+## Reading scores
 
-- Players get a random nickname and can change it, or remove their scores and feedback, in Settings.
-- Stored: a scrambled random ID, the nickname, scores, and any feedback notes. No accounts, emails or IP addresses.
-- Scores are checked for being possible, but the game runs in the player's browser, so a determined cheater can still fake one.
-- To remove someone, open the database's console in the dashboard and run these, with their name filled in:
+Players never see a leaderboard. They see their own best runs and, after a daily, how many percent of players they beat (an estimate until 10 people have finished that day). To see everyone's scores, open the database's console in the dashboard.
+
+Best Infinity runs:
 
 ```sql
-DELETE FROM scores WHERE mode != 'daily' AND pid IN (SELECT pid FROM players WHERE name = 'their name');
-DELETE FROM players WHERE name = 'their name';
+SELECT p.name, s.score, s.n AS rounds, datetime(s.at / 1000, 'unixepoch') AS played_utc
+FROM scores s LEFT JOIN players p ON p.pid = s.pid
+WHERE s.mode = 'inf' ORDER BY s.score DESC, s.at LIMIT 100;
 ```
+
+One day's daily (put your date in; for Deathmatch, use `'dm'` instead of `'daily'`):
+
+```sql
+SELECT p.name, s.score, datetime(s.at / 1000, 'unixepoch') AS played_utc
+FROM scores s LEFT JOIN players p ON p.pid = s.pid
+WHERE s.mode = 'daily' AND s.day = '2026-12-31' ORDER BY s.score DESC, s.at LIMIT 100;
+```
+
+- Names are random labels like "Lucky Falcon 42", so you can tell players apart. Players don't pick them.
+- Stored: a scrambled random ID, that label, scores, and any feedback notes. No accounts, emails or IP addresses.
+- Scores are checked for being possible, but the game runs in the player's browser, so a determined cheater can still fake one.
 
 ## Reading feedback
 
-The result screen has a feedback box. Notes are saved in the same database, and no page or API route shows them, so only people with access to the Cloudflare account can read them. The box stays hidden until the database is connected. Each player can send up to 10 notes a day.
+Players can write from the Feedback button on the main page or the box on the result screen. Notes are saved in the same database, and no page or API route shows them, so only people with access to the Cloudflare account can read them. Each player can send up to 10 notes a day.
 
 To read the newest ones, open the database's console in the dashboard and run:
 

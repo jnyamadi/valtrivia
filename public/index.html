@@ -8,7 +8,7 @@
 <meta property="og:title" content="Valtrivia"><meta property="og:type" content="website"><meta property="og:description" content="A daily Valorant trivia game. Rarer answers fly you further around the world, map by map.">
 <meta name="theme-color" content="#120e17">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%23120e17'/%3E%3Ccircle cx='13' cy='13' r='8' fill='none' stroke='%23ffab5e' stroke-width='2'/%3E%3Cpath d='M5 13h16M13 5c3.400 3 3.400 13 0 16M13 5c-3.400 3-3.400 13 0 16' fill='none' stroke='%23ffab5e' stroke-width='1.300'/%3E%3Ccircle cx='18' cy='8' r='2.400' fill='%23ffd98a'/%3E%3C/svg%3E">
-<meta name="claude:search" content="Valtrivia is a daily Valorant trivia game. Each day has seven timed prompts about agents, abilities, maps, lore, skins, pro players and esports, and rarer answers rank you higher, from Iron to Radiant. Your score flies a glowing route around a dotted Earth through the real-world locations of every Valorant map, from Bind in Rabat to the VALORANT Protocol’s hidden HQ, under a starry violet sky. Results show a shard map, answer pools and a leaderboard. There is also an endless Infinity mode and a daily Agent Grid.">
+<meta name="claude:search" content="Valtrivia is a daily Valorant trivia game. Each day has seven timed prompts about agents, abilities, maps, lore, skins, pro players and esports, and rarer answers rank you higher, from Iron to Radiant. Your score flies a glowing route around a dotted Earth through the real-world locations of every Valorant map, from Bind in Rabat to the VALORANT Protocol’s hidden HQ, under a starry violet sky. Results show a shard map, answer pools and how you compare with other players. There is also an endless Infinity mode and a daily Agent Grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -170,7 +170,6 @@ main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
 .strip .mk{position:absolute;top:-14px;left:0;width:10px;height:10px;background:#fff;transform:rotate(45deg);box-shadow:0 0 10px #fff,0 0 18px var(--glow);transition:transform .11s linear;will-change:transform}
 .home-foot{margin-top:28px;font-size:12.5px;color:var(--mute);max-width:44em}.home-foot a,.legal a{color:inherit}.help .ljj{font-size:13px;margin-bottom:0}
 .lnk{font:600 13px Inter,sans-serif;color:var(--glow);text-decoration:underline;min-height:28px;padding:0}
-.plf{display:flex;gap:8px;margin:0 0 6px;max-width:320px}.plf input{flex:1;font:600 16px Inter,sans-serif;color:var(--ink);background:#ffffff10;border:0;box-shadow:inset 0 0 0 1px #ffffff30;border-radius:9px;padding:0 12px;min-height:40px}.plf button{background:var(--glow);color:#170f1d;border-radius:9px;padding:0 16px;min-height:40px;font-size:15px}
 </style>
 <style>
 .gtitle{font-size:clamp(34px,4vw,52px);margin:2px 0 8px;font-weight:600;line-height:1.05}
@@ -224,6 +223,7 @@ button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
     </div>
     <div class="past"><input type="date" id="pastDate" aria-label="Past day"><button id="bPast" type="button">Replay a past day</button></div>
     <div class="strip" id="homeStrip" aria-label="Ranks, lowest to highest"></div>
+    <div class="flinks"><button type="button" class="flink" id="bFb" hidden>Feedback</button><a class="flink" id="bContact" target="_blank" rel="noopener" hidden>Contact</a></div>
     <p class="home-foot">Valtrivia is an unofficial, fan-made game. It is not affiliated with, endorsed by or sponsored by Riot Games, Inc. VALORANT and all related names are trademarks of Riot Games, Inc.</p>
   </div>
 </section>
@@ -393,15 +393,16 @@ form input::placeholder{color:#ffffff55}
 .tiers span span.me{background:var(--c);color:#170f1d;font-weight:700;box-shadow:0 0 12px var(--c)}
 .spoil .tiers{filter:blur(6px);user-select:none}
 .spoil details[open] .tiers{filter:none;user-select:auto}
+.flinks{display:flex;gap:10px;margin-top:calc(16px + var(--g,0px)*.15)}.flinks:not(:has(>:not([hidden]))){display:none}
+.flink{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9px;font:600 14.5px Inter,sans-serif;color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1px #ffffff38;transition:box-shadow .2s}.flink[hidden]{display:none}
+.flink:hover{box-shadow:inset 0 0 0 1px var(--glow)}.flinks+.home-foot{margin-top:14px}
 .fb{display:block;margin:0}.fb label{display:block;margin-top:6px;color:var(--mute);font-size:15px}
 .fb textarea{display:block;width:100%;min-height:96px;resize:vertical;font:500 16px/1.45 Inter,sans-serif;color:var(--ink);background:#ffffff10;border:0;box-shadow:inset 0 0 0 1px #ffffff30;border-radius:9px;padding:10px 12px;margin:10px 0}
 .fb textarea:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--glow)}
 .fb textarea::placeholder{color:var(--dim)}
 .fbr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.fbr .btn{font-size:16px;padding:10px 20px}
 .fbr small{color:var(--mute);font-size:14px;flex:1;min-width:150px}
-.lbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:12px}
-@media(max-width:560px){.lbs{grid-template-columns:minmax(0,1fr)}}
-.lb h4{margin:0 0 8px;font:700 15px var(--hd);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.lb{margin-top:12px}
 .lb ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
 .lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 8px;border-radius:7px;background:#ffffff08;font-size:14px}
 .lb li.me{background:color-mix(in srgb,var(--glow) 13%,transparent);box-shadow:inset 0 0 0 1px var(--glow)}
@@ -441,7 +442,7 @@ form input::placeholder{color:#ffffff55}
     <div class="sec" id="recapSec"><h3><span id="recapTitle">Recap</span><span class="ctl"><label><input type="checkbox" id="spoil"> Spoiler mode</label><button type="button" id="openAll">Open all</button></span></h3><p class="rq" id="rQ" hidden></p><div class="rsum" id="rSum"></div><div class="tbar" id="rBar" aria-hidden="true"></div><div class="tleg" id="rLeg"></div><ol class="rlist" id="rList"></ol><p class="note" id="rNote"></p>
       <input class="check" id="check" placeholder="Check another answer: type any guess to see where it lands" autocomplete="off" spellcheck="false" aria-label="Check another answer">
       <div class="checkout" id="checkOut" aria-live="polite"></div></div>
-    <div class="sec" id="lbSec" hidden><h3>Leaderboard</h3><div class="lbs"><div class="lb"><h4 id="lbTitle">Top 10</h4><ol id="lbList"></ol><p class="note" id="lbNote"></p></div><div class="lb"><h4>Your best runs</h4><ol id="myList"></ol><p class="note">Saved in this browser.</p></div></div></div>
+    <div class="sec" id="lbSec" hidden><h3>Your best runs</h3><div class="lb"><ol id="myList"></ol><p class="note">Saved in this browser.</p></div></div>
     <div class="sec" id="poolSec" hidden><h3>Answer pool</h3><div id="pools"></div></div>
     <div class="sec" id="fbSec" hidden><h3>Feedback</h3><form class="fb" id="fbForm"><label class="note" for="fbText">Have an idea for a future update, or think an answer is wrong? Say it here.</label>
       <textarea id="fbText" maxlength="800" rows="3" placeholder="I'd like to see…"></textarea>
@@ -475,7 +476,6 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 .board{max-width:480px;gap:6px;margin-top:12px;grid-template-columns:minmax(88px,.9fr) repeat(3,minmax(0,1fr))}.ghd{font-size:13.5px}.ghd.row{font-size:13px}.gc{aspect-ratio:1.35;border-radius:11px}.gc i{font-size:22px}.gc.done b{font-size:15.5px}.gc.done small{font-size:10px}.gwhich{margin-top:14px;font-size:14px}
 #eTitle{font-size:clamp(34px,4vw,56px)}
 .stats b{font-size:17px}.stats b.long{font-size:14px}
-.lbs{grid-template-columns:1fr}
 #rail .badge{left:120px}#rail .badge b{font-size:21px}
 }
 @media(min-width:561px) and (max-width:1100px){.panel{margin:0 0 0 28px;width:min(500px,54vw)}}
@@ -541,7 +541,10 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 <div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. Every answer in a row builds a combo, up to double points, and fast answers score extra. Time out or skip and you lose a life and your combo. The clock gets shorter every two rounds and wrong guesses cost 3 seconds. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
 <div class="modal" id="mTiers" hidden role="dialog" aria-modal="true" aria-labelledby="tiersT"><div class="box"><h2 id="tiersT">How scoring works</h2><p>Any answer that fits counts. The fewer players who would think of it, the higher it ranks and the further it flies you.</p><ol class="tlad" id="tLad"></ol><button class="btn cut" id="tGo" type="button">Got it, start</button></div></div>
 <div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box"><h2 id="setT">Settings <button type="button" data-close aria-label="Close">×</button></h2><p>Saved in this browser.</p><div id="setOpts"></div></div></div>
-<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running. Stuck? Skip moves on for 0 RP.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order, with a stop every 400 to 450 RP. Reach Lotus at 3,400 RP to clear the daily. The Protocol’s hidden HQ is at 5,500, and it takes several Radiants to get there. One Radiant is worth about two and a half stops on its own.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Skin answers show their store tier in its colour: Select, Deluxe, Premium, Exclusive or Ultra. For a 2.0 line, the plain name counts too, so "Prime" is fine for Prime 2.0.</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. If an agent is the only one left for another square, the game says so and it doesn't cost a guess. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valtrivia is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valtrivia was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div></div>
+<div class="modal" id="mFb" hidden role="dialog" aria-modal="true" aria-labelledby="fhT"><div class="box"><h2 id="fhT">Feedback <button type="button" data-close aria-label="Close">×</button></h2><form class="fb" id="fhForm"><label class="note" for="fhText">Have an idea for a future update, or think an answer is wrong? Say it here.</label>
+  <textarea id="fhText" maxlength="800" rows="4" placeholder="I'd like to see…"></textarea>
+  <div class="fbr"><button class="btn cut" type="submit" id="fhSend">Send feedback</button><small id="fhMsg" aria-live="polite"></small></div></form></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running. Stuck? Skip moves on for 0 RP.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order, with a stop every 400 to 450 RP. Reach Lotus at 3,400 RP to clear the daily. The Protocol’s hidden HQ is at 5,500, and it takes several Radiants to get there. One Radiant is worth about two and a half stops on its own.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Skin answers show their store tier in its colour: Select, Deluxe, Premium, Exclusive or Ultra. For a 2.0 line, the plain name counts too, so "Prime" is fine for Prime 2.0.</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. If an agent is the only one left for another square, the game says so and it doesn't cost a guess. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>After a daily, you see how your score compares with other players. It’s an estimate until 10 people have finished that day. Scores are saved without your real name, and other players can’t see them.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valtrivia is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valtrivia was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div></div>
 <div class="modal" id="mStreak" hidden role="dialog" aria-modal="true" aria-labelledby="skT"><div class="box"><h2 id="skT">Streak <button type="button" data-close aria-label="Close">×</button></h2>
   <div class="sknow"><b id="skNow">0</b><span id="skSub"></span></div>
   <p>Play the daily every day to keep your streak going. Missing a day resets it, but every reward you unlock stays yours.</p>
@@ -1113,7 +1116,7 @@ function pctEst(qids,score){let d=new Map([[0,1]]);
   for(const id of qids){const p=QD[id];if(!p)continue;const nd=new Map();for(const[s,pr]of d){nd.set(s,(nd.get(s)||0)+pr*p[0]);for(let t=0;t<7;t++){const k=s+TIERS[t].p;nd.set(k,(nd.get(k)||0)+pr*p[t+1])}}d=nd}
   let lo=0,eq=0;for(const[s,p]of d){if(s<score)lo+=p;else if(s===score)eq+=p}return Math.max(0,Math.min(99,Math.round(100*(lo+eq/2))))}
 function showPct(n,kind,cnt){if(!run)return;run.pct=n;$('ePct').hidden=false;$('ePctN').textContent=n+'%';$('ePctWho').textContent=kind==='real'?"today's players":'players';
-  $('ePctNote').textContent=kind==='real'?`${cnt} players have finished today.`:kind==='past'?"Estimated for this day's prompts.":"Estimated for now. It switches to today's real players once 10 have finished.";
+  $('ePctNote').textContent=kind==='real'?`${cnt} players have finished today.`:kind==='past'?"Estimated for this day's prompts.":'';$('ePctNote').hidden=kind==='est';
   const f=$('ePctFill'),m=$('ePctMk');f.style.width='0';m.style.left='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.width=n+'%';m.style.left=n+'%'}))}
 // The daily is flat, so everyone's score compares fairly. In Infinity every answer in a row adds 10% (up to double) and a fast one adds up to 100
 const ptsOf=p=>p.t<0?0:p.p??TIERS[p.t].p;
@@ -1263,61 +1266,37 @@ function timeout(sk){
 }
 function nextBtn(){const b=$('bNext'),endNow=run.mode==='inf'?run.hearts<=0:run.i>=6;b.hidden=false;b.innerHTML=(endNow?'Finish':'Next')+' →';b.onclick=()=>{S.pop();if(endNow)return finish();run.i++;round()};b.focus();snap()}
 
-/* shared leaderboard. Inside Claude it uses Claude's database; on the game's own website it uses /api (see src/worker.js); opened as a plain file it only shows this browser's runs */
+/* scores. Inside Claude they go to Claude's database; on the game's own website to /api (see src/worker.js). Players only ever see their own runs and how their daily compares */
 let DB=null,USR=null,UID=null;
 const SITE=!window.claude&&/^https?:$/.test(location.protocol)&&!/(claude|anthropic)/.test(location.hostname);
 const cap=n=>{try{return window.claude?.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 const capsReady=(async()=>{try{DB=await cap('db');USR=await cap('user');UID=USR?await USR.id():null}catch(e){}})();
-// website players get a random nickname and a random ID; there are no accounts
+// website players get a random ID and a random label, so the owner can tell runs apart; there are no accounts
 const NAMEA=['Swift','Quiet','Lucky','Rapid','Frosty','Golden','Silent','Brave','Cosmic','Midnight','Clever','Mellow','Stormy','Scarlet','Hidden','Electric'],NAMEB=['Falcon','Otter','Comet','Wolf','Lynx','Raven','Tiger','Heron','Panda','Badger','Orca','Bison','Gecko','Moose','Hawk','Koala'];
 const anyOf=a=>a[Math.floor(Math.random()*a.length)];
 function player(){let p=store.player;if(!p||!/^[0-9a-f]{32}$/.test(p.t||'')){const b=crypto.getRandomValues(new Uint8Array(16));p=store.player={t:[...b].map(x=>x.toString(16).padStart(2,'0')).join(''),name:`${anyOf(NAMEA)} ${anyOf(NAMEB)} ${10+Math.floor(Math.random()*90)}`};save()}return p}
-let noDb=false;   // true while the website has no database (503) or no server at all (the answer isn't JSON)
 async function api(route,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
-  try{const r=await fetch('/api/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:player().t,...body}),signal:c.signal}),d=await r.json().catch(()=>null),off=!d||r.status===503;if(noDb!==off){noDb=off;fbShow()}if(!r.ok||!d)throw Object.assign(new Error(d&&d.error||'failed'),{told:!!d&&r.status<500});return d}finally{clearTimeout(t)}}
-const lbRow=(r,nm,n,unit,score,me,i=0)=>`<li class="${me?'me':''}" style="animation-delay:${i*.05}s"><span class="r">${esc(r)}</span><span class="nm">${esc(nm)}<small>${esc(Number(n)||0)} ${unit}</small></span><span class="sc">${esc(fmt(Number(score)||0))}</span></li>`;
+  try{const r=await fetch('/api/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:player().t,...body}),signal:c.signal}),d=await r.json().catch(()=>null);if(!r.ok||!d)throw Object.assign(new Error(d&&d.error||'failed'),{told:!!d&&r.status<500,none:!d});return d}finally{clearTimeout(t)}}
 function localRuns(mode,entry){
   store.runs=store.runs||{inf:[],dm:[]};const L=store.runs[mode]=store.runs[mode]||[];
   if(entry){L.push(entry);L.sort((a,b)=>b.score-a.score);L.splice(5);save()}
   $('myList').innerHTML=L.length?L.map((r,i)=>`<li class="${r===entry?'me':''}"><span class="r">${i+1}</span><span class="nm">${esc(r.date)}<small>${esc(r.n)} ${mode==='dm'?'answers':'rounds'}</small></span><span class="sc">${esc(fmt(r.score))}</span></li>`).join(''):'<li><span class="r">–</span><span class="nm">No runs yet</span><span class="sc"></span></li>';
 }
-const NONE='<li><span class="r">–</span><span class="nm">No scores yet. Be the first.</span><span class="sc"></span></li>';
-async function siteBoard(mode,score,n,day){
-  const el=$('lbList'),note=$('lbNote'),unit=mode==='dm'?'answers':'rounds',p=player();note.textContent='';
-  try{const d=await api('score',{name:p.name,mode,day,score,n});
-    el.innerHTML=d.top.length?d.top.map((r,i)=>lbRow(i+1,r.me?r.name+' (you)':r.name,r.n,unit,r.score,r.me,i)).join(''):NONE;
-    if(d.me&&!d.top.some(r=>r.me))el.insertAdjacentHTML('beforeend',lbRow(d.me.rank,p.name+' (you)',d.me.n,unit,d.me.score,true));
-    note.innerHTML=`You're <b>${esc(p.name)}</b>. Names and scores are public. <button type="button" class="lnk" id="lbName">Change name</button>`;$('lbName').onclick=()=>{openSet();$('plName').focus()}}
-  catch(e){el.innerHTML='';note.textContent=e.told?e.message:"The leaderboard couldn't load right now. Your runs in this browser are saved."}
-}
+// keeps the best run on the server. Nothing comes back: only the game's owner can look at the list
 async function board(mode,score,n,day,qid){
-  if(SITE)return siteBoard(mode,score,n,day);
-  const el=$('lbList'),note=$('lbNote'),unit=mode==='dm'?'answers':'rounds';
+  if(SITE)return void api('score',{name:player().name,mode,day,score,n}).catch(()=>{});
   await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
-  if(!DB||!UID){el.innerHTML='';note.textContent=window.claude?'The shared leaderboard shows up when you play signed in to Claude. Your runs in this browser are on the right.':'The shared leaderboard only works on the website. Your runs in this browser are saved here.';return}
-  const col=DB.collection('lb_'+mode);
-  // Deathmatch boards are per day: everyone plays the same prompt, and a new day replaces yesterday's row
-  const dm=mode==='dm';
-  try{const me=col.doc(UID),snap=await me.get(),v=snap.exists?snap.data():null,old=v&&(!dm||v.day===day)?Number(v.score)||0:-1;
-    if(score>old)await me.set(dm?{score,n,at:Date.now(),day,q:qid}:{score,n,at:Date.now()})}
-  catch(e){note.textContent="Your score couldn't be posted. Posting needs Contributor access or higher to this page; anyone can still view the board."}
-  let done=false;const t=setTimeout(()=>{if(!done)note.textContent='The leaderboard is taking a while to load.'},10000);
-  try{let docs;
-    if(dm){try{docs=(await col.where('day','==',day).orderBy('score','desc').limit(10).get()).docs}
-      catch(e){docs=(await col.orderBy('score','desc').limit(200).get()).docs.filter(d=>(d.data()||{}).day===day).slice(0,10)}}
-    else docs=(await col.orderBy('score','desc').limit(10).get()).docs;
-    done=true;clearTimeout(t);
-    if(!docs.length){el.innerHTML=NONE;return}
-    const ids=docs.map(d=>d.id);let ps={};try{ps=USR&&USR.profiles?await USR.profiles(ids):{}}catch(e){}
-    el.innerHTML=docs.map((d,i)=>{const v=d.data()||{},mine=d.id===UID;return lbRow(i+1,mine?'You':((ps[d.id]&&ps[d.id].name)||'Someone'),v.n,unit,v.score,mine,i)}).join('');
-    if(!ids.includes(UID)){const s=await col.doc(UID).get().catch(()=>null);if(s&&s.exists&&(!dm||s.data().day===day)){const v=s.data();el.insertAdjacentHTML('beforeend',lbRow('·','You',v.n,unit,v.score,true))}}
-  }catch(e){done=true;clearTimeout(t);el.innerHTML='';note.textContent="The leaderboard couldn't load right now."}
+  if(!DB||!UID)return;
+  // Deathmatch is per day: everyone plays the same prompt, and a new day replaces yesterday's row
+  const me=DB.collection('lb_'+mode).doc(UID),dm=mode==='dm';
+  try{const snap=await me.get(),v=snap.exists?snap.data():null,old=v&&(!dm||v.day===day)?Number(v.score)||0:-1;
+    if(score>old)await me.set(dm?{score,n,at:Date.now(),day,q:qid}:{score,n,at:Date.now()})}catch(e){}
 }
 
 /* today's daily scores: the end screen compares against real players once 10 others have finished */
 const realPct=(day,others,lo,eq)=>{if(others<10||!run||run.mode!=='daily'||run.date!==day)return;showPct(Math.max(0,Math.min(99,Math.round(100*(lo+eq/2)/others))),'real',others+1)};
 async function dailyPct(score,day){
-  if(SITE){try{const d=await api('daily',{day,score});realPct(day,d.others,d.below,d.equal)}catch(e){}return}
+  if(SITE){try{const d=await api('daily',{name:player().name,day,score});realPct(day,d.others,d.below,d.equal)}catch(e){}return}
   await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
   if(!DB)return;
   const col=DB.collection('lb_daily'),key=day+(REDEAL[day]?'#'+REDEAL[day]:'');   // scores from a re-dealt day's earlier sets don't mix with the latest
@@ -1328,26 +1307,32 @@ async function dailyPct(score,day){
     const others=docs.filter(d=>d.id!==UID&&(d.data()||{}).day===key&&(d.data()||{}).v===2).map(d=>Number((d.data()||{}).score)||0);
     realPct(day,others.length,others.filter(x=>x<score).length,others.filter(x=>x===score).length)}catch(e){}
 }
-/* Settings on the website: nickname, and a way to take your scores down */
-const siteSet=()=>SITE?`<div class="set"><b>Leaderboard name</b><form class="plf" id="plForm"><input id="plName" maxlength="18" value="${esc(player().name)}" autocomplete="off" spellcheck="false" aria-label="Leaderboard name"><button type="submit">Save</button></form><small class="tdmnote" id="plMsg" aria-live="polite">Other players see this name and your scores. No account or email needed.</small><button type="button" class="lnk" id="plDel">Remove my scores and feedback</button></div>`:'';
-function siteSetWire(){const f=$('plForm');if(!f)return;const say=t=>$('plMsg').textContent=t;
-  f.onsubmit=async e=>{e.preventDefault();try{const d=await api('name',{name:$('plName').value});player().name=d.name;save();$('plName').value=d.name;say('Saved.');S.pop()}catch(x){say(x.told?x.message:"Couldn't save right now. Try again in a bit.")}};
-  let sure=false;$('plDel').onclick=async()=>{if(!sure){sure=true;$('plDel').textContent='Tap again to remove them for good';return}try{await api('forget',{});delete store.player;save();$('plName').value=player().name;$('mSet').querySelector('[data-close]').focus();$('plDel').hidden=true;say('Your scores and feedback are gone, and you have a new name.')}catch(x){say("Couldn't remove them right now. Try again in a bit.")}}}
-/* feedback box on the result screen. Only the game's owner can read what is sent; it stays hidden when there is nowhere to send it */
-function fbShow(fresh){$('fbSec').hidden=SITE?noDb:!(DB&&UID);if(fresh)$('fbMsg').textContent=''}
-capsReady.then(()=>fbShow());
-$('fbText').oninput=()=>{const n=800-$('fbText').value.length;$('fbMsg').textContent=n<=100?n+(n===1?' character left':' characters left'):''};
+/* feedback: a button on the main page and a box on the result screen. Only the game's owner can read what is sent; both stay hidden when there is nowhere to send it */
+function fbShow(fresh){$('fbSec').hidden=$('bFb').hidden=!(SITE||DB&&UID);if(fresh)$('fbMsg').textContent=''}
+fbShow();capsReady.then(()=>fbShow());
 let fbBusy=false;
-$('fbForm').onsubmit=async e=>{e.preventDefault();const T=$('fbText'),say=t=>$('fbMsg').textContent=t,note=T.value.trim();
-  if(!note){say('Write something first.');T.focus();return}
-  if(fbBusy)return;fbBusy=true;say('Sending…');const mode=run?run.mode:'',day=run&&run.date||'';
-  try{if(SITE)await api('feedback',{note,mode,day});
-    else{const me=DB.collection('feedback').doc(UID),snap=await me.get(),notes={[Date.now()]:{note,mode,day}};
-      if(snap.exists&&Object.keys(snap.data().notes||{}).length>=100)throw Object.assign(new Error("You've sent 100 notes, which is the most one player can."),{told:true});
-      await(snap.exists?me.update({notes}):me.set({notes}))}
-    if(T.value.trim()===note)T.value='';say('Sent. Thank you!');S.pop()}
-  catch(x){say(x.told?x.message:"Couldn't send it right now. Your note is still here, so try again in a bit.")}
-  fbBusy=false};
+async function fbSend(note,mode,day){
+  if(SITE)return api('feedback',{note,mode,day});
+  const me=DB.collection('feedback').doc(UID),snap=await me.get(),notes={[Date.now()]:{note,mode,day}};
+  if(snap.exists&&Object.keys(snap.data().notes||{}).length>=100)throw Object.assign(new Error("You've sent 100 notes, which is the most one player can."),{told:true});
+  await(snap.exists?me.update({notes}):me.set({notes}))}
+// id 'fb' is the box on the result screen, 'fh' the one behind the main page's button
+function fbWire(id){const T=$(id+'Text'),say=t=>$(id+'Msg').textContent=t;
+  T.oninput=()=>{const n=800-T.value.length;say(n<=100?n+(n===1?' character left':' characters left'):'')};
+  $(id+'Form').onsubmit=async e=>{e.preventDefault();const note=T.value.trim();
+    if(!note){say('Write something first.');T.focus();return}
+    if(fbBusy)return;fbBusy=true;say('Sending…');const home=id==='fh',mode=home?'home':run?run.mode:'',day=home?today():run&&run.date||'';
+    try{await fbSend(note,mode,day);if(T.value.trim()===note)T.value='';say('Sent. Thank you!');S.pop()}
+    catch(x){const box=store.outbox||[];
+      if(x.told)say(x.message);
+      // the website's server can't take it right now: keep the note here and send it on a later visit
+      else if(SITE&&!x.none&&box.length<10){store.outbox=[...box,{note,mode,day}];save();if(T.value.trim()===note)T.value='';say("Our server can't take notes right now. Yours is saved in this browser and will be sent when you come back.")}
+      else say("Couldn't send it right now. Your note is still here, so try again in a bit.")}
+    fbBusy=false}}
+fbWire('fb');fbWire('fh');
+if(SITE&&(store.outbox||[]).length)setTimeout(async()=>{while((store.outbox||[]).length){const n=store.outbox[0];
+  try{await api('feedback',n)}catch(e){if(!e.told||/tomorrow|minute/.test(e.message))return}   // still down, or full for today: try again next visit
+  store.outbox.shift();if(!store.outbox.length)delete store.outbox;save()}},2500);
 
 
 /* ================= RESULTS ================= */
@@ -1380,7 +1365,7 @@ function finish(viewOnly){
     return`<details class="pq"><summary><span><span class="q">${qH(q.t)}</span><br><span class="you">${you}</span></span><span class="sc">${sc}</span></summary><div class="tiers">${rows}</div></details>`}).join('');
   $('check').value='';$('checkOut').innerHTML='';
   const ranked=dm&&run.ranked||inf;$('lbSec').hidden=!ranked;
-  if(ranked){$('lbTitle').textContent=dm?"Today's Deathmatch top 10":'Infinity top 10';$('lbList').innerHTML='<li><span class="r">…</span><span class="nm">Loading</span><span class="sc"></span></li>';const nn=dm?run.found.length:run.picks.length;localRuns(m,{score:tot,n:nn,date:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});board(m,tot,nn,run.date,run.qids[0])}
+  if(ranked){const nn=dm?run.found.length:run.picks.length;localRuns(m,{score:tot,n:nn,date:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});board(m,tot,nn,run.date,run.qids[0])}
   $('bAgain').textContent=dm?'Practice round':'Infinity';fbShow(true);
   show('end');G.disp=0;G.alt=tot;G.tw.to=NaN;railShown=0;rail();run.done=true;snap();
   if(run.skHit){const m=run.skHit;run.skHit=null;setTimeout(()=>celebrate(m),2800)}else if(run.skDay&&!viewOnly){const m=run.skDay;run.skDay=null;setTimeout(()=>banner(m.d+'-day streak',m.c),2600)}
@@ -1428,15 +1413,19 @@ function openPick(){$('pickOpts').innerHTML=Object.entries(FOCUS).map(([k,f])=>`
 const SETDEF={sfx:'on',music:'on',colors:'std',motion:'full'};
 function segBtns(key,opts){return`<div class="seg">${opts.map(([v,l])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${(store.set[key]||SETDEF[key])===v}">${l}</button>`).join('')}</div>`}
 const volRow=(key,label,vk)=>{const on=(store.set[key]||SETDEF[key])==='on',v=volOf(vk);return`<div class="set"><b>${label}</b><div class="vrow${on?'':' off'}">${segBtns(key,[['on','On'],['off','Off']])}<input type="range" min="0" max="100" step="1" value="${v}" data-vol="${vk}" aria-label="${label} volume"><output>${v}%</output></div></div>`};
-function openSet(){$('setOpts').innerHTML=`${siteSet()}${volRow('sfx','Sound effects','sfxVol')}${volRow('music','Music','musicVol')}<div class="set"><b>Rank colours</b>${segBtns('colors',[['std','Standard'],['cb','Colour-blind safe']])}</div><div class="set"><b>Motion</b>${segBtns('motion',[['full','Full'],['reduced','Reduced']])}</div>`;
+function openSet(){$('setOpts').innerHTML=`${volRow('sfx','Sound effects','sfxVol')}${volRow('music','Music','musicVol')}<div class="set"><b>Rank colours</b>${segBtns('colors',[['std','Standard'],['cb','Colour-blind safe']])}</div><div class="set"><b>Motion</b>${segBtns('motion',[['full','Full'],['reduced','Reduced']])}</div>`;
   $('setOpts').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{store.set[b.dataset.k]=b.dataset.v;save();syncSet();openSet();S.pop()});
-  siteSetWire();let pv=0;$('setOpts').querySelectorAll('[data-vol]').forEach(r=>{const paint=()=>r.style.setProperty('--v',r.value+'%');paint();r.oninput=()=>{store.set[r.dataset.vol]=+r.value;r.nextElementSibling.textContent=r.value+'%';paint();audio();applyVol();if(r.dataset.vol==='sfxVol'&&performance.now()-pv>140){pv=performance.now();S.pop()}};r.onchange=save});openM('mSet')}
+  let pv=0;$('setOpts').querySelectorAll('[data-vol]').forEach(r=>{const paint=()=>r.style.setProperty('--v',r.value+'%');paint();r.oninput=()=>{store.set[r.dataset.vol]=+r.value;r.nextElementSibling.textContent=r.value+'%';paint();audio();applyVol();if(r.dataset.vol==='sfxVol'&&performance.now()-pv>140){pv=performance.now();S.pop()}};r.onchange=save});openM('mSet')}
 const musicOn=()=>(store.set.music||SETDEF.music)==='on';
 function syncSet(){sfx=(store.set.sfx||'on')==='on';if(musicOn()!==music)setMusic(!music);applySettings();if(!$('home').hidden)renderHome()}
 const WAKE=['pointerup','touchend','click','keydown'];
 function wake(){if(musicOn()){const a=audio();if(a&&!music)setMusic(true);if(a&&a.state!=='running')return}WAKE.forEach(e=>removeEventListener(e,wake,true))}
 WAKE.forEach(e=>addEventListener(e,wake,true));
 document.addEventListener('visibilitychange',()=>{if(ac&&music)document.hidden?ac.suspend():ac.resume()});   // quiet while the tab is in the background
+// where the Contact button on the main page leads (a mailto: or https: address); it stays hidden while this is empty
+const CONTACT='';
+if(CONTACT){$('bContact').href=CONTACT;$('bContact').hidden=false}
+$('bFb').onclick=()=>{$('fhMsg').textContent='';openM('mFb');$('fhText').focus();S.pop()};
 $('bSet').onclick=openSet;$('bHelp').onclick=()=>openM('mHelp');
 
 /* ================= AGENT GRID ================= */

@@ -10,10 +10,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // the game itself is served for free; only leaderboard calls run code
+    // the game itself is served for free; only saving scores and feedback runs code
     "run_worker_first": ["/api/*"]
   },
-  // The leaderboard's database. The site goes live without it; to switch the leaderboard on, create a D1 database
+  // The database for scores and feedback. The site goes live without it; to switch it on, create a D1 database
   // called valtrivia-db in the Cloudflare dashboard, paste its ID below, and remove the slashes from these lines.
   // "d1_databases": [
   //   { "binding": "DB", "database_name": "valtrivia-db", "database_id": "PASTE-THE-ID-HERE" }
