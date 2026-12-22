@@ -167,7 +167,7 @@ main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
 #homeStrip .c{color:var(--mute)}
 #homeStrip .c i{background:var(--c);opacity:.65}
 .strip .mk{position:absolute;top:-14px;left:0;width:10px;height:10px;background:#fff;transform:rotate(45deg);box-shadow:0 0 10px #fff,0 0 18px var(--glow);transition:transform .11s linear;will-change:transform}
-.home-foot{margin-top:28px;font-size:12.5px;color:var(--mute);max-width:44em}.home-foot a,.legal a{color:inherit}
+.home-foot{margin-top:28px;font-size:12.5px;color:var(--mute);max-width:44em}.home-foot a,.legal a{color:inherit}.help .ljj{font-size:13px;margin-bottom:0}
 .lnk{font:600 13px Inter,sans-serif;color:var(--glow);text-decoration:underline;min-height:28px;padding:0}
 .plf{display:flex;gap:8px;margin:0 0 6px;max-width:320px}.plf input{flex:1;font:600 16px Inter,sans-serif;color:var(--ink);background:#ffffff10;border:0;box-shadow:inset 0 0 0 1px #ffffff30;border-radius:9px;padding:0 12px;min-height:40px}.plf button{background:var(--glow);color:#170f1d;border-radius:9px;padding:0 16px;min-height:40px;font-size:15px}
 </style>
@@ -213,7 +213,7 @@ button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
     <p class="sub">Seven Valorant prompts a day. Rarer answers fly you further around the world, map by map.</p>
     <div class="modes">
       <button class="btn main cut" id="bDaily"><span id="dailyTxt">Start today's ascent</span><small id="dailyNo"></small></button>
-      <button class="btn ghost m" id="bInf">Infinity<span class="tt" role="tooltip">Endless rounds and three lives. You lose one each time the clock runs out, the clock shrinks as you go, and wrong guesses cost 3 seconds.</span></button>
+      <button class="btn ghost m" id="bInf">Infinity<span class="tt" role="tooltip">Endless rounds and three lives. Answers in a row build a combo, up to double points. Run out of time and you lose a life and the combo.</span></button>
       <button class="btn ghost m" id="bGrid">Agent Grid<span class="tt" role="tooltip" id="gridTip">A 3×3 board of agent pairs. Name an agent who fits each square. 12 guesses, each agent once. One daily grid, then unlimited practice.</span></button>
     </div>
     <div class="meta">
@@ -231,6 +231,8 @@ button.gc:hover{box-shadow:inset 0 0 0 1px #ffffff70}
 .hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:22px;font-size:14px;color:var(--mute)}
 .hud .grow{flex:1}
 .hud .rp{font:700 20px var(--hd);color:var(--glow)}
+.hud .combo{font:700 14px var(--hd);color:#170f1d;background:var(--glow);border-radius:7px;padding:2px 8px;white-space:nowrap}.hud .combo.up{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.bd{margin:6px 0 0;font-size:14.5px;color:var(--dim)}.bd b{color:var(--ink)}
 .hud .hearts{display:flex;gap:3px}.hud .hearts svg{width:18px;height:20px}
 .hud .quit{font:600 14px Inter,sans-serif;text-decoration:underline;min-height:32px;padding:0 4px;color:var(--mute);white-space:nowrap}
 #hMode{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -291,7 +293,7 @@ form input::placeholder{color:#ffffff55}
 </style>
 <section id="play" hidden>
   <div class="panel" id="card">
-    <div class="hud"><span id="hMode"></span><span class="hearts" id="hearts"></span><span class="grow"></span><span class="rp" id="hRP">0 RP</span><button class="quit" id="bQuit" type="button">Leave</button></div>
+    <div class="hud"><span id="hMode"></span><span class="hearts" id="hearts"></span><span class="combo" id="combo" hidden></span><span class="grow"></span><span class="rp" id="hRP">0 RP</span><button class="quit" id="bQuit" type="button">Leave</button></div>
     <div class="qhead"><span class="tag"><b id="qCat"></b></span><span id="qNum"></span></div>
     <h2 id="qText"></h2>
     <p class="hint" id="qHint"></p>
@@ -399,7 +401,7 @@ form input::placeholder{color:#ffffff55}
   <div class="panel" id="gCard">
     <div class="hud"><span id="gMode"></span><span class="gleft" id="gLeft"></span><span class="grow"></span><span class="rp" id="gRP">0 RP</span><button class="quit" id="gQuit" type="button">Leave</button></div>
     <h2 class="gtitle">Agent Grid</h2>
-    <p class="hint">Pick a square, then name an agent who fits both its row and its column. Each agent once. Less obvious agents score more.</p>
+    <p class="hint">Pick a square, then name an agent who fits both its row and its column. Each agent once. Less obvious agents score more, and so do tight squares, full lines and spare guesses.</p>
     <div class="board" id="board" role="grid" aria-label="Agent Grid"></div>
     <div id="gAsk">
       <div class="gwhich" id="gWhich"></div>
@@ -519,10 +521,10 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 @keyframes ban{0%{opacity:0;transform:scale(1.4)}25%{opacity:1;transform:scale(1)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-40px)}}
 @media(max-width:560px){.logo span.lt{display:none}.top{padding:10px 14px}#dots{gap:5px}#dots li{width:9px;height:9px}#res .strip .c{font-size:0;gap:3px}#res .strip .c.on{font-size:10px}#homeStrip .c{font-size:10px}.tierrow .tn{font-size:24px}.tierrow .pts{font-size:26px}form input{font-size:23px}.modes .main{font-size:20px;padding:16px 22px}}
 </style>
-<div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. The clock gets shorter every two rounds and wrong guesses cost 3 seconds. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
+<div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. Every answer in a row builds a combo, up to double points, and fast answers score extra. Time out and you lose a life and your combo. The clock gets shorter every two rounds and wrong guesses cost 3 seconds. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
 <div class="modal" id="mTiers" hidden role="dialog" aria-modal="true" aria-labelledby="tiersT"><div class="box"><h2 id="tiersT">How scoring works</h2><p>Any answer that fits counts. The fewer players who would think of it, the higher it ranks and the further it flies you.</p><ol class="tlad" id="tLad"></ol><button class="btn cut" id="tGo" type="button">Got it, start</button></div></div>
 <div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box"><h2 id="setT">Settings <button type="button" data-close aria-label="Close">×</button></h2><p>Saved in this browser.</p><div id="setOpts"></div></div></div>
-<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (100 RP) to Radiant (1,000 RP).</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,200 RP to clear the daily. The Protocol’s hidden HQ waits at the very top.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. One daily grid, then unlimited practice.</li><li>Infinity: three lives. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valorillion is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order, with a stop every 300 RP. Reach Lotus at 2,400 RP to clear the daily. The Protocol’s hidden HQ is at 3,900: a strong mix of Golds and Diamonds gets you there, and a Radiant is worth almost four stops on its own.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valorillion is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valorillion was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div></div>
 <div class="modal" id="mStreak" hidden role="dialog" aria-modal="true" aria-labelledby="skT"><div class="box"><h2 id="skT">Streak <button type="button" data-close aria-label="Close">×</button></h2>
   <div class="sknow"><b id="skNow">0</b><span id="skSub"></span></div>
   <p>Play the daily every day to keep your streak going. Missing a day resets it, but every reward you unlock stays yours.</p>
@@ -541,15 +543,15 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 <script>
 {
 const TIERS=[
- {n:'Iron',p:100,c:'#a7a1bd',q:['Hardstuck Iron. Everyone said this.','The first answer most people type.']},
- {n:'Silver',p:200,c:'#cfd8e6',q:['Common pick, but it counts.','A lot of players went this way.']},
- {n:'Gold',p:300,c:'#f2c14e',q:['Solid. Plenty found it too.','Respectable. Not exactly a secret.']},
- {n:'Diamond',p:450,c:'#c49bff',q:['Now we\'re digging.','A good share of players missed that.']},
- {n:'Ascendant',p:600,c:'#3ddc97',q:['Most players never thought of that.','Climbing fast.']},
- {n:'Immortal',p:800,c:'#ff5d78',q:['Top of the lobby.','Almost nobody went there.']},
- {n:'Radiant',p:1000,c:'#fff3a8',q:['Nobody saw that coming. Radiant pick.','Top of the leaderboard energy.']}];
+ {n:'Iron',p:200,c:'#a7a1bd',q:['Hardstuck Iron. Everyone said this.','The first answer most people type.']},
+ {n:'Silver',p:350,c:'#cfd8e6',q:['Common pick, but it counts.','A lot of players went this way.']},
+ {n:'Gold',p:500,c:'#f2c14e',q:['Solid. Plenty found it too.','Respectable. Not exactly a secret.']},
+ {n:'Diamond',p:650,c:'#c49bff',q:['Now we\'re digging.','A good share of players missed that.']},
+ {n:'Ascendant',p:800,c:'#3ddc97',q:['Most players never thought of that.','Climbing fast.']},
+ {n:'Immortal',p:950,c:'#ff5d78',q:['Top of the lobby.','Almost nobody went there.']},
+ {n:'Radiant',p:1100,c:'#fff3a8',q:['Nobody saw that coming. Radiant pick.','Top of the leaderboard energy.']}];
 const CB=['#a0a0b4','#8fb8ff','#ffd166','#c7a3ff','#4fc3f7','#ff9f43','#ffffff'];
-const EXPL=['answers most players give. Worth 100 RP.','common answers. Worth 200 RP.','solid answers plenty of people find. Worth 300 RP.','answers a good share of players miss. Worth 450 RP.','answers most players never think of. Worth 600 RP.','rare answers only a small slice of players find. Worth 800 RP.','the rarest answers. Almost nobody finds them. Worth 1,000 RP.'];
+const EXPL=['answers most players give.','common answers.','solid answers plenty of people find.','answers a good share of players miss.','answers most players never think of.','rare answers only a small slice of players find.','the rarest answers. Almost nobody finds them.'];
 const TICON=[
  '<path d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9Z"/>',
  '<path d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9Z"/><path d="M8.5 13 12 10.5l3.5 2.5"/>',
@@ -559,23 +561,23 @@ const TICON=[
  '<path d="M4 18h16M5 18 4 7l5 4 3-6 3 6 5-4-1 11"/>',
  '<circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4.5M12 18v4.5M1.5 12H6M18 12h4.5M4.6 4.6l3 3M16.4 16.4l3 3M4.6 19.4l3-3M16.4 7.6l3-3"/>'];
 const ticon=(t,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||TIERS[t].c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON[t]}</svg>`;
-const WIN=3200,U='RP';
+const U='RP';
 // checkpoints: every standard Valorant map in release order, at its real-world location
 const CP=[
  {n:'Bind',a:0,city:'Rabat, Morocco',lat:34.02,lon:-6.84,ti:'Teleporter Tourist',d:'Two teleporters and no mid. Every route starts here.'},
  {n:'Haven',a:300,city:'Thimphu, Bhutan',lat:27.47,lon:89.64,ti:'Third-Site Guard',d:'Three sites high in the mountains.'},
- {n:'Split',a:650,city:'Tokyo, Japan',lat:35.68,lon:139.69,ti:'Rope Climber',d:'Ropes up, ropes down, fight for mid.'},
- {n:'Ascent',a:1000,city:'Venice, Italy',lat:45.44,lon:12.32,ti:'Mid Controller',d:'Big open mid and doors you can shut.'},
- {n:'Icebox',a:1400,city:'Bennett Island, Russia',lat:76.7,lon:149.5,ti:'Zipline Rider',d:'Ziplines and containers in the Arctic.'},
- {n:'Breeze',a:1800,city:'Bermuda Triangle, Atlantic',lat:26.5,lon:-70.5,ti:'Island Hopper',d:'Tropical ruins in the middle of the ocean.'},
- {n:'Fracture',a:2200,city:'Santa Fe, New Mexico, USA',lat:35.69,lon:-105.94,ti:'Two-Sided Threat',d:'Attackers spawn on both sides.'},
- {n:'Pearl',a:2700,city:'Lisbon, Portugal · Omega Earth',lat:38.72,lon:-9.14,ti:'Deep Diver',d:'A city under the sea on the mirror world.'},
- {n:'Lotus',a:3200,city:'Western Ghats, India · Omega Earth',lat:14.2,lon:74.8,ti:'Door Spinner',d:'Three sites and rotating stone doors. The end of the daily route.'},
- {n:'Sunset',a:3800,city:'Los Angeles, California, USA',lat:34.03,lon:-118.21,ti:'Sunset Strider',d:'Boyle Heights, around a Kingdom sinkhole.'},
- {n:'Abyss',a:4500,city:'Jan Mayen, Norway',lat:70.98,lon:-8.5,ti:'Edge Walker',d:'No walls at the edge. Watch your step.'},
- {n:'Corrode',a:5300,city:'Mont-Saint-Michel, France · Omega Earth',lat:48.64,lon:-1.51,ti:'Salt Miner',d:'A radianite salt mine inside a castle.'},
- {n:'Summit',a:6200,city:'Zhangjiajie, Hunan, China',lat:29.32,lon:110.43,ti:'Radiant Cadet',d:'A Radiant training academy with walls that drop and reshape the round.'},
- {n:'Protocol HQ',a:7200,city:'Classified volcanic island',lat:-9.4,lon:-140.1,ti:'Protocol Recruit',d:'The VALORANT Protocol’s hidden base. The end of the route.',hq:1}];
+ {n:'Split',a:600,city:'Tokyo, Japan',lat:35.68,lon:139.69,ti:'Rope Climber',d:'Ropes up, ropes down, fight for mid.'},
+ {n:'Ascent',a:900,city:'Venice, Italy',lat:45.44,lon:12.32,ti:'Mid Controller',d:'Big open mid and doors you can shut.'},
+ {n:'Icebox',a:1200,city:'Bennett Island, Russia',lat:76.7,lon:149.5,ti:'Zipline Rider',d:'Ziplines and containers in the Arctic.'},
+ {n:'Breeze',a:1500,city:'Bermuda Triangle, Atlantic',lat:26.5,lon:-70.5,ti:'Island Hopper',d:'Tropical ruins in the middle of the ocean.'},
+ {n:'Fracture',a:1800,city:'Santa Fe, New Mexico, USA',lat:35.69,lon:-105.94,ti:'Two-Sided Threat',d:'Attackers spawn on both sides.'},
+ {n:'Pearl',a:2100,city:'Lisbon, Portugal · Omega Earth',lat:38.72,lon:-9.14,ti:'Deep Diver',d:'A city under the sea on the mirror world.'},
+ {n:'Lotus',a:2400,city:'Western Ghats, India · Omega Earth',lat:14.2,lon:74.8,ti:'Door Spinner',d:'Three sites and rotating stone doors. The end of the daily route.'},
+ {n:'Sunset',a:2700,city:'Los Angeles, California, USA',lat:34.03,lon:-118.21,ti:'Sunset Strider',d:'Boyle Heights, around a Kingdom sinkhole.'},
+ {n:'Abyss',a:3000,city:'Jan Mayen, Norway',lat:70.98,lon:-8.5,ti:'Edge Walker',d:'No walls at the edge. Watch your step.'},
+ {n:'Corrode',a:3300,city:'Mont-Saint-Michel, France · Omega Earth',lat:48.64,lon:-1.51,ti:'Salt Miner',d:'A radianite salt mine inside a castle.'},
+ {n:'Summit',a:3600,city:'Zhangjiajie, Hunan, China',lat:29.32,lon:110.43,ti:'Radiant Cadet',d:'A Radiant training academy with walls that drop and reshape the round.'},
+ {n:'Protocol HQ',a:3900,city:'Classified volcanic island',lat:-9.4,lon:-140.1,ti:'Protocol Recruit',d:'The VALORANT Protocol’s hidden base. The end of the route.',hq:1}];
 const PAL={Bind:['#ffab5e','#ff6a4d'],Haven:['#7ee0a0','#e6c56b'],Split:['#ff5fae','#a58bff'],Ascent:['#ffd166','#ff9254'],Icebox:['#86ecff','#d7f8ff'],Breeze:['#46e6cf','#ffe39a'],Fracture:['#ff7448','#b4ec62'],Pearl:['#5cc8ff','#ffa3b9'],Lotus:['#d07bff','#ff79b8'],Sunset:['#ff8250','#ffb6c8'],Abyss:['#a78bff','#ff5d8f'],Corrode:['#64e6a8','#f0d2a8'],Summit:['#ff5468','#8ff0d2'],'Protocol HQ':['#ff4655','#ffe3d6']};
 CP.forEach(c=>{[c.c1,c.c2]=PAL[c.n]});
 // streak milestones: each unlocks a colour for the route you fly around the globe
@@ -597,7 +599,10 @@ const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const rgbHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const TH={a:hexRgb('#ffab5e'),b:hexRgb('#ff6a4d'),h1:'#ffab5e',h2:'#ff6a4d',zi:0};
 const col=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,mix=(c,d,k)=>c.map((v,i)=>v+(d[i]-v)*k);
-const ALTMAX=CP[CP.length-1].a;
+// Infinity and Agent Grid score higher than a daily, so their routes are longer: the same stops, further apart
+const ROUTE_K={daily:1,past:1,inf:4,dm:2,grid:2},LOTUS=8;let RK=1;
+const altMax=()=>CP[CP.length-1].a;
+function setRoute(mode){const k=ROUTE_K[mode]||1;if(k===RK)return;const r=k/RK;RK=k;CP.forEach((Z,i)=>Z.a=CP0[i].a*k);G.disp*=r;G.alt*=r;G.tw={from:G.disp,to:G.alt,t0:0,d:1};railShown=Math.round(railShown*r);railBuild()}
 const zoneAt=a=>{let z=0;CP.forEach((Z,i)=>{if(a>=Z.a)z=i});return z};
 const Q=[
  {c:'Agents',t:'Name any agent',a:'Jett:0;Reyna:0;Sage:0;Phoenix:1;Omen:1;Sova:1;Raze:2;Killjoy:2:kj;Brimstone:3:brim;Cypher:2;Viper:3;Skye:3;Breach:3;Chamber:3;Neon:3;Fade:3;KAY/O:3:kayo;Gekko:3;Yoru:3;Astra:4;Clove:3;Iso:5;Harbor:5;Deadlock:5;Vyse:4;Tejo:4;Waylay:4;Miks:6;Hush:6;Veto:4'},
@@ -886,7 +891,7 @@ const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angLerp=(a,b,k)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*k};
 function slerp(a,b,t){const dot=clamp(a[0]*b[0]+a[1]*b[1]+a[2]*b[2],-1,1),om=Math.acos(dot);if(om<1e-4)return a;const s=Math.sin(om),k1=Math.sin((1-t)*om)/s,k2=Math.sin(t*om)/s;return[a[0]*k1+b[0]*k2,a[1]*k1+b[1]*k2,a[2]*k1+b[2]*k2]}
 const toLL=v=>[Math.asin(clamp(v[2],-1,1)),Math.atan2(v[1],v[0])];
-function posAt(alt){alt=clamp(alt,0,ALTMAX);let i=0;while(i<CP.length-2&&alt>=CP[i+1].a)i++;const A=CP[i],B=CP[i+1],f=clamp((alt-A.a)/(B.a-A.a),0,1);const v=slerp(A.v,B.v,f);const[la,lo]=toLL(v);return{la,lo,lift:Math.sin(Math.PI*f)*.14,i,f}}
+function posAt(alt){alt=clamp(alt,0,altMax());let i=0;while(i<CP.length-2&&alt>=CP[i+1].a)i++;const A=CP[i],B=CP[i+1],f=clamp((alt-A.a)/(B.a-A.a),0,1);const v=slerp(A.v,B.v,f);const[la,lo]=toLL(v);return{la,lo,lift:Math.sin(Math.PI*f)*.14,i,f}}
 function proj(la,lo,lift=0){const sl=Math.sin(la),cl=Math.cos(la),dl=lo-G.lon0,cd=Math.cos(dl),s0=Math.sin(G.lat0),c0=Math.cos(G.lat0);
   const z=s0*sl+c0*cl*cd,x=cl*Math.sin(dl),y=c0*sl-s0*cl*cd,r=G.R*G.zoom*(1+lift);return{x:G.cx+x*r,y:G.cy-y*r,z,nx:x*(1+lift),ny:y*(1+lift)}}
 const visible=p=>p.z>0||p.nx*p.nx+p.ny*p.ny>1.0;
@@ -927,7 +932,7 @@ function theme(now,dt){const zi=G.view==='home'?Math.floor(now/9000)%CP.length:z
   if(TH.zi!==zi){TH.zi=zi;const r=document.documentElement.style;r.setProperty('--glow',Z.c1);r.setProperty('--glow2',Z.c2)}}
 function frame(now){const dt=Math.min(50,now-(G.last||now));G.last=now;const rm=RM();theme(now,dt);
   // smooth flight: each climb is an eased tween instead of a snap
-  if(G.alt!==G.tw.to)G.tw={from:G.disp,to:G.alt,t0:now,d:clamp(900+Math.abs(G.alt-G.disp)*1.2,1100,2600)};
+  if(G.alt!==G.tw.to)G.tw={from:G.disp,to:G.alt,t0:now,d:clamp(900+Math.abs(G.alt-G.disp)/RK*1.2,1100,2600)};
   G.disp=rm?G.alt:G.tw.from+(G.tw.to-G.tw.from)*ease(clamp((now-G.tw.t0)/G.tw.d,0,1));
   viewTarget(dt);const pk=damp(.05,dt);G.pmx=lerp(G.pmx,G.mx,pk);G.pmy=lerp(G.pmy,G.my,pk);
   // if the device can't keep up, drop to a lighter canvas once
@@ -1003,7 +1008,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitUI(
 function climbTo(alt,fx){
   const before=G.alt;G.alt=alt;if(!fx){rail();return}
   const z0=zoneAt(before),z1=zoneAt(alt);if(alt>before)S.whoosh();
-  const land=clamp(900+Math.abs(alt-G.disp)*1.2,1100,2600);
+  const land=clamp(900+Math.abs(alt-G.disp)/RK*1.2,1100,2600);
   setTimeout(()=>{const p=posAt(alt);G.ripples.push({la:p.la,lo:p.lo,t:performance.now()});
     if(z1>z0){const Z=CP[z1];G.bursts.push({la:Z.la,lo:Z.lo,t:performance.now()});zoneCard(Z);S.chime()}},RM()?0:land);
   rail();
@@ -1038,7 +1043,7 @@ function renderHome(){
   {const top=[...STREAKS].reverse().find(m=>(store.bestStreak||0)>=m.d);$('skBadge').innerHTML=top?`${FLAME}${esc(top.n)}`:'';$('skBadge').style.setProperty('--c',top?top.c:'')}
   $('best').textContent=store.best?fmt(store.best):'none yet';
   const pd=$('pastDate');pd.max=d;pd.min=LAUNCH;if(!pd.value||pd.value<LAUNCH||pd.value>d){const p=new Date();p.setDate(p.getDate()-1);pd.value=ymd(p)<LAUNCH?LAUNCH:ymd(p)}pd.parentNode.hidden=d<=LAUNCH;
-  const alt=done?done.tot:0;G.alt=alt;G.disp=alt;G.tw.to=NaN;railShown=alt;rail();
+  setRoute('daily');const alt=done?done.tot:0;G.alt=alt;G.disp=alt;G.tw.to=NaN;railShown=alt;rail();
 }
 setInterval(()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);let s=Math.floor((m-n)/1000);const h=Math.floor(s/3600);s%=3600;$('nextIn').textContent=[h,Math.floor(s/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')},1000);
 
@@ -1061,9 +1066,9 @@ function start(mode,date,focus){
   run={mode,date:d,qids,i:0,picks:[],found:[],hearts:3,focus:focus||'mixed',ranked};
   if(mode==='daily'){const c=store.cur;if(c&&c.date===d&&c.qids.join()===qids.join()){run.picks=c.picks.slice();run.i=run.picks.length}else{store.cur={date:d,qids,picks:[],i:-1,qs:0};save()}
     if(run.i>=7)return finish()}
-  G.alt=total();G.disp=G.alt;G.tw.to=NaN;railShown=G.alt;rail();show('play');S.pop();round();
+  setRoute(mode);G.alt=total();G.disp=G.alt;G.tw.to=NaN;railShown=G.alt;rail();show('play');S.pop();round();
 }
-function tierIntro(go){$('tLad').innerHTML=TIERS.map((t,i)=>`<li style="--c:${t.c}">${ticon(i)}<b>${esc(t.n)}</b><span>${esc(EXPL[i].split('. Worth')[0].replace(/^./,c=>c.toUpperCase()))}.</span><i>${t.p.toLocaleString()} ${U}</i></li>`).join('');$('tGo').onclick=()=>{$('mTiers').hidden=true;go()};openM('mTiers')}
+function tierIntro(go){$('tLad').innerHTML=TIERS.map((t,i)=>`<li style="--c:${t.c}">${ticon(i)}<b>${esc(t.n)}</b><span>${esc(EXPL[i].replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()))}.</span><i>${t.p.toLocaleString()} ${U}</i></li>`).join('');$('tGo').onclick=()=>{$('mTiers').hidden=true;go()};openM('mTiers')}
 // where a daily score lands: combine each prompt's odds across the day's seven
 function pctEst(qids,score){let d=new Map([[0,1]]);
   for(const id of qids){const p=QD[id];if(!p)continue;const nd=new Map();for(const[s,pr]of d){nd.set(s,(nd.get(s)||0)+pr*p[0]);for(let t=0;t<7;t++){const k=s+TIERS[t].p;nd.set(k,(nd.get(k)||0)+pr*p[t+1])}}d=nd}
@@ -1071,11 +1076,17 @@ function pctEst(qids,score){let d=new Map([[0,1]]);
 function showPct(n,kind,cnt){if(!run)return;run.pct=n;$('ePct').hidden=false;$('ePctN').textContent=n+'%';$('ePctWho').textContent=kind==='real'?"today's players":'players';
   $('ePctNote').textContent=kind==='real'?`${cnt} players have finished today.`:kind==='past'?"Estimated for this day's prompts.":"Estimated for now. It switches to today's real players once 10 have finished.";
   const f=$('ePctFill'),m=$('ePctMk');f.style.width='0';m.style.left='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.width=n+'%';m.style.left=n+'%'}))}
-const total=()=>run.mode==='dm'?run.found.reduce((s,f)=>s+TIERS[f.t].p,0):run.picks.reduce((s,p)=>s+(p.t>=0?TIERS[p.t].p:0),0);
+// The daily is flat, so everyone's score compares fairly. In Infinity every answer in a row adds 10% (up to double) and a fast one adds up to 100
+const ptsOf=p=>p.t<0?0:p.p??TIERS[p.t].p;
+const total=()=>run.mode==='dm'?run.found.reduce((s,f)=>s+TIERS[f.t].p,0):run.picks.reduce((s,p)=>s+ptsOf(p),0);
+const comboOf=()=>{let c=0;for(let i=run.picks.length-1;i>=0&&run.picks[i].t>=0;i--)c++;return Math.min(10,c)};
+const xTxt=c=>'×'+(1+c/10).toFixed(1);
+function infPts(t,left){const c=comboOf(),b=TIERS[t].p,sp=Math.round(clamp(left/run.dur,0,1)*10)*10;return{p:Math.round(b*(10+c)/100)*10+sp,c,sp}}
 function hud(){
   const m=run.mode;
   $('hMode').textContent={daily:'Daily #'+(dayNum(run.date)+1),past:'Replay · '+run.date,inf:'Infinity · '+FOCUS[run.focus].n,dm:run.ranked?"Today's Deathmatch":'Deathmatch practice'}[m];
   $('hearts').innerHTML=m==='inf'?[0,1,2].map(i=>heart(i<run.hearts)).join(''):'';
+  {const c=m==='inf'?comboOf():0,el=$('combo'),tx=xTxt(c);el.hidden=!c;el.title='Combo: every answer in a row adds 10%';if(c&&el.textContent!==tx){el.textContent=tx;el.classList.remove('up');void el.offsetWidth;el.classList.add('up')}}
   $('hRP').textContent=fmt(total());$('bQuit').textContent=m==='inf'||m==='dm'?'End run':'Leave';$('bQuit').title=m==='daily'?'Your answers are saved. The clock keeps running on the current prompt.':'';
   if(m==='daily'||m==='past')$('dots').innerHTML=Array.from({length:7},(_,i)=>{const p=run.picks[i];return`<li class="${i===run.i&&!p?'cur':''}${p?(p.t>=0?' done':' miss'):''}" style="--c:${p&&p.t>=0?TIERS[p.t].c:'#fff'}"></li>`}).join('');
 }
@@ -1174,24 +1185,26 @@ function hit(a,how,raw){
     if(run.found.some(f=>f.n===a.n)){$('msg').className='msg ok';$('msg').textContent=a.n+' is already on your list.';$('guess').select();return}
     run.found.push({n:a.n,t:a.t,no:a.no,s:run.t0?Math.round((performance.now()-run.t0)/1000):null});$('dmfeed').insertAdjacentHTML('afterbegin',`<li>${ticon(a.t)}${esc(a.n)} <b style="color:${t.c}">+${t.p}</b></li>`);
     $('msg').className='msg ok';$('msg').textContent=(how&&how.corr?`Autocorrected to ${a.n}. `:'')+t.n+'!';$('guess').value='';S.win(a.t);climbTo(total(),true);hud();snap();return}
-  stop();$('guess').disabled=true;$('bLock').disabled=true;$('timer').classList.remove('low');G.low=false;
-  run.picks.push({qid:run.qids[run.i],n:a.n,t:a.t,raw:raw&&norm(raw)!==norm(a.n)?raw:''});
+  const left=run.t0?run.dur-(performance.now()-run.t0)/1000:0;stop();$('guess').disabled=true;$('bLock').disabled=true;$('timer').classList.remove('low');G.low=false;
+  run.picks.push({qid:run.qids[run.i],n:a.n,t:a.t,raw:raw&&norm(raw)!==norm(a.n)?raw:'',...(run.mode==='inf'?infPts(a.t,left):{})});
   if(run.mode==='daily'&&store.cur){store.cur.picks=run.picks;save()}
   reveal(a,how);
 }
 function reveal(a,how){
-  const miss=!a,t=miss?null:TIERS[a.t],q=Q[run.qids[run.i]];
+  const miss=!a,t=miss?null:TIERS[a.t],q=Q[run.qids[run.i]],pk=run.picks[run.picks.length-1],lost=miss&&run.mode==='inf'&&run.picks.length>1&&run.picks[run.picks.length-2].t>=0;
   $('ask').hidden=true;const R=$('res');R.hidden=false;
   R.innerHTML=`${how&&how.corr?`<div class="corr">Autocorrected from <s>${esc(how.corr)}</s></div>`:''}${how&&how.via?`<div class="corr">Counted "${esc(how.via)}" as ${esc(a.n)}</div>`:''}
   <div class="said${miss?' miss':''}" id="said"></div><div class="strip" id="rStrip">${stripHTML(true)}</div>
-  <div class="tierrow" id="trow" hidden></div><p class="quip" id="quip" hidden></p><div id="expl"></div>
+  <div class="tierrow" id="trow" hidden></div><p class="bd" id="bd" hidden></p><p class="quip" id="quip" hidden></p><div id="expl"></div>
   <div class="pool">${miss?`${q.ans.length} answers would have worked. Tap this round in the recap to see them.`:`1 of ${q.ans.length} accepted answers. See them all in the recap.`}</div>
   <div class="nextrow"><button class="btn cut" id="bNext" hidden></button></div>`;
   if(miss)R.querySelector('.strip').style.opacity=.4;
   typeOut($('said'),miss?'Out of time':a.n,()=>sweep($('rStrip'),miss?-1:a.t,()=>{
     const tr=$('trow');tr.hidden=false;
     tr.innerHTML=miss?`<span class="tn" style="color:#a39cad">${ticon(0,'#a39cad')}Lost signal</span><span class="pts" style="color:#a39cad">+0 <small>${U}</small></span>`:`<span class="tn" style="color:${t.c}">${ticon(a.t)}${esc(t.n)}</span><span class="pts" style="color:${t.c}"><span id="cu"></span> <small>${U}</small></span>`;
-    if(!miss){countUp($('cu'),t.p);const qp=$('quip');qp.hidden=false;qp.textContent=t.q[Math.floor(Math.random()*t.q.length)]+(a.no?` (${a.no})`:'');S.win(a.t);
+    if(lost){$('bd').hidden=false;$('bd').textContent='Combo lost. The next answer starts a new one.'}
+    if(!miss&&(pk.c||pk.sp)){$('bd').hidden=false;$('bd').innerHTML=`${t.p}${pk.c?` <b>${xTxt(pk.c)}</b> combo`:''}${pk.sp?` + <b>${pk.sp}</b> speed`:''}`}
+    if(!miss){countUp($('cu'),ptsOf(pk));const qp=$('quip');qp.hidden=false;qp.textContent=t.q[Math.floor(Math.random()*t.q.length)]+(a.no?` (${a.no})`:'');S.win(a.t);
       if(a.t>=5)banner(t.n,t.c);}
     climbTo(total(),true);hud();nextBtn()}));
 }
@@ -1261,11 +1274,11 @@ async function dailyPct(score,day){
   await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
   if(!DB)return;
   const col=DB.collection('lb_daily');
-  try{if(UID){const me=col.doc(UID),snap=await me.get(),v=snap.exists?snap.data():null;if(!v||v.day!==day)await me.set({score,day,at:Date.now()})}}catch(e){}
+  try{if(UID){const me=col.doc(UID),snap=await me.get(),v=snap.exists?snap.data():null;if(!v||v.day!==day||v.v!==2)await me.set({score,day,at:Date.now(),v:2})}}catch(e){}
   try{let docs;
     try{docs=(await col.where('day','==',day).limit(1000).get()).docs}
     catch(e){docs=(await col.limit(1000).get()).docs.filter(d=>(d.data()||{}).day===day)}
-    const others=docs.filter(d=>d.id!==UID&&(d.data()||{}).day===day).map(d=>Number((d.data()||{}).score)||0);
+    const others=docs.filter(d=>d.id!==UID&&(d.data()||{}).day===day&&(d.data()||{}).v===2).map(d=>Number((d.data()||{}).score)||0);
     realPct(day,others.length,others.filter(x=>x<score).length,others.filter(x=>x===score).length)}catch(e){}
 }
 /* Settings on the website: nickname, and a way to take your scores down */
@@ -1277,7 +1290,7 @@ function siteSetWire(){const f=$('plForm');if(!f)return;const say=t=>$('plMsg').
 
 /* ================= RESULTS ================= */
 function finish(viewOnly){
-  stop();const m=run.mode,dm=m==='dm',inf=m==='inf',tot=total();
+  stop();const m=run.mode,dm=m==='dm',inf=m==='inf',tot=total();setRoute(m);
   if(m==='daily'&&!viewOnly){const y=new Date();y.setDate(y.getDate()-1);
     store.streak=store.last===ymd(y)?store.streak+1:store.last===run.date?store.streak:1;store.last=run.date;
     {const was=store.bestStreak||0;store.bestStreak=Math.max(was,store.streak);run.skHit=STREAKS.find(m=>m.d===store.streak&&m.d>was)||null;run.skDay=STREAKS.find(m=>m.d===store.streak)||null}
@@ -1301,7 +1314,7 @@ function finish(viewOnly){
   const qs=dm?[{qid:run.qids[0],picks:good}]:[];$('poolSec').hidden=!dm;
   $('pools').innerHTML=qs.map(({qid,picks})=>{const q=Q[qid],p=picks[0],rows=poolRows(q,new Set(picks.filter(x=>x.t>=0).map(x=>x.n)));
     const you=dm?`You found ${picks.length} of ${q.ans.length}`:p.t>=0?`You said ${esc(p.n)}${p.raw?` (typed "${esc(p.raw)}")`:''}`:'No answer in time';
-    const sc=dm?fmt(tot):p.t>=0?`<span style="color:${TIERS[p.t].c}">${TIERS[p.t].n}<br>+${TIERS[p.t].p}</span>`:'<span style="color:#a39cad">Lost signal<br>+0</span>';
+    const sc=dm?fmt(tot):p.t>=0?`<span style="color:${TIERS[p.t].c}">${TIERS[p.t].n}<br>+${ptsOf(p)}</span>`:'<span style="color:#a39cad">Lost signal<br>+0</span>';
     return`<details class="pq"><summary><span><span class="q">${esc(q.t)}</span><br><span class="you">${you}</span></span><span class="sc">${sc}</span></summary><div class="tiers">${rows}</div></details>`}).join('');
   $('check').value='';$('checkOut').innerHTML='';
   const ranked=dm&&run.ranked||inf;$('lbSec').hidden=!ranked;
@@ -1309,7 +1322,7 @@ function finish(viewOnly){
   $('bAgain').textContent=dm?'Practice round':'Infinity';
   show('end');G.disp=0;G.alt=tot;G.tw.to=NaN;railShown=0;rail();run.done=true;snap();
   if(run.skHit){const m=run.skHit;run.skHit=null;setTimeout(()=>celebrate(m),2800)}else if(run.skDay&&!viewOnly){const m=run.skDay;run.skDay=null;setTimeout(()=>banner(m.d+'-day streak',m.c),2600)}
-  setTimeout(()=>{if(tot>=WIN){if(innerWidth>900){$('banner').classList.add('side');banner('Daily cleared',TH.h1);setTimeout(()=>$('banner').classList.remove('side'),1500)}S.fanfare()}else S.chime()},900);
+  setTimeout(()=>{const hq=tot>=altMax();if(tot>=CP[LOTUS].a){if(innerWidth>900&&(hq||m==='daily'||m==='past')){$('banner').classList.add('side');banner(hq?'Protocol HQ reached':'Daily cleared',TH.h1);setTimeout(()=>$('banner').classList.remove('side'),1500)}S.fanfare()}else S.chime()},900);
 }
 function poolRows(q,mine){return[6,5,4,3,2,1,0].map(t=>{const as=q.ans.filter(a=>a.t===t);return as.length?`<div style="--c:${TIERS[t].c}"><b>${ticon(t)}${esc(TIERS[t].n)}</b><span>${as.map(a=>`<span class="${mine.has(a.n)?'me':''}" style="--c:${TIERS[t].c}">${esc(a.n)}${a.no?' · '+esc(a.no):''}</span>`).join('')}</span></div>`:''}).join('')}
 const CHEV='<svg class="v" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -1327,7 +1340,7 @@ function recap(m,steps,good,tot){
   const dl=i=>`animation-delay:${Math.min(i,24)*.035+.2}s`;
   const rq=$('rQ');rq.hidden=!dm;if(dm){rq.style.setProperty('--cc',CATC[q0.c]||'');rq.innerHTML=`<small>${esc(q0.c)}</small>${esc(q0.t)}`}
   $('rList').innerHTML=dm?run.found.map((f,i)=>{const t=TIERS[f.t];return`<li style="--c:${t.c};${dl(i)}"><span class="n">${i+1}</span><span class="q">${f.s!=null?`Found at ${f.s}s`:'Found'}</span><span class="a">${esc(f.n)}${f.no?`<small>${esc(f.no)}</small>`:''}</span><span class="t">${ticon(f.t)}${esc(t.n)} <small>+${t.p}</small></span></li>`}).join('')
-    :run.picks.map((p,i)=>{const q=Q[p.qid],t=p.t>=0?TIERS[p.t]:null;return`<li class="rx ${t?'':'miss'}" style="${t?`--c:${t.c};`:''}--cc:${CATC[q.c]||'var(--dim)'};${dl(i)}"><details><summary aria-label="Round ${i+1}: show every accepted answer"><span class="n">${i+1}</span><span class="q"><small>${esc(q.c)}</small>${esc(q.t)}</span><span class="a">${t?esc(p.n):'No answer'}${t&&p.raw?`<small>typed "${esc(p.raw)}"</small>`:''}</span><span class="t">${t?`${ticon(p.t)}${esc(t.n)} <small>+${t.p}</small>`:'Lost signal <small>+0</small>'}</span>${CHEV}</summary><div class="tiers">${poolRows(q,new Set(t?[p.n]:[]))}</div></details></li>`}).join('');
+    :run.picks.map((p,i)=>{const q=Q[p.qid],t=p.t>=0?TIERS[p.t]:null;return`<li class="rx ${t?'':'miss'}" style="${t?`--c:${t.c};`:''}--cc:${CATC[q.c]||'var(--dim)'};${dl(i)}"><details><summary aria-label="Round ${i+1}: show every accepted answer"><span class="n">${i+1}</span><span class="q"><small>${esc(q.c)}</small>${esc(q.t)}</span><span class="a">${t?esc(p.n):'No answer'}${t&&p.raw?`<small>typed "${esc(p.raw)}"</small>`:''}</span><span class="t">${t?`${ticon(p.t)}${esc(t.n)} <small>+${ptsOf(p).toLocaleString()}</small>`:'Lost signal <small>+0</small>'}</span>${CHEV}</summary><div class="tiers">${poolRows(q,new Set(t?[p.n]:[]))}</div></details></li>`}).join('');
   $('rNote').textContent=dm?(q0.ans.length-good.length?`${q0.ans.length-good.length} answers got away. They're in the answer pool below.`:'You found every answer.'):'Tap any round to see every answer that would have worked.';
 }
 function shareText(){const m=run.mode,tot=total(),steps=m==='dm'?run.found:run.picks,sq=['⬛','⬜','🟨','🟪','🟩','🟥','🌟'];
@@ -1387,13 +1400,20 @@ function makeGrid(seed){const r=rng('grid'+seed),era=r()<.3,top=GCATS.filter(c=>
     if(!ok||!gSolvable(cells))continue;
     return{rows,cols,cells:cells.map(v=>({v:v.sort((a,b)=>APOP[a]-APOP[b]||a.localeCompare(b)),T:gTiers(v)}))}}}
 let GR=null,gAcI=-1;
-const gTotal=()=>GR.picks.reduce((s,a,k)=>s+(a?TIERS[GR.grid.cells[k].T[a]].p:0),0);
+// on top of the rank: squares hardly anyone fits, finished rows and columns, and guesses left over on a full board
+const GLINE=200,GSPARE=100,gTight=c=>c.v.length<=2?300:c.v.length===3?150:0,GLN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
+const gCell=k=>{const c=GR.grid.cells[k],a=GR.picks[k];return a?TIERS[c.T[a]].p+gTight(c):0};
+const gLines=()=>GLN.filter(l=>l.every(k=>GR.picks[k])).length;
+function gParts(){const P=GR.picks,C=GR.grid.cells;return{rank:P.reduce((s,a,k)=>s+(a?TIERS[C[k].T[a]].p:0),0),tight:P.reduce((s,a,k)=>s+(a?gTight(C[k]):0),0),lines:gLines()*GLINE,spare:P.every(Boolean)?GR.left*GSPARE:0}}
+const gTotal=()=>{const p=gParts();return p.rank+p.tight+p.lines+p.spare};
+// the true best score for a grid: every way to hand out nine different agents, a full board and nine guesses
+function gBest(g){let D=new Map([[0,0]]);for(const a of AGN){const N=new Map(D);for(const[m,v]of D)g.cells.forEach((c,k)=>{if(m>>k&1||!(a in c.T))return;const n=m|1<<k,x=v+TIERS[c.T[a]].p+gTight(c);if(x>(N.get(n)??-1))N.set(n,x)});D=N}return D.get(511)+GLN.length*GLINE+3*GSPARE}
 function gridOpen(mode){audio();const d=today();let seed=d;
   if(mode==='practice')seed='p'+Math.floor(Math.random()*1e9);else if(store.grid.hist[d])mode='done';
   GR={mode:mode==='practice'?'practice':'daily',seed,grid:makeGrid(seed),picks:Array(9).fill(null),left:12,over:false,sel:0,fresh:-1};
   if(mode==='done'){const h=store.grid.hist[d];GR.picks=h.picks.slice();GR.left=h.left;GR.over=true}
   else if(mode!=='practice'&&store.grid.cur&&store.grid.cur.date===d){GR.picks=store.grid.cur.picks.slice();GR.left=store.grid.cur.left}
-  const tot=gTotal();G.alt=tot;G.disp=tot;G.tw.to=NaN;railShown=tot;rail();
+  setRoute('grid');const tot=gTotal();G.alt=tot;G.disp=tot;G.tw.to=NaN;railShown=tot;rail();
   $('gMsg').textContent='';$('gRes').hidden=true;show('grid');gSelNext();gRender();
   if(GR.over)gResult(false);else setTimeout(()=>$('gGuess').focus({preventScroll:true}),60);S.pop()}
 function gSelNext(){if(!GR.picks.includes(null))return;for(let i=0;i<9;i++){const k=(GR.sel+i)%9;if(!GR.picks[k]){GR.sel=k;return}}}
@@ -1407,7 +1427,7 @@ function gRender(){const g=GR.grid;
   let h='<div></div>'+g.cols.map(c=>`<div class="ghd">${esc(c.label)}</div>`).join('');
   g.rows.forEach((r,i)=>{h+=`<div class="ghd row">${esc(r.label)}</div>`;
     for(let j=0;j<3;j++){const k=i*3+j,c=g.cells[k],a=GR.picks[k],lab=esc(r.label+' and '+g.cols[j].label);
-      if(a){const t=c.T[a];h+=`<div class="gc done${k===GR.fresh?' new':''}" style="--c:${TIERS[t].c}" role="gridcell" aria-label="${lab}: ${esc(a)}, ${TIERS[t].n}"><b>${esc(a)}</b><small>${TIERS[t].n} · ${fmt(TIERS[t].p)}</small></div>`}
+      if(a){const t=c.T[a];h+=`<div class="gc done${k===GR.fresh?' new':''}" style="--c:${TIERS[t].c}" role="gridcell" aria-label="${lab}: ${esc(a)}, ${TIERS[t].n}"><b>${esc(a)}</b><small>${TIERS[t].n} · ${gCell(k).toLocaleString()}</small></div>`}
       else if(GR.over)h+=`<div class="gc miss" role="gridcell" aria-label="${lab}: empty"><small>${c.v.slice(0,4).map(esc).join(' · ')}${c.v.length>4?' …':''}</small></div>`;
       else h+=`<button type="button" class="gc${k===GR.sel?' sel':''}" data-k="${k}" aria-label="${lab}" aria-pressed="${k===GR.sel}"><i>+</i></button>`}});
   $('board').innerHTML=h;GR.fresh=-1;
@@ -1429,7 +1449,7 @@ function gGuess(raw){if(!GR||GR.over)return;raw=String(raw).trim();if(!raw)retur
   if(!a){m.className='msg';m.textContent=`“${raw}” isn't an agent.`;S.wrong();return}
   if(GR.picks.includes(a)){m.className='msg';m.textContent=`${a} is already on the board. Each agent can be used once.`;S.wrong();return}
   const k=GR.sel,c=GR.grid.cells[k],ro=GR.grid.rows[Math.floor(k/3)].label,co=GR.grid.cols[k%3].label;GR.left--;$('gGuess').value='';
-  if(c.v.includes(a)){GR.picks[k]=a;GR.fresh=k;const t=c.T[a];m.className='msg ok';m.innerHTML=`<b style="color:${TIERS[t].c}">${esc(a)} · ${TIERS[t].n}</b> +${fmt(TIERS[t].p)}`;S.win(t);climbTo(gTotal(),true);gSelNext()}
+  if(c.v.includes(a)){const l0=gLines();GR.picks[k]=a;GR.fresh=k;const t=c.T[a];m.className='msg ok';m.innerHTML=`<b style="color:${TIERS[t].c}">${esc(a)} · ${TIERS[t].n}</b> +${fmt(TIERS[t].p)}${gTight(c)?` · only ${c.v.length} agents fit, +${gTight(c)}`:''}${gLines()>l0?` · ${gLines()-l0>1?gLines()-l0+' lines':'line'} done, +${(gLines()-l0)*GLINE}`:''}`;S.win(t);climbTo(gTotal(),true);gSelNext()}
   else{m.className='msg';m.textContent=`${a} doesn't fit ${ro} × ${co}.`;S.wrong()}
   if(GR.picks.every(Boolean)||GR.left<=0)GR.over=true;
   gSave();gRender();
@@ -1437,9 +1457,10 @@ function gGuess(raw){if(!GR||GR.over)return;raw=String(raw).trim();if(!raw)retur
   if(GR.over)gResult(true);else $('gGuess').focus({preventScroll:true})}
 function gShare(){const sq=['⬛','⬜','🟨','🟪','🟩','🟥','🌟'],g=GR.grid,f=GR.picks.filter(Boolean).length;
   return[`Valorillion ${GR.mode==='daily'?'Agent Grid #'+(dayNum(GR.seed)+1):'practice grid'}`,...[0,1,2].map(i=>GR.picks.slice(i*3,i*3+3).map((a,j)=>a?sq[g.cells[i*3+j].T[a]]:'❌').join('')),`${f}/9 · ${fmt(gTotal())} · ${12-GR.left} guesses`].join('\n')}
-function gResult(fresh){const g=GR.grid,f=GR.picks.filter(Boolean).length,tot=gTotal(),best=g.cells.reduce((s,c)=>s+TIERS[Math.max(...Object.values(c.T))].p,0);
+function gResult(fresh){const g=GR.grid,f=GR.picks.filter(Boolean).length,tot=gTotal(),best=gBest(g),pt=gParts();
   $('gRes').innerHTML=`<div class="kicker">${GR.mode==='daily'?'Agent Grid #'+(dayNum(GR.seed)+1):'Practice grid'} · ${f===9?'full board':f+' of 9 squares'}</div>
   <div class="stats"><div><b>${f} / 9</b><small>Squares filled</small></div><div><b>${fmt(tot)}</b><small>Scored</small></div><div><b>${12-GR.left}</b><small>Guesses used</small></div><div><b>${fmt(best)}</b><small>Best possible</small></div></div>
+  <p class="bd gbd">${[['Ranks',pt.rank],['Tight squares',pt.tight],['Lines',pt.lines],['Spare guesses',pt.spare]].filter(x=>x[1]).map(([n,v])=>`${n} <b>${v.toLocaleString()}</b>`).join(' · ')||'No squares filled this time.'}</p>
   <div class="erow"><button class="btn cut" id="gShareB">Share result</button><button class="btn ghost" id="gPrac">Practice grid</button><button class="btn ghost" id="gHome">Main menu</button></div>
   <div class="copied" id="gCopied" aria-live="polite"></div>
   <div class="sec"><h3>Every agent that fit</h3><p class="gnote">Most obvious first. Yours is filled in.</p><ol class="glist">${g.cells.map((c,k)=>`<li><span class="gq">${esc(g.rows[Math.floor(k/3)].label)} × ${esc(g.cols[k%3].label)}</span><span>${c.v.map(a=>`<span class="gchip${GR.picks[k]===a?' me':''}" style="--c:${TIERS[c.T[a]].c}" title="${TIERS[c.T[a]].n}">${esc(a)}</span>`).join('')}</span></li>`).join('')}</ol></div>`;
@@ -1520,9 +1541,11 @@ $('bLogo').onclick=()=>{if(!$('play').hidden)return $('bQuit').click();renderHom
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('play').hidden&&$('bNext')&&!$('bNext').hidden&&document.activeElement!==$('guess')&&document.activeElement?.tagName!=='BUTTON')$('bNext').click()});
 function snap(){window.claude?.hot?.snapshot?.(()=>({run:run&&!run.done?run:null}))}
 
-function boot(d){applySettings();sfx=(store.set.sfx||'on')==='on';fitUI();sizeWorld();railBuild();renderHome();fitUI();if(document.fonts)document.fonts.ready.then(()=>{fitUI();colEdge()});requestAnimationFrame(frame);
+function newPoints(){if(store.ptsV===2)return;for(const h of Object.values(store.hist))if(h&&h.picks)h.tot=h.picks.reduce((s,p)=>s+ptsOf(p),0);
+  for(const[d,h]of Object.entries(store.grid.hist))try{GR={grid:makeGrid(d),picks:h.picks,left:h.left};h.tot=gTotal()}catch(e){}GR=null;store.ptsV=2;save()}
+function boot(d){newPoints();applySettings();sfx=(store.set.sfx||'on')==='on';fitUI();sizeWorld();railBuild();renderHome();fitUI();if(document.fonts)document.fonts.ready.then(()=>{fitUI();colEdge()});requestAnimationFrame(frame);
   const r=d&&d.run;
-  if(r&&r.qids){run=r;run.tried=[];show('play');if(r.mode==='dm')run.found=[];else if(r.picks.length>r.i){run.i=r.picks.length;if(run.mode==='inf'?run.hearts<=0:run.i>=7)return finish()}G.alt=total();G.disp=G.alt;G.tw.to=NaN;rail();round()}
+  if(r&&r.qids){run=r;run.tried=[];setRoute(r.mode);show('play');if(r.mode==='dm')run.found=[];else if(r.picks.length>r.i){run.i=r.picks.length;if(run.mode==='inf'?run.hearts<=0:run.i>=7)return finish()}G.alt=total();G.disp=G.alt;G.tw.to=NaN;rail();round()}
   else show('home')}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

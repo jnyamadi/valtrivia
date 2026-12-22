@@ -44,8 +44,9 @@ function checkDay(day) {
   if (!(Math.abs(Date.parse(day + 'T12:00:00Z') - Date.now()) <= 36 * 36e5 + 6e4)) throw new Bad('bad day');
   return day;
 }
-// every tier is worth a multiple of 50 RP, at most 1,000 an answer
-function checkScore(score, n) { int(score, 1e7); if (score % 50 || score > n * 1000) throw new Bad('bad score'); return score; }
+// the most an answer can score: a Radiant is 1,100, and in Infinity a full combo doubles it and speed adds 100
+const MAX = { daily: 1100, dm: 1100, inf: 2300 }, STEP = { daily: 50, dm: 50, inf: 10 };
+function checkScore(mode, score, n) { int(score, 2e7); if (score % STEP[mode] || score > n * MAX[mode]) throw new Bad('bad score'); return score; }
 
 // a gentle speed limit per visitor, held in memory only
 const hits = new Map();
@@ -64,7 +65,7 @@ const ROUTES = {
   async score(db, b) {
     const pid = await playerId(b.t), mode = b.mode;
     if (mode !== 'inf' && mode !== 'dm') throw new Bad('bad mode');
-    const day = mode === 'dm' ? checkDay(b.day) : '', n = int(b.n, 5000), score = checkScore(b.score, n);
+    const day = mode === 'dm' ? checkDay(b.day) : '', n = int(b.n, 5000), score = checkScore(mode, b.score, n);
     if (score > 0) {
       await db.batch([
         savePlayer(db, pid, cleanName(b.name)),
@@ -85,7 +86,7 @@ const ROUTES = {
   },
   // the daily: only the first finish counts, then compare it with everyone else's
   async daily(db, b) {
-    const pid = await playerId(b.t), day = checkDay(b.day), score = checkScore(b.score, 7);
+    const pid = await playerId(b.t), day = checkDay(b.day), score = checkScore('daily', b.score, 7);
     const put = await db.prepare(`INSERT OR IGNORE INTO scores (mode, day, pid, score, n, at) VALUES ('daily', ?1, ?2, ?3, 7, ?4)`).bind(day, pid, score, Date.now()).run();
     if (put.meta.changes) await db.prepare(`INSERT INTO daily_hist (day, score, c) VALUES (?1, ?2, 1) ON CONFLICT (day, score) DO UPDATE SET c = c + 1`).bind(day, score).run();
     const [own, h] = await db.batch([
