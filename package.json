@@ -1,0 +1,14 @@
+{
+  "name": "valorillion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A daily Valorant trivia game in the browser",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.2"
+  },
+  "packageManager": "npm@10.9.9"
+}

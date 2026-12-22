@@ -11,13 +11,10 @@
     // the game itself is served for free; only leaderboard calls run code
     "run_worker_first": ["/api/*"]
   },
-  // Cloudflare creates this database on the first deploy. If a deploy ever asks for an ID, add
-  // "database_id": "..." on the line below database_name (Cloudflare dashboard > D1 > valorillion-db).
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "valorillion-db"
-    }
-  ],
+  // The leaderboard's database. The site goes live without it; to switch the leaderboard on, create a D1 database
+  // called valorillion-db in the Cloudflare dashboard, paste its ID below, and remove the slashes from these lines.
+  // "d1_databases": [
+  //   { "binding": "DB", "database_name": "valorillion-db", "database_id": "PASTE-THE-ID-HERE" }
+  // ],
   "observability": { "enabled": true }
 }

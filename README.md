@@ -14,8 +14,11 @@ A daily Valorant trivia game in the browser. Type answers to prompts, and the ra
 | `public/404.html`, `public/_headers` | Not-found page and security headers |
 | `src/worker.js` | The leaderboard: Infinity top 10, daily percentile, nicknames |
 | `wrangler.jsonc` | Tells Cloudflare how to run all of this |
+| `package.json`, `package-lock.json` | Pin the version of Cloudflare's deploy tool |
 
 ## Putting it online (Cloudflare, free plan)
+
+**Part 1: the game**
 
 1. Make an account at [dash.cloudflare.com](https://dash.cloudflare.com).
 2. Go to **Workers & Pages → Create application → GitHub** and pick this repo. It can stay private.
@@ -23,9 +26,19 @@ A daily Valorant trivia game in the browser. Type answers to prompts, and the ra
 4. Leave the build command empty and the deploy command as `npx wrangler deploy`. Select **Save and Deploy**.
 5. Open the `workers.dev` address it gives you. Every push to `main` updates the site.
 
-The first deploy creates the leaderboard database (`valorillion-db`) by itself. If it stops and asks for a database ID instead: in the dashboard, open **D1 SQL database → Create Database**, name it `valorillion-db`, copy its ID, and add `"database_id": "the-id"` under `database_name` in `wrangler.jsonc`.
+Everything in the game works at this point. Leaderboards show only the player's own best runs, and the daily percentile is an estimate.
 
-The game still works without the database. It just shows each player their own best runs and an estimated percentile.
+**Part 2: the shared leaderboard**
+
+1. In the dashboard, open **D1 SQL database → Create Database** and name it `valorillion-db`.
+2. Copy its ID into the `d1_databases` lines in `wrangler.jsonc`, remove the slashes in front of those lines, and push. The ID isn't a password, so it's fine in this repo.
+3. The tables are created the first time someone opens the site.
+
+Why it isn't automatic: the access token Cloudflare makes for GitHub builds [doesn't include D1](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), so a build can't create the database for you.
+
+## Trying it on your own computer
+
+Needs [Node.js](https://nodejs.org) 22 or newer. Run `npm install`, then `npm run dev`, and open the address it prints.
 
 ## Running the leaderboard
 
