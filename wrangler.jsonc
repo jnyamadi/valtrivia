@@ -13,10 +13,9 @@
     // the game itself is served for free; only saving scores and feedback runs code
     "run_worker_first": ["/api/*"]
   },
-  // The database for scores and feedback. The site goes live without it; to switch it on, create a D1 database
-  // called valtrivia-db in the Cloudflare dashboard, paste its ID below, and remove the slashes from these lines.
-  // "d1_databases": [
-  //   { "binding": "DB", "database_name": "valtrivia-db", "database_id": "PASTE-THE-ID-HERE" }
-  // ],
+  // The database for scores and feedback (Cloudflare D1). The ID isn't a password.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "valtrivia-db", "database_id": "74a4e60e-c3ff-4563-8728-c57baf18edb7" }
+  ],
   "observability": { "enabled": true }
 }

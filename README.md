@@ -26,13 +26,15 @@ A daily Valorant trivia game in the browser. Type answers to prompts, and the ra
 4. Leave the build command empty and the deploy command as `npx wrangler deploy`. Select **Save and Deploy**.
 5. Open the `workers.dev` address it gives you. Every push to `main` updates the site.
 
-Everything in the game works at this point, but no scores or feedback reach you yet, and "better than X% of players" is an estimate. Feedback notes wait in each player's browser until Part 2 is done.
-
 **Part 2: the database for scores and feedback**
 
+This site is already connected to its D1 database (`valtrivia-db`). To set up a new copy:
+
 1. In the dashboard, open **D1 SQL database → Create Database** and name it `valtrivia-db`.
-2. Copy its ID into the `d1_databases` lines in `wrangler.jsonc`, remove the slashes in front of those lines, and push. The ID isn't a password, so it's fine in this repo.
-3. The tables are created the first time someone opens the site.
+2. Put its ID into `d1_databases` in `wrangler.jsonc` and push. The ID isn't a password, so it's fine in this repo.
+3. The tables are created the first time a score or a note is saved.
+
+Without a database the game still works, but no scores or feedback are saved, and "better than X% of players" is an estimate. Feedback notes wait in each player's browser until the database is there.
 
 Why it isn't automatic: the access token Cloudflare makes for GitHub builds [doesn't include D1](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), so a build can't create the database for you.
 
