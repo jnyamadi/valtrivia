@@ -524,7 +524,7 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 <div class="modal" id="mPick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="box"><h2 id="pickT">Infinity <button type="button" data-close aria-label="Close">×</button></h2><p>Endless rounds, three lives. Every answer in a row builds a combo, up to double points, and fast answers score extra. Time out and you lose a life and your combo. The clock gets shorter every two rounds and wrong guesses cost 3 seconds. Doesn't touch your streak. Pick a focus.</p><div id="pickOpts"></div></div></div>
 <div class="modal" id="mTiers" hidden role="dialog" aria-modal="true" aria-labelledby="tiersT"><div class="box"><h2 id="tiersT">How scoring works</h2><p>Any answer that fits counts. The fewer players who would think of it, the higher it ranks and the further it flies you.</p><ol class="tlad" id="tLad"></ol><button class="btn cut" id="tGo" type="button">Got it, start</button></div></div>
 <div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box"><h2 id="setT">Settings <button type="button" data-close aria-label="Close">×</button></h2><p>Saved in this browser.</p><div id="setOpts"></div></div></div>
-<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order, with a stop every 300 RP. Reach Lotus at 2,400 RP to clear the daily. The Protocol’s hidden HQ is at 3,900: a strong mix of Golds and Diamonds gets you there, and a Radiant is worth almost four stops on its own.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valorillion is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valorillion was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order, with a stop every 400 to 450 RP. Reach Lotus at 3,400 RP to clear the daily. The Protocol’s hidden HQ is at 5,500, and it takes several Radiants to get there. One Radiant is worth about two and a half stops on its own.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>In the daily, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valorillion is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valorillion was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div></div>
 <div class="modal" id="mStreak" hidden role="dialog" aria-modal="true" aria-labelledby="skT"><div class="box"><h2 id="skT">Streak <button type="button" data-close aria-label="Close">×</button></h2>
   <div class="sknow"><b id="skNow">0</b><span id="skSub"></span></div>
   <p>Play the daily every day to keep your streak going. Missing a day resets it, but every reward you unlock stays yours.</p>
@@ -565,19 +565,19 @@ const U='RP';
 // checkpoints: every standard Valorant map in release order, at its real-world location
 const CP=[
  {n:'Bind',a:0,city:'Rabat, Morocco',lat:34.02,lon:-6.84,ti:'Teleporter Tourist',d:'Two teleporters and no mid. Every route starts here.'},
- {n:'Haven',a:300,city:'Thimphu, Bhutan',lat:27.47,lon:89.64,ti:'Third-Site Guard',d:'Three sites high in the mountains.'},
- {n:'Split',a:600,city:'Tokyo, Japan',lat:35.68,lon:139.69,ti:'Rope Climber',d:'Ropes up, ropes down, fight for mid.'},
- {n:'Ascent',a:900,city:'Venice, Italy',lat:45.44,lon:12.32,ti:'Mid Controller',d:'Big open mid and doors you can shut.'},
- {n:'Icebox',a:1200,city:'Bennett Island, Russia',lat:76.7,lon:149.5,ti:'Zipline Rider',d:'Ziplines and containers in the Arctic.'},
- {n:'Breeze',a:1500,city:'Bermuda Triangle, Atlantic',lat:26.5,lon:-70.5,ti:'Island Hopper',d:'Tropical ruins in the middle of the ocean.'},
- {n:'Fracture',a:1800,city:'Santa Fe, New Mexico, USA',lat:35.69,lon:-105.94,ti:'Two-Sided Threat',d:'Attackers spawn on both sides.'},
- {n:'Pearl',a:2100,city:'Lisbon, Portugal · Omega Earth',lat:38.72,lon:-9.14,ti:'Deep Diver',d:'A city under the sea on the mirror world.'},
- {n:'Lotus',a:2400,city:'Western Ghats, India · Omega Earth',lat:14.2,lon:74.8,ti:'Door Spinner',d:'Three sites and rotating stone doors. The end of the daily route.'},
- {n:'Sunset',a:2700,city:'Los Angeles, California, USA',lat:34.03,lon:-118.21,ti:'Sunset Strider',d:'Boyle Heights, around a Kingdom sinkhole.'},
- {n:'Abyss',a:3000,city:'Jan Mayen, Norway',lat:70.98,lon:-8.5,ti:'Edge Walker',d:'No walls at the edge. Watch your step.'},
- {n:'Corrode',a:3300,city:'Mont-Saint-Michel, France · Omega Earth',lat:48.64,lon:-1.51,ti:'Salt Miner',d:'A radianite salt mine inside a castle.'},
- {n:'Summit',a:3600,city:'Zhangjiajie, Hunan, China',lat:29.32,lon:110.43,ti:'Radiant Cadet',d:'A Radiant training academy with walls that drop and reshape the round.'},
- {n:'Protocol HQ',a:3900,city:'Classified volcanic island',lat:-9.4,lon:-140.1,ti:'Protocol Recruit',d:'The VALORANT Protocol’s hidden base. The end of the route.',hq:1}];
+ {n:'Haven',a:400,city:'Thimphu, Bhutan',lat:27.47,lon:89.64,ti:'Third-Site Guard',d:'Three sites high in the mountains.'},
+ {n:'Split',a:850,city:'Tokyo, Japan',lat:35.68,lon:139.69,ti:'Rope Climber',d:'Ropes up, ropes down, fight for mid.'},
+ {n:'Ascent',a:1250,city:'Venice, Italy',lat:45.44,lon:12.32,ti:'Mid Controller',d:'Big open mid and doors you can shut.'},
+ {n:'Icebox',a:1700,city:'Bennett Island, Russia',lat:76.7,lon:149.5,ti:'Zipline Rider',d:'Ziplines and containers in the Arctic.'},
+ {n:'Breeze',a:2100,city:'Bermuda Triangle, Atlantic',lat:26.5,lon:-70.5,ti:'Island Hopper',d:'Tropical ruins in the middle of the ocean.'},
+ {n:'Fracture',a:2550,city:'Santa Fe, New Mexico, USA',lat:35.69,lon:-105.94,ti:'Two-Sided Threat',d:'Attackers spawn on both sides.'},
+ {n:'Pearl',a:2950,city:'Lisbon, Portugal · Omega Earth',lat:38.72,lon:-9.14,ti:'Deep Diver',d:'A city under the sea on the mirror world.'},
+ {n:'Lotus',a:3400,city:'Western Ghats, India · Omega Earth',lat:14.2,lon:74.8,ti:'Door Spinner',d:'Three sites and rotating stone doors. The end of the daily route.'},
+ {n:'Sunset',a:3800,city:'Los Angeles, California, USA',lat:34.03,lon:-118.21,ti:'Sunset Strider',d:'Boyle Heights, around a Kingdom sinkhole.'},
+ {n:'Abyss',a:4250,city:'Jan Mayen, Norway',lat:70.98,lon:-8.5,ti:'Edge Walker',d:'No walls at the edge. Watch your step.'},
+ {n:'Corrode',a:4650,city:'Mont-Saint-Michel, France · Omega Earth',lat:48.64,lon:-1.51,ti:'Salt Miner',d:'A radianite salt mine inside a castle.'},
+ {n:'Summit',a:5100,city:'Zhangjiajie, Hunan, China',lat:29.32,lon:110.43,ti:'Radiant Cadet',d:'A Radiant training academy with walls that drop and reshape the round.'},
+ {n:'Protocol HQ',a:5500,city:'Classified volcanic island',lat:-9.4,lon:-140.1,ti:'Protocol Recruit',d:'The VALORANT Protocol’s hidden base. The end of the route.',hq:1}];
 const PAL={Bind:['#ffab5e','#ff6a4d'],Haven:['#7ee0a0','#e6c56b'],Split:['#ff5fae','#a58bff'],Ascent:['#ffd166','#ff9254'],Icebox:['#86ecff','#d7f8ff'],Breeze:['#46e6cf','#ffe39a'],Fracture:['#ff7448','#b4ec62'],Pearl:['#5cc8ff','#ffa3b9'],Lotus:['#d07bff','#ff79b8'],Sunset:['#ff8250','#ffb6c8'],Abyss:['#a78bff','#ff5d8f'],Corrode:['#64e6a8','#f0d2a8'],Summit:['#ff5468','#8ff0d2'],'Protocol HQ':['#ff4655','#ffe3d6']};
 CP.forEach(c=>{[c.c1,c.c2]=PAL[c.n]});
 // streak milestones: each unlocks a colour for the route you fly around the globe
@@ -600,7 +600,7 @@ const rgbHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''
 const TH={a:hexRgb('#ffab5e'),b:hexRgb('#ff6a4d'),h1:'#ffab5e',h2:'#ff6a4d',zi:0};
 const col=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,mix=(c,d,k)=>c.map((v,i)=>v+(d[i]-v)*k);
 // Infinity and Agent Grid score higher than a daily, so their routes are longer: the same stops, further apart
-const ROUTE_K={daily:1,past:1,inf:4,dm:2,grid:2},LOTUS=8;let RK=1;
+const ROUTE_K={daily:1,past:1,inf:3,dm:1.5,grid:1.5},LOTUS=8;let RK=1;
 const altMax=()=>CP[CP.length-1].a;
 function setRoute(mode){const k=ROUTE_K[mode]||1;if(k===RK)return;const r=k/RK;RK=k;CP.forEach((Z,i)=>Z.a=CP0[i].a*k);G.disp*=r;G.alt*=r;G.tw={from:G.disp,to:G.alt,t0:0,d:1};railShown=Math.round(railShown*r);railBuild()}
 const zoneAt=a=>{let z=0;CP.forEach((Z,i)=>{if(a>=Z.a)z=i});return z};
@@ -754,6 +754,7 @@ const FAM=Q.map(q=>(FAMS.find(([r])=>r.test(q.t))||[0,null])[1]);
 // days already played stay fixed when new prompts are added (launch day was dealt from the 111-prompt pool)
 const PIN=[[89,26,6,50,55,61,27]];
 const SCH={days:[],deck:[],pend:[],cyc:0},WINDOW=Math.max(0,Math.min(12,Math.floor(ALL.length/7)-3));
+const topRP=i=>TIERS[Math.max(...Q[i].ans.map(a=>a.t))].p;
 function sched(n){
   while(SCH.days.length<=n){
     if(SCH.days.length<PIN.length){SCH.days.push(PIN[SCH.days.length].filter(i=>Q[i]&&!Q[i].off));continue}
@@ -765,6 +766,13 @@ function sched(n){
       if(!SCH.deck.length)SCH.deck=shuffled(rng('deck'+(SCH.cyc++)));
       const i=SCH.deck.shift();if(SCH.pend.includes(i))continue;
       if(ok(i))take(i);else SCH.pend.push(i)}
+    // some prompts top out below Radiant: if a perfect day couldn't reach HQ, trade the lowest-topped prompt for the next one that goes to Radiant
+    for(let g=0;g<7&&day.reduce((s,i)=>s+topRP(i),0)<CP0[CP0.length-1].a;g++){
+      const out=day.reduce((a,b)=>topRP(b)<topRP(a)?b:a),at=day.indexOf(out);day.splice(at,1);cnt[Q[out].c]--;
+      if(SCH.deck.length<30)SCH.deck.push(...shuffled(rng('deck'+(SCH.cyc++))));
+      const fit=i=>topRP(i)===TIERS[6].p&&!SCH.pend.includes(i)&&ok(i),k=SCH.deck.findIndex(fit);
+      if(k<0){day.splice(at,0,out);cnt[Q[out].c]++;break}
+      take(SCH.deck.splice(k,1)[0]);SCH.pend.push(out)}
     SCH.days.push(shuffled(rng('order'+SCH.days.length),day))}
   return SCH.days[n]}
 function pickDay(d){const n=dayNum(d);return n>=0?sched(n):shuffled(rng('day'+d)).slice(0,7)}
