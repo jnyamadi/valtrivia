@@ -778,13 +778,15 @@ const dayNum=d=>Math.round((new Date(d+'T12:00:00')-new Date(LAUNCH+'T12:00:00')
 const FAMS=[[/made by|weapon maker/,'maker'],[/skin line that has|Sheriff skin/,'gunskin'],[/Battle Pass line from/,'bpera'],[/edition skin collection/,'edition'],[/ultimate/,'ult'],[/\b(Q|C|\(E\)) ability/,'key'],[/^Name an agent (who can|with a damaging)/,'agentcan'],[/^Name an? (Duelist|Initiator|Controller|Sentinel)$|Controller or a Sentinel|Duelist or an Initiator/,'role'],[/^Name an? (Duelist|Initiator|Controller|Sentinel) ability/,'roleab'],[/melee/,'melee'],[/cinematic/,'cine'],[/costs|aim down sights/,'price']];
 const FAM=Q.map(q=>(FAMS.find(([r])=>r.test(q.t))||[0,null])[1]);
 // days already played stay fixed when prompts are added or retired: 21 and 22 Dec 2026
-const PIN=[[89,26,6,50,55,61,27],[85,11,7,94,19,37,120]];
+const PIN=[[89,26,6,50,55,61,27],[117,113,82,5,21,78,35]];
+// 22 Dec 2026 got a second set of seven after people had finished the first (Jason asked): the first set is gone from today's results and stays out of the next few days
+const REDEAL={'2026-12-22':2},DEALT1=[85,11,7,94,19,37,120];
 const SCH={days:[],deck:[],pend:[],cyc:0},WINDOW=Math.max(0,Math.min(12,Math.floor(ALL.length/7)-3));
 const topRP=i=>TIERS[Math.max(...Q[i].ans.map(a=>a.t))].p;
 function sched(n){
   while(SCH.days.length<=n){
     if(SCH.days.length<PIN.length){SCH.days.push(PIN[SCH.days.length].slice());continue}
-    const day=[],cnt={},recent=new Set(SCH.days.slice(-WINDOW).flat());
+    const day=[],cnt={},recent=new Set(SCH.days.slice(-WINDOW).flat().concat(SCH.days.length<6?DEALT1:[]));
     const ok=i=>!day.includes(i)&&(cnt[Q[i].c]||0)<2&&!recent.has(i)&&!(FAM[i]&&day.some(j=>FAM[j]===FAM[i]));
     const take=i=>{day.push(i);cnt[Q[i].c]=(cnt[Q[i].c]||0)+1};
     for(let k=0;k<SCH.pend.length&&day.length<7;){const i=SCH.pend[k];if(ok(i)){take(i);SCH.pend.splice(k,1)}else k++}
@@ -816,6 +818,8 @@ store.seen=store.seen||{};store.set=store.set||{};
 if(store.tierV!==2){store.seen={};store.tierV=2}
 if(Object.keys(store.seen).length)store.tiersSeen=1;store.dmDay=store.dmDay||{};
 if(store.cur&&store.cur.date!==today())delete store.cur;
+// a re-dealt day opens again for anyone who played its first set; the streak already counts today, so it stays
+if(REDEAL[today()]){const d=today(),q=pickDay(d).join(),h=store.hist[d];if(h&&(h.qids||[]).join()!==q)delete store.hist[d];if(store.cur&&(store.cur.qids||[]).join()!==q)delete store.cur}
 store.bestStreak=Math.max(store.bestStreak||0,store.streak||0);
 store.grid=store.grid||{hist:{}};if(store.grid.cur&&store.grid.cur.date!==today())delete store.grid.cur;
 const save=()=>{try{localStorage.setItem('radiantascent-v1',JSON.stringify(store))}catch(e){}};
@@ -1316,12 +1320,12 @@ async function dailyPct(score,day){
   if(SITE){try{const d=await api('daily',{day,score});realPct(day,d.others,d.below,d.equal)}catch(e){}return}
   await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
   if(!DB)return;
-  const col=DB.collection('lb_daily');
-  try{if(UID){const me=col.doc(UID),snap=await me.get(),v=snap.exists?snap.data():null;if(!v||v.day!==day||v.v!==2)await me.set({score,day,at:Date.now(),v:2})}}catch(e){}
+  const col=DB.collection('lb_daily'),key=day+(REDEAL[day]?'#'+REDEAL[day]:'');   // scores from a re-dealt day's first set don't mix with the second
+  try{if(UID){const me=col.doc(UID),snap=await me.get(),v=snap.exists?snap.data():null;if(!v||v.day!==key||v.v!==2)await me.set({score,day:key,at:Date.now(),v:2})}}catch(e){}
   try{let docs;
-    try{docs=(await col.where('day','==',day).limit(1000).get()).docs}
-    catch(e){docs=(await col.limit(1000).get()).docs.filter(d=>(d.data()||{}).day===day)}
-    const others=docs.filter(d=>d.id!==UID&&(d.data()||{}).day===day&&(d.data()||{}).v===2).map(d=>Number((d.data()||{}).score)||0);
+    try{docs=(await col.where('day','==',key).limit(1000).get()).docs}
+    catch(e){docs=(await col.limit(1000).get()).docs.filter(d=>(d.data()||{}).day===key)}
+    const others=docs.filter(d=>d.id!==UID&&(d.data()||{}).day===key&&(d.data()||{}).v===2).map(d=>Number((d.data()||{}).score)||0);
     realPct(day,others.length,others.filter(x=>x<score).length,others.filter(x=>x===score).length)}catch(e){}
 }
 /* Settings on the website: nickname, and a way to take your scores down */
@@ -1618,7 +1622,7 @@ function snap(){window.claude?.hot?.snapshot?.(()=>({run:run&&!run.done?run:null
 function newPoints(){if(store.ptsV===2)return;for(const h of Object.values(store.hist))if(h&&h.picks)h.tot=h.picks.reduce((s,p)=>s+ptsOf(p),0);
   for(const[d,h]of Object.entries(store.grid.hist))try{GR={grid:makeGrid(d),picks:h.picks,left:h.left};h.tot=gTotal()}catch(e){}GR=null;store.ptsV=2;save()}
 function boot(d){newPoints();applySettings();sfx=(store.set.sfx||'on')==='on';fitUI();sizeWorld();railBuild();renderHome();fitUI();if(document.fonts)document.fonts.ready.then(()=>{fitUI();colEdge()});requestAnimationFrame(frame);
-  const r=d&&d.run;
+  let r=d&&d.run;if(r&&r.mode==='daily'&&REDEAL[r.date]&&r.qids.slice(0,7).join()!==pickDay(r.date).join())r=null;
   if(r&&r.qids){run=r;run.tried=[];setRoute(r.mode);show('play');if(r.mode==='dm')run.found=[];else if(r.picks.length>r.i){run.i=r.picks.length;if(run.mode==='inf'?run.hearts<=0:run.i>=7)return finish()}G.alt=total();G.disp=G.alt;G.tw.to=NaN;rail();round()}
   else show('home')}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
