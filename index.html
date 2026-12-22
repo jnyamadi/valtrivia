@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 #rail .badge b{font:700 28px var(--hd);display:block;line-height:1;color:var(--glow)}
 #rail .badge small{font-size:12px;font-weight:600}
 @media(max-width:1100px){#rail{display:none}}
-.zone{position:fixed;right:4vw;top:84px;z-index:6;text-align:right;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .6s,transform .6s;max-width:min(420px,calc(100vw - 200px - 1.5vw - min(760px,54vw) - 4vw - 28px))}
+.zone{position:fixed;right:4vw;top:84px;z-index:6;text-align:right;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .6s,transform .6s;max-width:min(420px,calc(100vw - 200px - 1.5vw - min(560px,44vw) - 4vw - 28px))}
 .zone.show{opacity:1;transform:none}
 .zone::before{content:"";position:absolute;inset:-34px -48px -30px -70px;background:radial-gradient(closest-side,#0e0a13e0 30%,#0e0a1300);z-index:-1}
 .zone small{font:700 13px var(--hd);color:var(--glow);letter-spacing:.08em;text-transform:uppercase}
@@ -93,7 +93,7 @@ main{position:relative;z-index:10;padding:84px 0 40px;pointer-events:none}
 <main>
 <style>
 #home h1{font-size:clamp(64px,8.5vw,116px);letter-spacing:-.01em;text-transform:uppercase}
-#home h1 span{display:block;color:var(--glow);text-shadow:0 0 34px color-mix(in srgb,var(--glow) 50%,transparent)}
+#home h1{white-space:nowrap}#home h1 span{color:var(--glow);text-shadow:0 0 34px color-mix(in srgb,var(--glow) 50%,transparent)}
 #home .date{font:600 14px var(--hd);color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
 #home .sub{font-size:21px;color:var(--mute);margin:16px 0 26px;max-width:30em}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px}
@@ -423,6 +423,59 @@ form input::placeholder{color:#ffffff55}
     <div class="sec" id="poolSec" hidden><h3>Answer pool</h3><div id="pools"></div></div>
   </div>
 </section>
+<style>
+/* a compact text column on anything wider than a phone, so the globe gets the room */
+@media(min-width:561px){
+.panel{width:min(560px,44vw);margin-left:calc(188px + 1.2vw)}
+#home h1{font-size:clamp(44px,5vw,70px)}
+#home .date{font-size:13px}
+#home .sub{font-size:17px;margin:10px 0 18px;max-width:27em}
+.modes{max-width:450px;gap:9px}
+.modes .btn{font-size:16px;padding:9px 18px}
+.modes .btn.main{font-size:19px;padding:12px 22px}.modes .main small{font-size:14px}
+.meta{font-size:14px;margin-top:16px;gap:4px 18px}
+.past{font-size:14px;margin-top:6px}.past input,.past button{font-size:14px}
+.strip{margin-top:20px;max-width:450px}.strip .c{font-size:11px}.strip .c svg{width:21px;height:21px}
+.home-foot{margin-top:18px;font-size:12px;max-width:38em}
+.hud{margin-bottom:16px}.hud .rp{font-size:18px}
+#qText{font-size:clamp(27px,2.8vw,38px);margin:10px 0 8px}
+.hint{font-size:15px}
+#ask form input,#gAsk form input{font-size:21px;min-height:48px;padding:7px 2px}
+form{margin-top:14px}.send{width:44px;min-height:44px}
+#res .said{font-size:clamp(27px,2.8vw,38px);margin-bottom:14px}
+#res .strip{max-width:none}
+.tierrow{margin-top:14px}.tierrow .tn{font-size:24px}.tierrow .tn svg{width:26px;height:26px}.tierrow .pts{font-size:26px}
+.quip,.explain{font-size:15px}
+.gtitle{font-size:clamp(26px,2.7vw,36px)}
+.board{max-width:480px;gap:6px;margin-top:12px;grid-template-columns:minmax(88px,.9fr) repeat(3,minmax(0,1fr))}.ghd{font-size:13.5px}.ghd.row{font-size:13px}.gc{aspect-ratio:1.35;border-radius:11px}.gc i{font-size:22px}.gc.done b{font-size:15.5px}.gc.done small{font-size:10px}.gwhich{margin-top:14px;font-size:14px}
+#eTitle{font-size:clamp(34px,4vw,56px)}
+.stats b{font-size:17px}.stats b.long{font-size:14px}
+#rail .badge{left:120px}#rail .badge b{font-size:21px}
+}
+@media(min-width:561px) and (max-width:1100px){.panel{margin:0 0 0 28px;width:min(500px,54vw)}}
+@media(min-width:561px) and (max-width:900px){.panel{width:min(480px,calc(100% - 56px))}}
+/* spare window height goes into the gaps, not the type: --g is one share of it */
+:root{--g:0px}
+@media(min-width:561px){
+:root{--g:clamp(0px,calc((100vh / var(--z,1) - 610px) / 6.6),46px)}
+#home h1{margin-top:calc(var(--g)*.3)}
+#home .sub{margin:calc(12px + var(--g)*.45) 0 calc(18px + var(--g)*.85)}
+.modes{gap:calc(9px + var(--g)*.16)}
+.meta{margin-top:calc(16px + var(--g)*.15)}
+.past{margin-top:calc(6px + var(--g)*.1)}
+#home .strip{margin-top:calc(20px + var(--g)*.2)}
+.home-foot{margin-top:calc(18px + var(--g)*.15)}
+#play .panel{padding-top:calc(var(--g)*.6)}
+#play .hud{margin-bottom:calc(16px + var(--g)*.7)}
+#play #qText{margin:calc(10px + var(--g)*.25) 0 calc(8px + var(--g)*.2)}
+#play form{margin-top:calc(14px + var(--g)*.5)}
+#play .timer{margin-top:calc(12px + var(--g)*.2)}
+#res .said{margin-top:calc(4px + var(--g)*.4)}.tierrow{margin-top:calc(14px + var(--g)*.3)}
+}
+/* the map ladder runs almost the full height of the window */
+#rail{top:calc(50% + 22px);height:calc(100vh / var(--z,1) - 172px)}
+@media(max-width:560px){#home h1{font-size:min(64px,13.4vw)}}
+</style>
 </main>
 
 <style>
@@ -936,9 +989,9 @@ G.cv.addEventListener('pointerdown',e=>{G.drag={x:e.clientX,y:e.clientY,lon:G.lo
 G.cv.addEventListener('pointermove',e=>{if(!G.drag)return;const k=1/(G.R*G.zoom);G.lon0=G.drag.lon-(e.clientX-G.drag.x)*k;G.lat0=clamp(G.drag.lat+(e.clientY-G.drag.y)*k,-1.2,1.2);G.hold=performance.now()+2500});
 const endDrag=()=>{G.drag=null;G.cv.classList.remove('dragging')};G.cv.addEventListener('pointerup',endDrag);G.cv.addEventListener('pointercancel',endDrag);
 addEventListener('pointermove',e=>{G.mx=e.clientX/G.w-.5;G.my=e.clientY/G.h-.5;if(!RM()&&e.pointerType==='mouse'&&!G.drag&&Math.random()<.4)G.spark.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.2,vy:-Math.random()*1.2,l:1})});
-function fitUI(){const r=document.documentElement.style,wide=innerWidth>900,z=wide?Math.max(1,Math.min(innerHeight/880,innerWidth/1400,1.9)):1;r.setProperty('--z',z.toFixed(3));
+function fitUI(){const r=document.documentElement.style,wide=innerWidth>900,z=wide?Math.max(1,Math.min(innerHeight/880,innerWidth/1500,1.2)):1;r.setProperty('--z',z.toFixed(3));
   const p=$('home').querySelector('.panel');if(!wide){r.setProperty('--hp','0px');return}if($('home').hidden||!p)return;
-  r.setProperty('--hp','0px');const h=p.getBoundingClientRect().height;if(h<100)return;const T=(innerHeight-h)/2,top=84*z;r.setProperty('--hp',Math.round(Math.max(0,(T-top)*.7)/z)+'px')}
+  r.setProperty('--hp','0px');const g=clamp((innerHeight/z-610)/6.6,0,46)*z,h=p.getBoundingClientRect().height+g*2.5;if(h<100)return;const T=(innerHeight-h)/2,top=84*z;r.setProperty('--hp',Math.round(Math.max(0,(T-top)*.7)/z)+'px')}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitUI();sizeWorld();railSize()},150)});
 function climbTo(alt,fx){
   const before=G.alt;G.alt=alt;if(!fx){rail();return}
