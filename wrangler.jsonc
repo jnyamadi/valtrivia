@@ -13,7 +13,7 @@
     // the game itself is served for free; only saving scores and feedback runs code
     "run_worker_first": ["/api/*"]
   },
-  // The database for scores and feedback (Cloudflare D1). The ID isn't a password.
+  // The database for scores and feedback (Cloudflare D1). The ID isn't a password. Running your own copy? Put your own ID here.
   "d1_databases": [
     { "binding": "DB", "database_name": "valtrivia-db", "database_id": "74a4e60e-c3ff-4563-8728-c57baf18edb7" }
   ],

@@ -783,9 +783,9 @@ const FAMS=[[/made by|weapon maker/,'maker'],[/skin line that has|Sheriff skin/,
 const FAM=Q.map(q=>(FAMS.find(([r])=>r.test(q.t))||[0,null])[1]);
 // days already played stay fixed when prompts are added or retired: 21 and 22 Dec 2026
 const PIN=[[89,26,6,50,55,61,27],[10,107,38,73,124,17,83]];
-// 22 Dec 2026 was dealt three times (Jason asked). REDEAL counts the deals: anyone who played an earlier set can play again, and DEALT1, the earlier sets, stays out of the next few days
+// 22 Dec 2026 was dealt three times. REDEAL counts the deals: anyone who played an earlier set can play again, and DEALT1, the earlier sets, stays out of the next few days
 const REDEAL={'2026-12-22':3},DEALT1=[85,11,7,94,19,37,120,117,113,82,5,21,78,35];
-// later on 22 Dec Jason had prompt 48 (home city) removed: 17 took its place. Results that already have 48 stay as they are
+// later on 22 Dec prompt 48 (home city) was removed: 17 took its place. Results that already have 48 stay as they are
 const SWAP={'2026-12-22':[48,17]};
 const SCH={days:[],deck:[],pend:[],cyc:0},WINDOW=Math.max(0,Math.min(12,Math.floor(ALL.length/7)-3));
 const topRP=i=>TIERS[Math.max(...Q[i].ans.map(a=>a.t))].p;
