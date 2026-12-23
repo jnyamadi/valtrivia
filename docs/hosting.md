@@ -46,6 +46,25 @@ WHERE s.mode = 'daily' AND s.day = '2026-12-31' ORDER BY s.score DESC, s.at LIMI
 - Stored: a scrambled random ID, that label, scores, and any feedback notes. No accounts, emails or IP addresses.
 - Scores are checked for being possible, but the game runs in the player's browser, so a determined cheater can still fake one.
 
+## Reading visits and games played
+
+Each browser adds to a total at most once a day, so the numbers are close to people, not clicks. They hold no player IDs.
+
+```sql
+SELECT day,
+  SUM(CASE WHEN what = 'visit_new' THEN c ELSE 0 END) AS new_visitors,
+  SUM(CASE WHEN what = 'visit_back' THEN c ELSE 0 END) AS returning,
+  SUM(CASE WHEN what = 'daily_start' THEN c ELSE 0 END) AS daily_started,
+  SUM(CASE WHEN what = 'daily_done' THEN c ELSE 0 END) AS daily_finished,
+  SUM(CASE WHEN what = 'inf_start' THEN c ELSE 0 END) AS infinity_started,
+  SUM(CASE WHEN what = 'grid_start' THEN c ELSE 0 END) AS grid_started,
+  SUM(CASE WHEN what = 'grid_done' THEN c ELSE 0 END) AS grid_finished,
+  SUM(CASE WHEN what = 'share' THEN c ELSE 0 END) AS shared
+FROM counts GROUP BY day ORDER BY day DESC LIMIT 60;
+```
+
+Days are the player's own date. `past_`, `practice_` and `inf_done` totals are in the table too. Countries, devices and which sites people came from are in Cloudflare's dashboard under **Web Analytics**, for visits to the custom domain.
+
 ## Reading feedback
 
 Players can write from the Feedback button on the main page or the box on the result screen. Notes are saved in the same database, and no page or API route shows them, so only people with access to the Cloudflare account can read them. Each player can send up to 10 notes a day.

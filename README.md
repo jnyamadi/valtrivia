@@ -1,6 +1,6 @@
 # Valtrivia
 
-A free daily Valorant trivia game in the browser. **[Play it here](https://valtrivia.valtrivia.workers.dev)**
+A free daily Valorant trivia game in the browser. **[Play it here](https://valtrivia.net)**
 
 ![The Valtrivia home screen: today's game on the left and a dotted globe with Valorant maps on the right](docs/screenshot.jpg)
 
@@ -20,7 +20,8 @@ The game is one HTML file with no frameworks. The globe is drawn on a canvas, an
 |---|---|
 | `public/index.html` | The whole game, built into one file |
 | `public/404.html`, `public/_headers` | Not-found page and security headers |
-| `src/worker.js` | Saves scores and feedback, and works out "better than X% of players" |
+| `public/preview.jpg` | The picture shown when someone shares a link |
+| `src/worker.js` | Saves scores, feedback and daily totals, and works out "better than X% of players" |
 | `wrangler.jsonc` | Tells Cloudflare how to run all of this |
 | `docs/hosting.md` | How to put it online and read the scores and feedback |
 
@@ -37,7 +38,7 @@ Then open the address it prints. Scores and feedback go into a test database on 
 
 ## What it saves
 
-There are no accounts, and the database holds no emails or IP addresses. Your streak and results stay in your browser. The server gets your scores, any feedback you send, and a random ID with a random label like "Lucky Falcon 42".
+There are no accounts or cookies, and the database holds no emails or IP addresses. Your streak and results stay in your browser. The server gets your scores, any feedback you send, and a random ID with a random label like "Lucky Falcon 42". It also keeps daily totals of visits, games and shares, which aren't linked to a player, and the site uses Cloudflare Web Analytics.
 
 ## Found a wrong answer?
 

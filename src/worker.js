@@ -3,6 +3,7 @@
 // Nothing here sends out other players' names, scores or notes: read them in the Cloudflare dashboard (see README).
 //
 // What is stored: a one-way hash of a random ID the browser made up, a random label like "Lucky Falcon 42", scores, and feedback notes.
+// Visits and games started are kept only as totals per day, with no ID.
 // No accounts, emails or IP addresses.
 
 const SCHEMA = [
@@ -13,6 +14,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS daily_hist (day TEXT NOT NULL, score INTEGER NOT NULL, c INTEGER NOT NULL, PRIMARY KEY (day, score))`,
   `CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT NOT NULL, at INTEGER NOT NULL, mode TEXT NOT NULL, day TEXT NOT NULL, note TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS feedback_at ON feedback (at)`,
+  `CREATE TABLE IF NOT EXISTS counts (day TEXT NOT NULL, what TEXT NOT NULL, c INTEGER NOT NULL, PRIMARY KEY (day, what))`,
 ];
 let ready = null;
 const setup = (db) => (ready ??= db.batch(SCHEMA.map((s) => db.prepare(s))).catch((e) => { ready = null; throw e; }));
@@ -50,6 +52,9 @@ function throttle(ip) {
   if (++h.c > 40) throw new Bad('Too many requests. Try again in a minute.', 429);
 }
 
+// what the game counts: each browser adds to a total at most once a day
+const COUNTS = new Set(['visit_new', 'visit_back', 'daily_start', 'daily_done', 'past_start', 'past_done', 'inf_start', 'inf_done', 'grid_start', 'grid_done', 'practice_start', 'practice_done', 'share']);
+
 const savePlayer = (db, pid, name) =>
   db.prepare(`INSERT INTO players (pid, name, at) VALUES (?1, ?2, ?3) ON CONFLICT (pid) DO UPDATE SET name = excluded.name`).bind(pid, name, Date.now());
 
@@ -82,6 +87,12 @@ const ROUTES = {
     ]);
     const s = own.results[0].score, sum = (f) => h.results.filter(f).reduce((a, r) => a + r.c, 0);
     return { others: sum(() => true) - 1, below: sum((r) => r.score < s), equal: sum((r) => r.score === s) - 1 };
+  },
+  // visits and games started or finished: only a total per day, with no player attached
+  async count(db, b) {
+    if (!COUNTS.has(b.what)) throw new Bad('bad count');
+    await db.prepare(`INSERT INTO counts (day, what, c) VALUES (?1, ?2, 1) ON CONFLICT (day, what) DO UPDATE SET c = c + 1`).bind(checkDay(b.day), b.what).run();
+    return { ok: true };
   },
   // feedback: written here, read only in the Cloudflare dashboard (see README). Up to 10 notes a day per player and 500 in all.
   async feedback(db, b) {
