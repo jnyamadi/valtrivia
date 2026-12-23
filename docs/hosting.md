@@ -42,6 +42,8 @@ FROM scores s LEFT JOIN players p ON p.pid = s.pid
 WHERE s.mode = 'daily' AND s.day = '2026-12-31' ORDER BY s.score DESC, s.at LIMIT 100;
 ```
 
+If a day's prompts were swapped, later sets are saved with a number after the date, such as `2026-12-23#2`.
+
 - Names are random labels like "Lucky Falcon 42", so you can tell players apart. Players don't pick them.
 - Stored: a scrambled random ID, that label, scores, and any feedback notes. No accounts, emails or IP addresses.
 - Scores are checked for being possible, but the game runs in the player's browser, so a determined cheater can still fake one.

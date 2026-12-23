@@ -75,7 +75,9 @@ const ROUTES = {
   },
   // the daily: only the first finish counts, then say how many players scored below and the same
   async daily(db, b) {
-    const pid = await playerId(b.t), day = checkDay(b.day), score = checkScore('daily', b.score, 7);
+    // a day whose prompts were swapped is dealt again: each deal is compared on its own, saved as "2026-12-23#2"
+    const deal = int(b.deal ?? 1, 9), date = checkDay(b.day), day = deal > 1 ? `${date}#${deal}` : date;
+    const pid = await playerId(b.t), score = checkScore('daily', b.score, 7);
     const put = await db.prepare(`INSERT OR IGNORE INTO scores (mode, day, pid, score, n, at) VALUES ('daily', ?1, ?2, ?3, 7, ?4)`).bind(day, pid, score, Date.now()).run();
     if (put.meta.changes) await db.batch([
       savePlayer(db, pid, label(b.name)),
