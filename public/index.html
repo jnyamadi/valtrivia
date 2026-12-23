@@ -782,10 +782,10 @@ const dayNum=d=>Math.round((new Date(d+'T12:00:00')-new Date(LAUNCH+'T12:00:00')
 // near-duplicate prompts (two weapon-maker prompts, two skin-by-gun prompts...) never share a day
 const FAMS=[[/made by|weapon maker/,'maker'],[/skin line that has|Sheriff skin/,'gunskin'],[/Battle Pass line from/,'bpera'],[/edition skin collection/,'edition'],[/ultimate/,'ult'],[/\b(Q|C|\(E\)) ability/,'key'],[/^Name an agent (who can|with a damaging)/,'agentcan'],[/^Name an? (Duelist|Initiator|Controller|Sentinel)$|Controller or a Sentinel|Duelist or an Initiator/,'role'],[/^Name an? (Duelist|Initiator|Controller|Sentinel) ability/,'roleab'],[/melee/,'melee'],[/cinematic/,'cine'],[/costs|aim down sights/,'price']];
 const FAM=Q.map(q=>(FAMS.find(([r])=>r.test(q.t))||[0,null])[1]);
-// days already played stay fixed when prompts are added or retired: 21 to 24 Dec 2026. 23 Dec is an easy set on purpose: broad prompts with plenty of well-known answers
-const PIN=[[89,26,6,50,55,61,27],[10,107,38,73,124,17,83],[0,22,36,33,42,19,35],[114,8,121,97,80,76,90]];
-// 22 Dec 2026 was dealt three times and 23 Dec twice. REDEAL counts the deals: anyone who played an earlier set can play again, and DEALT1, the earlier sets, stays out of the next few days
-const REDEAL={'2026-12-22':3,'2026-12-23':2},DEALT1=[85,11,7,94,19,37,120,117,113,82,5,21,78,35,57,9,31,39,104,20,47];
+// days already played stay fixed when prompts are added or retired: 21 to 24 Dec 2026. 23 Dec was picked by hand
+const PIN=[[89,26,6,50,55,61,27],[10,107,38,73,124,17,83],[9,106,81,19,6,127,23],[114,8,121,97,80,76,90]];
+// 22 and 23 Dec 2026 were dealt three times each. REDEAL counts the deals: anyone who played an earlier set can play again, and DEALT1, the earlier sets, stays out of the next few days
+const REDEAL={'2026-12-22':3,'2026-12-23':3},DEALT1=[85,11,7,94,19,37,120,117,113,82,5,21,78,35,57,9,31,39,104,20,47,0,22,36,33,42,35];
 // later on 22 Dec prompt 48 (home city) was removed: 17 took its place. Results that already have 48 stay as they are
 const SWAP={'2026-12-22':[48,17]};
 const SCH={days:[],deck:[],pend:[],cyc:0},WINDOW=Math.max(0,Math.min(12,Math.floor(ALL.length/7)-3));
