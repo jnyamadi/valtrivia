@@ -85,7 +85,7 @@ DELETE FROM feedback WHERE id = 1;
 
 ## Deleting a player's data
 
-The [privacy policy](../public/privacy.html) promises to delete a player's data within 30 days when they ask through the Feedback button. Look for new requests:
+The [privacy policy](../public/privacy.html) promises to delete a player's data within 30 days when they ask through the Feedback button. People can also email the contact address, but only a feedback note carries the ID you need. Look for new requests:
 
 ```sql
 SELECT pid, datetime(at / 1000, 'unixepoch') AS sent_utc, note FROM feedback WHERE note LIKE '%delete%' ORDER BY at DESC;

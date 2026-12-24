@@ -1434,8 +1434,10 @@ function wake(){if(musicOn()){const a=audio();if(a&&!music)setMusic(true);if(a&&
 WAKE.forEach(e=>addEventListener(e,wake,true));
 document.addEventListener('visibilitychange',()=>{if(ac&&music)document.hidden?ac.suspend():ac.resume()});   // quiet while the tab is in the background
 // where the Contact button on the main page leads (a mailto: or https: address); it stays hidden while this is empty
-const CONTACT='';
-if(CONTACT){$('bContact').href=CONTACT;$('bContact').hidden=false}
+const CONTACT='mailto:valtrivia.net@gmail.com';
+if(CONTACT){const b=$('bContact');b.href=CONTACT;b.hidden=false;
+  // not every computer has a mail app set up, so show the address too
+  if(CONTACT.startsWith('mailto:')){b.removeAttribute('target');b.onclick=()=>{$('shLink').textContent=CONTACT.slice(7);$('shLink').hidden=false}}}
 // the terms and the privacy policy are pages of the website, and describe the website only
 if(SITE)document.querySelectorAll('.lglinks').forEach(e=>e.hidden=false);
 $('bFb').onclick=()=>{$('fhMsg').textContent='';openM('mFb');$('fhText').focus();S.pop()};
