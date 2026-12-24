@@ -82,3 +82,21 @@ To delete one, use its `id`:
 ```sql
 DELETE FROM feedback WHERE id = 1;
 ```
+
+## Deleting a player's data
+
+The [privacy policy](../public/privacy.html) promises to delete a player's data within 30 days when they ask through the Feedback button. Look for new requests:
+
+```sql
+SELECT pid, datetime(at / 1000, 'unixepoch') AS sent_utc, note FROM feedback WHERE note LIKE '%delete%' ORDER BY at DESC;
+```
+
+Then use that note's `pid` in all three:
+
+```sql
+DELETE FROM scores WHERE pid = 'PUT-THE-PID-HERE';
+DELETE FROM players WHERE pid = 'PUT-THE-PID-HERE';
+DELETE FROM feedback WHERE pid = 'PUT-THE-PID-HERE';
+```
+
+Collecting anything new, or adding ads or accounts? Update `public/privacy.html` and its date first.

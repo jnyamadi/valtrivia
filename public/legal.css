@@ -1,0 +1,24 @@
+/* shared by terms.html and privacy.html */
+:root{color-scheme:dark;--ink:#f6f2ee;--mute:#cdc5cf;--dim:#9c94a4;--glow:#ffab5e;--line:#ffffff2a;--hd:"Chakra Petch","Trebuchet MS",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#120e17;color:var(--mute);font:17px/1.6 Inter,system-ui,sans-serif}
+header,main,footer{max-width:44rem;margin:0 auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:20px;padding-bottom:20px}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;font:700 19px var(--hd);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.logo svg{width:26px;height:26px}
+nav{display:flex;gap:20px;font:600 16px var(--hd)}
+nav a{display:flex;align-items:center;min-height:44px}
+nav [aria-current]{color:var(--ink);text-decoration:none}
+h1,h2{margin:0;color:var(--ink);font-family:var(--hd);line-height:1.15}
+h1{font-size:clamp(32px,7vw,44px)}
+h2{margin-top:36px;font-size:22px}
+h1+p{margin-top:8px;color:var(--dim);font-size:15px}
+p,ul{margin:10px 0 0}
+ul{padding-left:1.2em}
+li{margin-top:8px}
+li::marker{color:var(--glow)}
+b{color:var(--ink);font-weight:600}
+a{color:var(--glow)}
+a:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.short{margin-top:24px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+footer{margin-top:48px;padding-top:20px;padding-bottom:40px;font-size:14px;color:var(--dim)}

@@ -19,6 +19,7 @@ The game is one HTML file with no frameworks. The globe is drawn on a canvas, an
 | File | What it does |
 |---|---|
 | `public/index.html` | The whole game, built into one file |
+| `public/terms.html`, `public/privacy.html`, `public/legal.css` | Terms of service and privacy policy |
 | `public/404.html`, `public/_headers` | Not-found page and security headers |
 | `public/preview.jpg` | The picture shown when someone shares a link |
 | `src/worker.js` | Saves scores, feedback and daily totals, and works out "better than X% of players" |
@@ -38,7 +39,7 @@ Then open the address it prints. Scores and feedback go into a test database on 
 
 ## What it saves
 
-There are no accounts or cookies, and the database holds no emails or IP addresses. Your streak and results stay in your browser. The server gets your scores, any feedback you send, and a random ID with a random label like "Lucky Falcon 42". It also keeps daily totals of visits, games and shares, which aren't linked to a player, and the site uses Cloudflare Web Analytics.
+There are no accounts or cookies, and the database holds no emails or IP addresses. Your streak and results stay in your browser. The server gets your scores, any feedback you send, and a random ID with a random label like "Lucky Falcon 42". It also keeps daily totals of visits, games and shares, which aren't linked to a player, and the site uses Cloudflare Web Analytics. The [privacy policy](https://valtrivia.net/privacy) has the details, next to the [terms](https://valtrivia.net/terms).
 
 ## Found a wrong answer?
 
