@@ -791,18 +791,18 @@ const LV=Q.map(q=>+q.l||2),TOPICS=Q.map(q=>(q.g||'').split(' ').filter(Boolean))
 // what a prompt asks for. Several categories want an agent's name, so those count as one kind
 const KIND=(names=>Q.map(q=>q.ans.every(a=>names.has(a.n))?'Agents':q.c))(new Set(Q[0].ans.map(a=>a.n)));
 // days already played stay fixed when prompts are added or retired: 21 to 25 Dec 2026. 23 Dec was picked by hand, and 24 Dec only had its order changed
-const PIN=[[89,26,6,50,55,61,27],[10,107,38,73,124,17,83],[9,106,81,19,6,127,23],[43,132,96,62,46,3,115],[109,84,75,63,125,71,40]];
-// 22 and 23 Dec 2026 were dealt three times each, 24 Dec twice. REDEAL counts the deals: anyone who played an earlier set can play again, and the earlier sets (DEALT1, and DEALT24 for 24 Dec) stay out of the next few days
-const REDEAL={'2026-12-22':3,'2026-12-23':3,'2026-12-24':2},DEALT24=[80,114,8,97,90,121,76],DEALT1=[85,11,7,94,19,37,120,117,113,82,5,21,78,35,57,9,31,39,104,20,47,0,22,36,33,42,35];
-// later on 22 Dec prompt 48 (home city) was removed: 17 took its place. Results that already have 48 stay as they are
-const SWAP={'2026-12-22':[48,17]};
+const PIN=[[89,26,6,50,55,61,27],[10,107,38,73,124,17,83],[9,106,81,19,6,127,23],[43,132,96,62,46,3,115],[109,84,75,63,125,133,40]];
+// 22 and 23 Dec 2026 were dealt three times each, 24 Dec twice. REDEAL counts the deals: anyone who played an earlier set can play again, and the earlier sets (DEALT1, and OUT by day number) stay out of the next few days
+const REDEAL={'2026-12-22':3,'2026-12-23':3,'2026-12-24':2,'2026-12-25':1},OUT={3:[80,114,8,97,90,121,76],4:[71]},DEALT1=[85,11,7,94,19,37,120,117,113,82,5,21,78,35,57,9,31,39,104,20,47,0,22,36,33,42,35];
+// later on 22 Dec prompt 48 (home city) was removed: 17 took its place. Results that already have 48 stay as they are. 25 Dec got its one-off question the same way
+const SWAP={'2026-12-22':[48,17],'2026-12-25':[71,133]};
 const SCH=[],WINDOW=8,ONEWAIT=Math.max(0,Math.min(WINDOW,ONES.length-2)),PLAYED=Q.map(()=>-16),topRP=i=>TIERS[Math.max(...Q[i].ans.map(a=>a.t))].p;
 // one to three hard prompts with about as many easy ones, and a perfect day must be able to reach HQ
 function fairDay(d){const n=l=>d.filter(i=>LV[i]===l).length,hard=n(3);return hard>=1&&hard<=3&&Math.abs(hard-n(1))<=1&&d.reduce((s,i)=>s+topRP(i),0)>=CP0[CP0.length-1].a}
 // neighbours are never both hard and never the same kind
 const goodOrder=d=>d.every((i,k)=>!k||!(LV[i]===3&&LV[d[k-1]]===3)&&KIND[i]!==KIND[d[k-1]]);
 // daily schedule: seven random prompts, no two alike and none from the last WINDOW days. The longer a prompt hasn't come up, the likelier it is.
-// One of the seven is a one-off question: on 24 Dec 2026, and every day from 26 Dec on. There are only a few, so those come back sooner: any but the last ones played (ONEWAIT days).
+// One of the seven is a one-off question, from 24 Dec 2026 on. There are only a few, so those come back sooner: any but the last ones played (ONEWAIT days).
 // Each day also rolls how many of each kind it takes (0 to 2), so no kind turns up on a fixed pattern. Draws again until the day is fair
 function deal(n){
   const r=rng('deal'+n),wait=i=>n-PLAYED[i]-(Q[i].one?ONEWAIT:WINDOW),pool=ALL.filter(i=>wait(i)>0&&!(n<6&&DEALT1.includes(i))),ones=ONES.filter(i=>wait(i)>0);
@@ -814,7 +814,7 @@ function deal(n){
       if(day.length<7&&room[k]&&!day.some(j=>alike(i,j))){day.push(i);room[k]--}}
     if(day.length===7&&fairDay(day))for(let k=0;k<200;k++){day=shuffled(r,day);if(goodOrder(day))return day}}
   return shuffled(r,pool).slice(0,7)}
-function sched(n){while(SCH.length<=n){const k=SCH.length,day=PIN[k]?PIN[k].slice():deal(k);day.concat(k===3?DEALT24:[]).forEach(i=>PLAYED[i]=k);SCH.push(day)}return SCH[n]}
+function sched(n){while(SCH.length<=n){const k=SCH.length,day=PIN[k]?PIN[k].slice():deal(k);day.concat(OUT[k]||[]).forEach(i=>PLAYED[i]=k);SCH.push(day)}return SCH[n]}
 function pickDay(d){const n=dayNum(d);return n>=0?sched(n):shuffled(rng('day'+d)).slice(0,7)}
 // is q this day's set in any order, or the same set from before its swap?
 function isSet(d,q){const key=x=>x.slice(0,7).sort((a,b)=>a-b).join(),a=key(q||[]),now=pickDay(d),s=SWAP[d];return a===key(now)||!!s&&a===key(now.map(i=>i===s[1]?s[0]:i))}
@@ -1327,7 +1327,7 @@ async function dailyPct(score,day){
   if(SITE){try{const d=await api('daily',{name:player().name,day,score,deal:REDEAL[day]||1});realPct(day,d.others,d.below,d.equal)}catch(e){}return}
   await Promise.race([capsReady,new Promise(r=>setTimeout(r,8000))]);
   if(!DB)return;
-  const col=DB.collection('lb_daily'),key=day+(REDEAL[day]?'#'+REDEAL[day]:'');   // scores from a re-dealt day's earlier sets don't mix with the latest
+  const col=DB.collection('lb_daily'),key=day+(REDEAL[day]>1?'#'+REDEAL[day]:'');   // scores from a re-dealt day's earlier sets don't mix with the latest
   try{if(UID){const me=col.doc(UID),snap=await me.get(),v=snap.exists?snap.data():null;if(!v||v.day!==key||v.v!==2)await me.set({score,day:key,at:Date.now(),v:2})}}catch(e){}
   try{let docs;
     try{docs=(await col.where('day','==',key).limit(1000).get()).docs}
