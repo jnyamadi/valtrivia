@@ -1,0 +1,20 @@
+/* Colours, type and buttons every screen shares. */
+@property --glow{syntax:"<color>";inherits:true;initial-value:#ffab5e}
+@property --glow2{syntax:"<color>";inherits:true;initial-value:#ff6a4d}
+:root{transition:--glow 1.6s ease,--glow2 1.6s ease;color-scheme:dark;--ink:#f6f2ee;--mute:#cdc5cf;--dim:#9c94a4;--glow:#ffab5e;--glow2:#ff6a4d;--gold:#ffd98a;--line:#ffffff2a;--bg:#120e17;--hd:"Chakra Petch","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+html{overflow-x:clip}
+body{color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
+h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.04;font-weight:700}
+button{font:600 16px var(--hd);cursor:pointer;border:0;color:inherit;background:none;min-height:44px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+[hidden]{display:none!important}
+.cut{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.btn{background:linear-gradient(90deg,var(--glow),var(--glow2));color:#170f1d;transition:transform .15s,filter .2s,background .8s;font-size:19px;padding:13px 28px;transition:transform .15s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:drop-shadow(0 0 16px color-mix(in srgb,var(--glow) 67%,transparent))}
+.btn:active{transform:translateY(2px)}
+.btn.ghost{background:#ffffff0d;color:var(--ink);box-shadow:inset 0 0 0 1.5px #ffffff55;border-radius:10px}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--glow);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--glow) 38%,transparent))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
