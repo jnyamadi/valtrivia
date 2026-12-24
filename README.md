@@ -14,16 +14,23 @@ Each prompt asks you to name something from Valorant, such as an agent, a map, a
 
 ## How it's built
 
-The game is one HTML file with no frameworks. The globe is drawn on a canvas, and the music and sound effects are made in the browser. It runs on Cloudflare Workers, with a small D1 database for scores and feedback.
+The game is plain HTML, CSS and JavaScript, with no frameworks and no build step. The globe is drawn on a canvas, and the music and sound effects are made in the browser. It runs on Cloudflare Workers, with a small D1 database for scores and feedback.
 
 | File | What it does |
 |---|---|
-| `public/index.html` | The whole game, built into one file |
+| `public/index.html` | The page itself |
+| `public/css/` | Styles, one file per screen |
+| `public/js/` | The game. `main.js` starts it, and each file says at the top what it does |
+| `public/js/schedule.js` | Picks the daily prompts, the same for everyone |
+| `public/js/grid-puzzle.js` | Builds Agent Grid boards that can always be finished |
+| `public/js/matching.js` | Works out which answer you meant, typos included |
+| `public/js/data/` | Prompts, maps, ranks and ability nicknames |
 | `public/terms.html`, `public/privacy.html`, `public/legal.css` | Terms of service and privacy policy |
 | `public/404.html`, `public/_headers` | Not-found page and security headers |
 | `public/preview.jpg` | The picture shown when someone shares a link |
 | `src/worker.js` | Saves scores, feedback and daily totals, and works out "better than X% of players" |
 | `wrangler.jsonc` | Tells Cloudflare how to run all of this |
+| `test/` | Tests for the puzzles, the daily prompts, answer matching and the server |
 | `docs/hosting.md` | How to put it online and read the scores and feedback |
 
 ## Run it on your computer
@@ -36,6 +43,12 @@ npm run dev
 ```
 
 Then open the address it prints. Scores and feedback go into a test database on your computer.
+
+To run the tests (Node.js 22.13 or newer, nothing to install):
+
+```sh
+npm test
+```
 
 ## What it saves
 
