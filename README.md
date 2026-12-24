@@ -6,7 +6,7 @@ A free daily Valorant trivia game in the browser. **[Play it here](https://valtr
 
 Each prompt asks you to name something from Valorant, such as an agent, a map, a skin line or a pro player. The rarer your answer, the more RP it scores, from Iron up to Radiant. Your RP flies you around a globe through every Valorant map in release order, from Bind to the Protocol's hidden HQ.
 
-- **Daily**: seven timed prompts, the same for everyone each day. They're picked at random with a mix of easy, medium and hard, and no two alike. Streaks unlock route colours and Team Deathmatch maps.
+- **Daily**: seven timed prompts, the same for everyone each day. They're picked at random with a mix of easy, medium and hard, and no two alike. One of them, the Clutch Question, has a single right answer, and every wrong guess lowers what it's worth. Streaks unlock route colours and Team Deathmatch maps.
 - **Infinity**: endless rounds, three lives, and a clock that keeps getting shorter.
 - **Agent Grid**: a 3×3 board. Name an agent who fits each row and column.
 
