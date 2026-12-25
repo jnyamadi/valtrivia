@@ -64,6 +64,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 #rail .zt{position:absolute;left:0;display:flex;align-items:center;gap:8px;font:600 12px Inter,sans-serif;color:#ffffff70;transform:translateY(50%);white-space:nowrap;transition:color .4s}
 #rail .zt i{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;background:var(--bg)}
 #rail .zt b{font:600 10px var(--hd);opacity:.7}
+#rail .zt.hq b{position:absolute;left:19px;top:100%}   /* under the name, so the score next to it has room */
 #rail .zt.got{color:var(--ink)}
 #rail .zt.got i{background:var(--mc);border-color:var(--mc);box-shadow:0 0 8px var(--mc)}
 #rail .zt.got{color:var(--ink)}#rail .zt.here{color:var(--mc)}
@@ -478,7 +479,7 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 .board{max-width:480px;gap:6px;margin-top:12px;grid-template-columns:minmax(88px,.9fr) repeat(3,minmax(0,1fr))}.ghd{font-size:13.5px}.ghd.row{font-size:13px}.gc{aspect-ratio:1.35;border-radius:11px}.gc i{font-size:22px}.gc.done b{font-size:15.5px}.gc.done small{font-size:10px}.gwhich{margin-top:14px;font-size:14px}
 #eTitle{font-size:clamp(34px,4vw,56px)}
 .stats b{font-size:17px}.stats b.long{font-size:14px}
-#rail .badge{left:120px}#rail .badge b{font-size:21px}
+#rail .badge{left:114px}#rail .badge b{font-size:18px}   /* between the map names and the text column */
 }
 @media(min-width:561px) and (max-width:1100px){.panel{margin:0 0 0 28px;width:min(500px,54vw)}}
 @media(min-width:561px) and (max-width:900px){.panel{width:min(480px,calc(100% - 56px))}}
@@ -546,7 +547,7 @@ form{margin-top:14px}.send{width:44px;min-height:44px}
 <div class="modal" id="mFb" hidden role="dialog" aria-modal="true" aria-labelledby="fhT"><div class="box"><h2 id="fhT">Feedback <button type="button" data-close aria-label="Close">×</button></h2><form class="fb" id="fhForm"><label class="note" for="fhText">Have an idea for a future update, or think an answer is wrong? Say it here.</label>
   <textarea id="fhText" maxlength="800" rows="4" placeholder="I'd like to see…"></textarea>
   <div class="fbr"><button class="btn cut" type="submit" id="fhSend">Send feedback</button><small id="fhMsg" aria-live="polite"></small></div></form></div></div>
-<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running. Stuck? Skip moves on for 0 RP.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order, with a stop every 400 to 450 RP. Reach Lotus at 3,400 RP to clear the daily. The Protocol’s hidden HQ is at 5,500, and it takes several Radiants to get there. One Radiant is worth about two and a half stops on its own.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Skin answers show their store tier in its colour: Select, Deluxe, Premium, Exclusive or Ultra. For a 2.0 line, the plain name counts too, so "Prime" is fine for Prime 2.0.</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. If an agent is the only one left for another square, the game says so and it doesn't cost a guess. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>After a daily, you see how your score compares with other players. It’s an estimate until 10 people have finished that day. Scores are saved without your real name, and other players can’t see them. The website also counts visits and games played, without cookies or names.</li><li>Clutch Question: one round of the daily has a single right answer. Your first try is worth Diamond, and each wrong guess drops it a rank, down to Iron.</li><li>In the other daily rounds, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valtrivia is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valtrivia was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. <span class="lglinks" hidden>Read the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></p></div></div>
+<div class="modal" id="mHelp" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="box help"><h2 id="helpT">How it works <button type="button" data-close aria-label="Close">×</button></h2><ul><li>Seven prompts a day, the same for everyone, 30 seconds each. Your answers save as you go. If you leave mid-prompt, its clock keeps running. Stuck? Skip moves on for 0 RP.</li><li>Any answer that fits counts. The rarer it is, the higher it ranks, from Iron (200 RP) up to Radiant (1,100 RP), in even steps of 150.</li><li>Your RP flies you around the world through every Valorant map, in release order. Reach Lotus at 3,400 RP to clear the daily. The Protocol’s hidden HQ moves every day: it’s 300 RP below the best score that day’s prompts allow, so it takes a Radiant on nearly every prompt that has one.</li><li>Play every day to build a streak. Streaks of 3, 7, 14, 30 and 100 days unlock route colours and Team Deathmatch maps for your globe. Tap your streak to see them and change your route.</li><li>Close typos are fixed for you. For abilities, "agent + what it does" works, like "Phoenix flash".</li><li>Skin answers show their store tier in its colour: Select, Deluxe, Premium, Exclusive or Ultra. For a 2.0 line, the plain name counts too, so "Prime" is fine for Prime 2.0.</li><li>Agent Grid: a 3×3 board where each square is a row and a column, like Controller and Can blind. Name an agent who fits both. You get 12 guesses, each agent once, and less obvious agents score more. If an agent is the only one left for another square, the game says so and it doesn't cost a guess. Squares only two or three agents fit add 300 or 150, every full row or column adds 200, and each guess left on a full board adds 100. One daily grid, then unlimited practice.</li><li>Infinity: three lives. Every answer in a row adds 10%, up to double points, and speed adds up to 100. Timing out costs a life and your combo. The clock shrinks every two rounds and wrong guesses cost 3 seconds.</li><li>After a daily, you see how your score compares with other players. It’s an estimate until 10 people have finished that day. Scores are saved without your real name, and other players can’t see them. The website also counts visits and games played, without cookies or names.</li><li>Clutch Question: one round of the daily has a single right answer. Your first try is worth Diamond, and each wrong guess drops it a rank, down to Iron.</li><li>In the other daily rounds, wrong guesses only cost time. Drag the globe to spin it.</li></ul><p class="legal"><b>Disclaimer.</b> Valtrivia is an unofficial, fan-made trivia game. It is not affiliated with, endorsed by, sponsored by or approved by Riot Games, Inc. or anyone officially involved in making VALORANT. VALORANT, Riot Games and all related names, characters and maps are trademarks or registered trademarks of Riot Games, Inc. and belong to their owner. The game is free to play, and its trivia is put together by fans, so it may contain mistakes or be out of date.</p><p class="legal ljj">Valtrivia was created under Riot Games’ “<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. <span class="lglinks" hidden>Read the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></p></div></div>
 <div class="modal" id="mStreak" hidden role="dialog" aria-modal="true" aria-labelledby="skT"><div class="box"><h2 id="skT">Streak <button type="button" data-close aria-label="Close">×</button></h2>
   <div class="sknow"><b id="skNow">0</b><span id="skSub"></span></div>
   <p>Play the daily every day to keep your streak going. Missing a day resets it, but every reward you unlock stays yours.</p>
@@ -624,7 +625,11 @@ const col=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,mix=(c,d,k)=>c.map((
 // Infinity and Agent Grid score higher than a daily, so their routes are longer: the same stops, further apart
 const ROUTE_K={daily:1,past:1,inf:3,dm:1.5,grid:1.5},LOTUS=8;let RK=1;
 const altMax=()=>CP[CP.length-1].a;
-function setRoute(mode){const k=ROUTE_K[mode]||1;if(k===RK)return;const r=k/RK;RK=k;CP.forEach((Z,i)=>Z.a=CP0[i].a*k);G.disp*=r;G.alt*=r;G.tw={from:G.disp,to:G.alt,t0:0,d:1};railShown=Math.round(railShown*r);railBuild()}
+// daily route: the same up to Lotus every day. From 26 Dec 2026 HQ sits HQ_GAP below the best score that day's prompts allow, and the stops after Lotus spread out to meet it
+const HQ_GAP=300,HQ_FROM=5,bestDay=d=>d.reduce((s,i)=>s+topRP(i),0);
+function dayRoute(d,qids){const L=CP0[LOTUS].a,n=CP0.length-1;if(dayNum(d)<HQ_FROM)return CP0.map(Z=>Z.a);
+  const hq=bestDay(qids.slice(0,7))-HQ_GAP;return CP0.map((Z,i)=>i<=LOTUS?Z.a:Math.round((L+(hq-L)*(i-LOTUS)/(n-LOTUS))/50)*50)}
+function setRoute(mode,d,qids){const k=ROUTE_K[mode]||1,as=mode==='daily'||mode==='past'?dayRoute(d,qids):CP0.map(Z=>Z.a*k);if(as.every((a,i)=>a===CP[i].a))return;const r=as[as.length-1]/altMax();RK=k;CP.forEach((Z,i)=>Z.a=as[i]);G.disp*=r;G.alt*=r;G.tw={from:G.disp,to:G.alt,t0:0,d:1};railShown=Math.round(railShown*r);railBuild()}
 const zoneAt=a=>{let z=0;CP.forEach((Z,i)=>{if(a>=Z.a)z=i});return z};
 const Q=[
  {c:'Agents',t:'Name any agent',l:'1',g:'any',a:'Jett:0;Reyna:0;Sage:0;Phoenix:1;Omen:1;Sova:1;Raze:2;Killjoy:2:kj;Brimstone:3:brim;Cypher:2;Viper:3;Skye:3;Breach:3;Chamber:3;Neon:3;Fade:3;KAY/O:3:kayo;Gekko:3;Yoru:3;Astra:4;Clove:3;Iso:5;Harbor:5;Deadlock:5;Vyse:4;Tejo:4;Waylay:4;Miks:6;Hush:6;Veto:4'},
@@ -797,8 +802,9 @@ const REDEAL={'2026-12-22':3,'2026-12-23':3,'2026-12-24':3,'2026-12-25':1},OUT={
 // later on 22 Dec prompt 48 (home city) was removed: 17 took its place. Results that already have 48 stay as they are. 25 Dec got its one-off question the same way
 const SWAP={'2026-12-22':[48,17],'2026-12-25':[71,133]};
 const SCH=[],WINDOW=8,ONEWAIT=Math.max(0,Math.min(WINDOW,ONES.length-2)),PLAYED=Q.map(()=>-16),topRP=i=>TIERS[Math.max(...Q[i].ans.map(a=>a.t))].p;
-// one to three hard prompts with about as many easy ones, and a perfect day must be able to reach HQ
-function fairDay(d){const n=l=>d.filter(i=>LV[i]===l).length,hard=n(3);return hard>=1&&hard<=3&&Math.abs(hard-n(1))<=1&&d.reduce((s,i)=>s+topRP(i),0)>=CP0[CP0.length-1].a}
+// one to three hard prompts with about as many easy ones, and a best possible score of BEST_MIN or more, which takes four prompts with a Radiant answer
+const BEST_MIN=6200;
+function fairDay(d){const n=l=>d.filter(i=>LV[i]===l).length,hard=n(3);return hard>=1&&hard<=3&&Math.abs(hard-n(1))<=1&&bestDay(d)>=BEST_MIN}
 // neighbours are never both hard and never the same kind
 const goodOrder=d=>d.every((i,k)=>!k||!(LV[i]===3&&LV[d[k-1]]===3)&&KIND[i]!==KIND[d[k-1]]);
 // daily schedule: seven random prompts, no two alike and none from the last WINDOW days. The longer a prompt hasn't come up, the likelier it is.
@@ -1069,12 +1075,12 @@ function climbTo(alt,fx){
 }
 let zTO;function zoneCard(Z){if(innerWidth<=900&&(G.view==='end'||run&&run.mode==='dm'))return;$('zAlt').textContent=Z.a.toLocaleString()+' '+U+' · checkpoint '+(CP.indexOf(Z)+1)+' of '+CP.length;$('zName').textContent=Z.n;$('zCity').textContent=Z.city;$('zText').textContent=Z.d;$('zone').classList.add('show');const ms=innerWidth<=900?2600:4200;G.zr=$('zone').getBoundingClientRect();G.zUntil=performance.now()+ms+600;clearTimeout(zTO);zTO=setTimeout(()=>$('zone').classList.remove('show'),ms)}
 const railPos=a=>{let i=0;while(i<CP.length-2&&a>=CP[i+1].a)i++;const f=clamp((a-CP[i].a)/(CP[i+1].a-CP[i].a),0,1);return(i+f)/(CP.length-1)*100};
-function railBuild(){$('railZones').innerHTML=CP.map((Z,i)=>`<div class="zt" data-i="${i}" style="bottom:${railPos(Z.a)}%;--mc:${Z.c1}"><i></i>${esc(Z.n)}<b>${Z.a.toLocaleString()}</b></div>`).join('');
+function railBuild(){$('railZones').innerHTML=CP.map((Z,i)=>`<div class="zt${Z.hq?' hq':''}" data-i="${i}" style="bottom:${railPos(Z.a)}%;--mc:${Z.c1}"><i></i>${esc(Z.n)}<b>${Z.a.toLocaleString()}</b></div>`).join('');
   $('railFill').style.backgroundImage=`linear-gradient(to top,${CP.map(Z=>`${Z.c1} ${railPos(Z.a)}%`).join(',')})`}
 function railSize(){railPlace(G.alt)}
 let railShown=0,railRaf;
 function railPlace(a){const p=railPos(a),H=$('rail').clientHeight;$('railBadge').style.transform=`translateY(calc(50% - ${p/100*H}px))`;$('railFill').style.clipPath=`inset(${100-p}% -10px 0 -10px)`}
-function rail(){const a=G.alt;railPlace(a);$('railZone').textContent=CP[zoneAt(a)].n;
+function rail(){const a=G.alt;railPlace(a);{const Z=CP[zoneAt(a)];$('railZone').textContent=Z.hq?'HQ':Z.n}
   const zi=zoneAt(a);document.querySelectorAll('#railZones .zt').forEach(el=>{el.classList.toggle('got',a>=CP[+el.dataset.i].a);el.classList.toggle('here',+el.dataset.i===zi)});
   cancelAnimationFrame(railRaf);const from=railShown,t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/1500);railShown=Math.round(lerp(from,a,1-(1-k)**3));$('railAlt').textContent=railShown>=10000?(railShown/1000).toFixed(1).replace(/\.0$/,'')+'k':railShown.toLocaleString();if(k<1)railRaf=requestAnimationFrame(step)};railRaf=requestAnimationFrame(step)}
 
@@ -1097,7 +1103,7 @@ function renderHome(){
   {const top=[...STREAKS].reverse().find(m=>(store.bestStreak||0)>=m.d);$('skBadge').innerHTML=top?`${FLAME}${esc(top.n)}`:'';$('skBadge').style.setProperty('--c',top?top.c:'')}
   $('best').textContent=store.best?fmt(store.best):'none yet';
   const pd=$('pastDate');pd.max=d;pd.min=LAUNCH;if(!pd.value||pd.value<LAUNCH||pd.value>d){const p=new Date();p.setDate(p.getDate()-1);pd.value=ymd(p)<LAUNCH?LAUNCH:ymd(p)}pd.parentNode.hidden=d<=LAUNCH;
-  setRoute('daily');const alt=done?done.tot:0;G.alt=alt;G.disp=alt;G.tw.to=NaN;railShown=alt;rail();
+  setRoute('daily',d,done?done.qids:cur?cur.qids:pickDay(d));const alt=done?done.tot:0;G.alt=alt;G.disp=alt;G.tw.to=NaN;railShown=alt;rail();
 }
 setInterval(()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);let s=Math.floor((m-n)/1000);const h=Math.floor(s/3600);s%=3600;$('nextIn').textContent=[h,Math.floor(s/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')},1000);
 
@@ -1122,7 +1128,7 @@ function start(mode,date,focus){
   if(mode!=='dm')count(mode+'_start');
   if(mode==='daily'){const c=store.cur;if(c&&c.date===d&&isSet(d,c.qids)){run.qids=c.qids.slice();run.picks=c.picks.slice();run.i=run.picks.length}else{store.cur={date:d,qids,picks:[],i:-1,qs:0};save()}
     if(run.i>=7)return finish()}
-  setRoute(mode);G.alt=total();G.disp=G.alt;G.tw.to=NaN;railShown=G.alt;rail();show('play');S.pop();round();
+  setRoute(mode,d,run.qids);G.alt=total();G.disp=G.alt;G.tw.to=NaN;railShown=G.alt;rail();show('play');S.pop();round();
 }
 function tierIntro(go){$('tLad').innerHTML=TIERS.map((t,i)=>`<li style="--c:${t.c}">${ticon(i)}<b>${esc(t.n)}</b><span>${esc(EXPL[i].replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()))}.</span><i>${t.p.toLocaleString()} ${U}</i></li>`).join('');$('tGo').onclick=()=>{$('mTiers').hidden=true;go()};openM('mTiers')}
 // where a daily score lands: combine each prompt's odds across the day's seven
@@ -1365,7 +1371,7 @@ if(SITE&&(store.outbox||[]).length)setTimeout(async()=>{while((store.outbox||[])
 
 /* ================= RESULTS ================= */
 function finish(viewOnly){
-  stop();const m=run.mode,dm=m==='dm',inf=m==='inf',tot=total();setRoute(m);if(!viewOnly&&!dm)count(m+'_done');
+  stop();const m=run.mode,dm=m==='dm',inf=m==='inf',tot=total();setRoute(m,run.date,run.qids);if(!viewOnly&&!dm)count(m+'_done');
   if(m==='daily'&&!viewOnly){const y=new Date();y.setDate(y.getDate()-1);
     store.streak=store.last===ymd(y)?store.streak+1:store.last===run.date?store.streak:1;store.last=run.date;
     {const was=store.bestStreak||0;store.bestStreak=Math.max(was,store.streak);run.skHit=STREAKS.find(m=>m.d===store.streak&&m.d>was)||null;run.skDay=STREAKS.find(m=>m.d===store.streak)||null}
@@ -1377,7 +1383,7 @@ function finish(viewOnly){
   $('eKick').textContent=dm?`${run.ranked?"Today's Deathmatch":'Deathmatch practice'} ${run.early?'ended':'complete'}`:inf?`Infinity run ${run.early?'ended':'over'}${rec?' · new best':''}`:m==='past'?`Replay of ${run.date} complete`:`Daily #${dayNum(run.date)+1} complete`;
   $('eTitle').textContent=Z.ti;
   $('ePct').hidden=true;if(m==='daily'||m==='past'){showPct(pctEst(run.qids.slice(0,7),tot),m==='daily'?'est':'past');if(m==='daily')dailyPct(tot,run.date)}
-  $('eLine').innerHTML=`Reached <b>${esc(Z.n)}</b> (${esc(Z.city.split(' · ')[0])}) at ${fmt(tot)}.`+(nx?` ${(nx.a-tot).toLocaleString()} short of ${esc(nx.n)}.`:' Every map visited.');
+  $('eLine').innerHTML=`Reached <b>${esc(Z.n)}</b> (${esc(Z.city.split(' · ')[0])}) at ${fmt(tot)}.`+(nx?` ${(nx.a-tot).toLocaleString()} short of ${esc(nx.n)}.${(m==='daily'||m==='past')&&!nx.hq?` Protocol HQ was at ${fmt(altMax())}.`:''}`:' Every map visited.');
   const code='VT-'+(m==='daily'||m==='past'?'D'+(dayNum(run.date)+1):m==='inf'?'I':'X')+'-'+String(Math.floor(rng(JSON.stringify(steps))()*9000)+1000);
   $('eCode').textContent=code;$('eName').textContent=`The ${Z.n} ${best?TIERS[best.t].n:'Static'}`;
   const pts=steps.slice(0,dm?40:inf?80:7),n=pts.length||1,X=i=>40+i*(620/Math.max(1,n-1)),Y=s=>s.t<0?104:96-s.t*13,dense=n>30,lab=i=>n<=14||i===0||(i+1)%(n>40?10:5)===0;
@@ -1652,7 +1658,7 @@ function newPoints(){if(store.ptsV===2)return;for(const h of Object.values(store
   for(const[d,h]of Object.entries(store.grid.hist))try{GR={grid:makeGrid(d),picks:h.picks,left:h.left};h.tot=gTotal()}catch(e){}GR=null;store.ptsV=2;save()}
 function boot(d){newPoints();applySettings();sfx=(store.set.sfx||'on')==='on';fitUI();sizeWorld();railBuild();renderHome();fitUI();if(document.fonts)document.fonts.ready.then(()=>{fitUI();colEdge()});requestAnimationFrame(frame);
   let r=d&&d.run;if(r&&r.mode==='daily'&&REDEAL[r.date]){if(isSet(r.date,r.qids))swapIn(r.date,r.qids,r.picks.length);else r=null}
-  if(r&&r.qids){run=r;run.tried=[];setRoute(r.mode);show('play');if(r.mode==='dm')run.found=[];else if(r.picks.length>r.i){run.i=r.picks.length;if(run.mode==='inf'?run.hearts<=0:run.i>=7)return finish()}G.alt=total();G.disp=G.alt;G.tw.to=NaN;rail();round()}
+  if(r&&r.qids){run=r;run.tried=[];setRoute(r.mode,r.date,r.qids);show('play');if(r.mode==='dm')run.found=[];else if(r.picks.length>r.i){run.i=r.picks.length;if(run.mode==='inf'?run.hearts<=0:run.i>=7)return finish()}G.alt=total();G.disp=G.alt;G.tw.to=NaN;rail();round()}
   else show('home')}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
