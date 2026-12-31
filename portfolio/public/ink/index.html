@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jason, in ink</title>
+<meta name="claude:search" content="Personal portfolio site where blue and orange ink drifts through clear water behind everything. Visitors swirl the ink with the cursor, wipe one project picture into another, watch the experience timeline fill like a tube, open a Valtrivia case study through a rising wave, and reach a flooded contact page. Also: fluid simulation portfolio, ink in water website.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f7f7">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="water" aria-hidden="true"></canvas>
+<header id="bar"><a class="me" href="#top">Jason</a><nav aria-label="Main"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#resume">Resume</a><a href="#contact">Contact</a></nav></header>
+
+<main id="home">
+  <section class="hero" id="top">
+    <h1 class="ink giant">Jason</h1>
+    <div class="intro"><p class="lead">I make things for the browser. Right now that's Valtrivia, a daily trivia game with a globe, a scoring system and a soundtrack I built from scratch.</p>
+      <a class="btn" href="#projects"><span>See the work</span></a></div>
+  </section>
+
+  <section id="projects">
+    <h2 class="ink">Projects</h2>
+    <article class="feature">
+      <a class="pic" href="#valtrivia" aria-label="Open the Valtrivia case study"><img class="fluid" data-under="u1" src="home.jpg" width="1800" height="1125" alt="Valtrivia home screen: today's game beside a dotted globe marked with Valorant maps"></a>
+      <img id="u1" src="grid.jpg" hidden alt="">
+      <div class="cap"><h3>Valtrivia</h3><div><p>A free Valorant trivia game with seven new timed prompts every day. Rarer answers score more, and your points fly you around a globe, map by map.</p>
+        <div class="links"><a class="btn" href="#valtrivia"><span>Read the case study</span></a><a class="btn line" href="https://valtrivia.net"><span>Play it</span></a></div></div></div>
+    </article>
+    <div class="pair">
+      <article><div class="pic"><div class="fluid blank" data-seed="1"></div></div><h3>Project two</h3><p class="soft">Placeholder. A picture, a name and two sentences go here.</p></article>
+      <article><div class="pic"><div class="fluid blank" data-seed="2"></div></div><h3>Project three</h3><p class="soft">Placeholder. A picture, a name and two sentences go here.</p></article>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2 class="ink">Experience</h2>
+    <div class="time">
+      <article class="stop big"><i class="dot"></i><div><h3>Creator, Valtrivia</h3><p>December 2026 to now. I design it, write it and run it: the game, the server and the pool of more than 130 prompts.</p></div></article>
+      <article class="stop"><i class="dot"></i><div><h4>21 December</h4><p>First commit. Agent Grid, a second way to play, went in the same day.</p></div></article>
+      <article class="stop"><i class="dot"></i><div><h4>22 December</h4><p>Moved it to its own site on Cloudflare, with a SQL database for scores and feedback, and gave it its name.</p></div></article>
+      <article class="stop"><i class="dot"></i><div><h4>24 December</h4><p>Added Clutch Questions, which have one right answer that's worth less with every wrong guess.</p></div></article>
+      <article class="stop"><i class="dot"></i><div><h4>30 December</h4><p>Taught it the everyday names people actually type for melee skins.</p></div></article>
+      <article class="stop big soft"><i class="dot"></i><div><h3>Role, company</h3><p>Placeholder. A job, internship, club or volunteer role goes here, with two or three results.</p></div></article>
+    </div>
+  </section>
+
+  <section id="resume">
+    <h2 class="ink">Resume</h2>
+    <ul class="skills">
+      <li><b>JavaScript</b><span>No framework. Valtrivia is one HTML file.</span></li>
+      <li><b>Canvas and WebGL</b><span>The game's globe, and the ink on this page.</span></li>
+      <li><b>Web Audio</b><span>Drums, bass and synths made in code.</span></li>
+      <li><b>Cloudflare Workers</b><span>Scores, feedback and daily totals.</span></li>
+      <li><b>SQL</b><span>A D1 database with no emails or IP addresses in it.</span></li>
+      <li><b>HTML and CSS</b><span>Layouts that hold up on a phone.</span></li>
+      <li class="soft"><b>Education</b><span>Placeholder. School, course and years.</span></li>
+    </ul>
+  </section>
+
+  <section id="contact" class="flood">
+    <h2 class="ink">Contact</h2>
+    <div class="talk">
+      <div><p class="lead">Got an idea, a job or a wrong trivia answer? Write to me.</p>
+        <p class="ways"><a href="mailto:valtrivia.net@gmail.com">valtrivia.net@gmail.com</a><a href="https://github.com/jnyamadi">github.com/jnyamadi</a></p></div>
+      <form id="contact-form" novalidate>
+      <label for="cf-name">Name</label><input id="cf-name" name="name" autocomplete="name" maxlength="80" required>
+      <label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+      <label for="cf-message">Message</label><textarea id="cf-message" name="message" rows="5" maxlength="4000" required></textarea>
+      <div hidden><input id="cf-website" name="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>
+      <button type="submit">Send message</button>
+      <p id="cf-status" role="status"></p>
+    </form>
+    </div>
+    <footer><p>Made by Jason</p><a href="#top">Back to the surface</a></footer>
+  </section>
+</main>
+
+<main id="case" hidden>
+  <section class="chead">
+    <a class="back" href="#projects">All projects</a>
+    <h1 class="ink wide">Valtrivia</h1>
+    <div class="facts"><p class="lead">A daily game about knowing the answer nobody else thinks of.</p>
+      <dl><div><dt>Role</dt><dd>Design, code and sound</dd></div><div><dt>Made with</dt><dd>JavaScript, Canvas, Web Audio, Cloudflare Workers, D1</dd></div><div><dt>Live since</dt><dd>December 2026</dd></div></dl></div>
+  </section>
+  <section><div class="pic full"><img class="fluid" data-under="u2" src="home.jpg" width="1800" height="1125" alt="Valtrivia home screen with the globe"></div><img id="u2" src="play.jpg" hidden alt=""></section>
+  <section class="split">
+    <div><h2>Rare beats right</h2><p>Every prompt has many correct answers, so being right isn't enough. The fewer players who'd think of yours, the higher it ranks, from Iron up to Radiant.</p></div>
+    <ol class="tiers"><li style="--w:18.2%"><b>Iron</b><i></i><span>200</span></li><li style="--w:31.8%"><b>Silver</b><i></i><span>350</span></li><li style="--w:45.5%"><b>Gold</b><i></i><span>500</span></li><li style="--w:59.1%"><b>Diamond</b><i></i><span>650</span></li><li style="--w:72.7%"><b>Ascendant</b><i></i><span>800</span></li><li style="--w:86.4%"><b>Immortal</b><i></i><span>950</span></li><li class="top" style="--w:100%"><b>Radiant</b><i></i><span>1,100</span></li></ol>
+  </section>
+  <section class="split flip">
+    <div class="pic"><img class="fluid" data-under="u3" src="grid.jpg" width="1800" height="1125" alt="Agent Grid: a three by three board, with one square filled in and a route lit up on the globe"></div><img id="u3" src="home.jpg" hidden alt="">
+    <div><h2>Your score is a journey</h2><p>Points don't just add up in a corner. They fly you across a dotted globe, drawn live on a canvas, through every Valorant map in the order it was released.</p><p>Agent Grid uses the same globe with a different puzzle: name an agent who fits both the row and the column.</p></div>
+  </section>
+  <section class="split">
+    <div><h2>No audio files</h2><p>The kick, claps, hats, bass, pads and lead are all synthesised in the browser while you play, so the soundtrack adds nothing to download.</p></div>
+    <div><h2>No sign-up</h2><p>There are no accounts and no cookies. The database keeps a display name, a random ID, scores and feedback, and never an email or IP address. That's enough to tell you what share of players you beat.</p></div>
+  </section>
+  <section class="flood end">
+    <h2 class="ink">Play it</h2>
+    <div class="links"><a class="btn" href="https://valtrivia.net"><span>valtrivia.net</span></a><a class="btn line" href="https://github.com/jnyamadi/valtrivia"><span>Read the code</span></a><a class="btn line" href="#projects"><span>Back to projects</span></a></div>
+    <p class="fine">Valtrivia is an unofficial fan game. It isn't affiliated with or endorsed by Riot Games.</p>
+  </section>
+</main>
+<svg id="veil" aria-hidden="true"><path/><path/></svg>
+<script>
+{ // Contact form: posts to /api/contact (see portfolio/src/worker.js)
+  const form = document.getElementById('contact-form'), status = document.getElementById('cf-status');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const bad = [...form.elements].find(el => el.willValidate && !el.checkValidity());
+    if (bad) { status.textContent = bad.validationMessage; bad.focus(); return; }
+    const button = form.querySelector('button');
+    button.disabled = true; status.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const out = await r.json();
+      if (r.ok && out.ok) { form.reset(); status.textContent = 'Sent. Thanks for writing.'; }
+      else { status.textContent = out.error || 'That did not send.'; form.elements[out.field]?.focus(); }
+    } catch {
+      status.textContent = 'Not sent: this preview has no server behind it. Email valtrivia.net@gmail.com instead.';
+    }
+    button.disabled = false;
+  });
+}
+</script>
+<script src="ink.js"></script>
+</body>
+</html>

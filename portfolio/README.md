@@ -1,16 +1,17 @@
-# Personal site: five versions
+# Personal site
 
-Five complete designs with the same content. Pick one, delete the rest.
+`public/ink` is the main site. The other five folders are alternative designs with the same content; delete the ones you don't want.
 
 | Folder | Idea | What moves |
 |---|---|---|
+| `public/ink` | Ink in clear water, plus a Valtrivia case study | One fluid simulation bends the headings, wipes between pictures, fills the timeline and floods the contact page |
 | `public/marbling` | Marbled paper with wet ink | A WebGL fluid solver stirs the pattern and your name |
 | `public/descent` | One long dive, from a boat to the seabed | Fish with real spines, schools that scatter, a swinging fishing line |
 | `public/jelly` | Your name in five gelatin letters | Soft-body letters to throw, cards with springy edges, skills that pile up |
 | `public/clothesline` | Laundry day | Cloth you can grab, in a wind that changes |
 | `public/stretch` | Black, white and one blue | A variable font whose letters trade width; also prints as a resume |
 
-No frameworks and no build step: each design is one HTML file and a picture or two. All of them work on phones, by keyboard and with reduced motion switched on.
+No frameworks and no build step: each design is plain HTML, CSS and JavaScript. All of them work on phones, by keyboard and with reduced motion switched on.
 
 ## Fill in
 

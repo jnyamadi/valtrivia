@@ -1,0 +1,124 @@
+:root{color-scheme:light;--ink:#0b1233;--blue:#1b2bd6;--hot:#f2461d;--water:#f3f7f7;--ease:cubic-bezier(.16,1,.3,1);--g:max(4vw,18px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--water)}
+body{margin:0;color:var(--ink);font:400 18px/1.55 "Rethink Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+#water{position:fixed;inset:0;width:100%;height:100%;display:block}
+html:not(.gl) #water{display:none}
+main,#bar{position:relative}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:.07em}
+:focus-visible{outline:3px solid var(--hot);outline-offset:5px;border-radius:4px}
+p{margin:0 0 1em;max-width:36em}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(36px,4.6vw,68px)}
+h3{font-size:clamp(28px,3vw,44px)}
+h4{font-size:24px;letter-spacing:-.02em}
+.ink{letter-spacing:-.055em;line-height:.95;width:max-content;max-width:100%;white-space:nowrap}
+h2.ink{font-size:clamp(68px,15.5vw,250px);margin-left:-.05em}
+.giant{font-size:min(36vw,74svh);line-height:.8;margin-left:-.05em}
+.wide{font-size:clamp(76px,22vw,370px);margin-left:-.05em}
+.gl .ink{color:transparent}
+.gl .fluid{opacity:0}
+.lead{font-size:clamp(21px,2vw,30px);line-height:1.34;letter-spacing:-.015em;max-width:25em}
+.soft{color:#56607d}
+section{padding:clamp(90px,13vw,210px) var(--g) 0}
+
+#bar{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px var(--g);font-weight:600;transition:color .5s,translate .7s var(--ease)}
+#bar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--water);opacity:0;transition:opacity .4s,background .4s}
+#bar.solid::before{opacity:1}#bar.wet::before{background:var(--blue)}
+#bar.away{translate:0 -102%}
+#bar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+#bar .me{font-size:22px;font-weight:700;letter-spacing:-.04em}
+nav{display:flex;gap:clamp(14px,2.6vw,38px)}
+nav a{position:relative}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;border-radius:2px;background:currentColor;scale:0 1;transform-origin:right;transition:scale .6s var(--ease)}
+nav a:hover::after,nav a[aria-current]::after{scale:1 1;transform-origin:left}
+#bar.wet{color:#fff}
+
+/* buttons fill with liquid from wherever the pointer came in */
+.btn,form button{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border:0;border-radius:28px;background:var(--ink);color:#fff;font:600 18px "Rethink Sans",sans-serif;text-decoration:none;cursor:pointer;transition:border-radius .7s var(--ease),color .35s}
+.btn::before,form button::before{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:var(--y,100%);width:240%;aspect-ratio:1;border-radius:46% 54% 57% 43%/51% 44% 56% 49%;background:var(--hot);translate:-50% -50%;scale:0;rotate:0deg;transition:scale .75s var(--ease),rotate 1.1s var(--ease)}
+.btn:hover::before,.btn:focus-visible::before,form button:hover::before{scale:1;rotate:120deg}
+.btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.line:hover,.btn.line:focus-visible{color:#fff}
+.links{display:flex;flex-wrap:wrap;gap:12px}
+
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:90px;padding-bottom:clamp(28px,5vh,60px)}
+.hero h1{margin-top:auto;margin-bottom:clamp(20px,5vh,64px)}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 60px;flex-wrap:wrap}.intro p{margin:0}
+
+.pic{display:block;border-radius:0;position:relative}
+.pic img,.pic .blank{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.blank{background:linear-gradient(160deg,#cfd8ff,#1b2bd6 60%,#f2461d)}
+.feature{margin-top:clamp(28px,5vw,80px)}
+.cap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 60px;padding-top:30px}
+.cap h3{font-size:clamp(40px,5.4vw,84px)}
+.cap p{font-size:20px}
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,6vw,110px);margin-top:clamp(70px,10vw,170px);align-items:start}
+.pair article:nth-child(2){margin-top:clamp(40px,12vw,190px)}
+.pair h3{margin:24px 0 10px}
+
+.time{margin-top:clamp(40px,6vw,100px);padding-left:clamp(46px,34vw,620px)}
+.stop{position:relative;padding-bottom:clamp(56px,7vw,110px)}
+.stop:last-child{padding-bottom:0}
+.dot{position:absolute;left:calc(-1*clamp(36px,7vw,130px));top:.3em;width:22px;height:22px;border-radius:50%;background:var(--blue)}
+.big .dot{top:.7em}
+.gl .dot{opacity:0}
+.stop p{margin:12px 0 0;font-size:20px}
+.stop h4{color:var(--blue)}
+
+.skills{list-style:none;margin:clamp(36px,5vw,80px) 0 0;padding:0}
+.skills li{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px 40px;align-items:center;padding:clamp(18px,2vw,30px) 0;border-top:2px solid var(--ink);transition:color .3s,padding .8s var(--ease)}
+.skills li:last-child{border-bottom:2px solid var(--ink)}
+.skills b{font-size:clamp(28px,4.2vw,64px);line-height:1;letter-spacing:-.04em}
+.skills li::before{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:var(--y,100%);width:230%;aspect-ratio:1;border-radius:47% 53% 56% 44%/52% 45% 55% 48%;background:var(--blue);translate:-50% -50%;scale:0;transition:scale .9s var(--ease),rotate 1.4s var(--ease)}
+@media(hover:hover){.skills li:hover{color:#fff;padding-left:28px;padding-right:28px}.skills li:hover::before{scale:1;rotate:90deg}}
+
+.flood{color:#fff;margin-top:clamp(110px,16vw,260px)}
+html:not(.gl) .flood{background:var(--blue)}
+.flood :focus-visible{outline-color:#fff}.flood .field :focus-visible{outline:0}
+.talk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px clamp(30px,7vw,130px);margin-top:clamp(36px,5vw,80px)}
+.ways{display:grid;justify-items:start;gap:4px;margin-top:28px}.ways a{min-height:40px;font-size:20px}
+form{display:grid}
+label{font-weight:600;margin-top:22px}
+.field{position:relative}
+input,textarea{display:block;width:100%;border:0;border-bottom:2px solid #fff;border-radius:0;background:none;color:#fff;font:400 22px/1.4 "Rethink Sans",sans-serif;padding:8px 0 12px;resize:none;outline:0}
+.field input,.field textarea{border-color:transparent}
+.field svg{position:absolute;left:0;bottom:-20px;width:100%;height:44px;overflow:visible;pointer-events:none}
+.field path{fill:none;stroke:#fff;stroke-width:2;transition:stroke-width .4s}.field:focus-within path{stroke-width:4}
+form button{justify-self:start;margin-top:40px;background:#fff;color:var(--ink)}form button:hover{color:#fff}
+#cf-status{min-height:1.6em;margin:16px 0 0}
+footer{display:flex;justify-content:space-between;gap:20px;padding:clamp(70px,9vw,140px) 0 28px}footer p{margin:0}
+
+.chead{padding-top:120px}
+.back{display:inline-flex;min-height:44px;align-items:center;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 60px;margin-top:40px}
+dl{margin:0;display:grid;gap:14px}dl div{display:grid;grid-template-columns:8em minmax(0,1fr)}dt{font-weight:700}dd{margin:0}
+.chead+section{padding-top:clamp(40px,6vw,90px)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(30px,7vw,130px);align-items:center}
+.split p{font-size:20px;margin:22px 0 0}
+.tiers{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tiers li{display:grid;grid-template-columns:6.2em minmax(0,1fr) 3.4em;align-items:center;gap:12px}
+.tiers i{display:block;height:36px;width:var(--w);background:var(--blue);border-radius:4px 18px 18px 4px;transform-origin:left}
+.tiers .top i{background:var(--hot)}
+.tiers span{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.end{padding-bottom:60px;margin-top:clamp(110px,16vw,260px)}.end .links{margin-top:40px}
+.flood .btn{background:#fff;color:var(--ink)}.flood .btn.line{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.flood .btn:hover{color:#fff}
+.fine{margin:70px 0 0;font-size:16px;max-width:none}
+
+/* set by the script on things still below the fold, then taken off as they arrive */
+.rise{opacity:0;transform:translateY(46px) skewY(1.5deg)}
+.risen{transition:opacity .9s var(--ease),transform 1.2s var(--ease)}
+.tiers .rise{transform:none;opacity:1}.tiers i{transition:scale 1.5s var(--ease)}.tiers .rise i{scale:0 1}
+#veil{position:fixed;z-index:9;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+#veil path:first-child{fill:var(--hot)}#veil path{fill:var(--blue)}
+@media(max-width:800px){
+  body{font-size:17px}#bar{font-size:16px}#bar .me{display:none}nav{width:100%;justify-content:space-between}
+  .giant{font-size:38vw}.intro .btn{width:100%}
+  .cap,.pair,.talk,.facts,.split,.skills li{grid-template-columns:minmax(0,1fr)}
+  .flip .pic{order:2}
+  .pair article:nth-child(2){margin-top:0;padding-left:14vw}
+  .stop p,.cap p,.split p{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media print{#water,nav,form,.pic,.links,footer{display:none!important}.ink{color:#000!important;font-size:30pt!important}.flood,.flood *{color:#000!important;background:none!important}section{padding:14pt 0 0!important;margin:0!important;min-height:0!important}.dot{display:none}.time{padding:0}.stop{padding-bottom:8pt}.rise{opacity:1;transform:none}}
