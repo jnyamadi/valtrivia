@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jason, from the surface down</title>
+<meta name="claude:search" content="Personal portfolio site drawn as an ocean descent. Scrolling lowers a fishing line from a small boat at sunset through reef, open water and darkness to the seabed, passing projects in portholes, experience, resume and contact. Fish swim, scatter from the cursor and glow in the deep. Also: underwater scroll story, deep sea portfolio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--foam:#f2fffb;--coral:#ff6f59;--sun:#ffd36b;--deep:#062b3f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:12vh}
+body{margin:0;background:#0b6f86;color:var(--foam);font:400 18px/1.55 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+#sea{position:fixed;inset:0;width:100%;height:100%;display:block}
+main,footer{position:relative}
+a{color:inherit;text-underline-offset:.2em}
+a:hover{color:var(--sun)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:6px}
+h1,h2,h3{font-weight:800;line-height:1.02;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(84px,17vw,232px);color:#3b1746;line-height:.85}
+h2{font-size:clamp(40px,6vw,76px)}
+h3{font-size:clamp(28px,3.2vw,40px)}
+p{margin:0 0 1em;max-width:54ch}
+section{padding:0 max(6vw,18px);max-width:1360px;margin:0 auto}
+
+nav{position:fixed;z-index:4;right:max(2.4vw,12px);top:50%;translate:0 -50%;display:grid;gap:2px}
+nav a{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:44px;text-decoration:none;font-weight:600;font-size:15px}
+nav a::after{content:"";width:12px;height:12px;border:2.5px solid currentColor;border-radius:50%;transition:background .3s,scale .3s}
+nav a[aria-current]::after{background:currentColor;scale:1.35}
+nav span{opacity:0;translate:8px 0;transition:.25s}
+nav a:hover span,nav a:focus-visible span,nav a[aria-current] span{opacity:1;translate:0}
+nav.day{color:#3b1746}
+
+.hero{height:100svh;min-height:540px;padding-top:clamp(56px,11vh,120px)}
+.hero p{color:#3b1746;font-size:clamp(18px,1.7vw,22px);font-weight:500;max-width:23em;margin-top:24px}
+.under{padding-top:34vh}
+
+.dive{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center;margin-top:8vh}
+.port{position:relative;aspect-ratio:1;width:100%;border-radius:50%;background:linear-gradient(140deg,#ffe0a1,#c98544 45%,#7a4527);padding:7%;box-shadow:inset 0 0 0 3px #5e3420}
+.port::before{content:"";position:absolute;inset:2.4%;border-radius:50%;border:clamp(8px,1vw,13px) dotted #5e3420;opacity:.75}
+.port>*{position:relative;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px #5e3420}
+.port img{object-position:92% 50%}
+.port .glass{position:absolute;inset:7%;width:auto;height:auto;background:radial-gradient(circle at 30% 24%,#ffffff70 0 7%,#fff0 26%);box-shadow:none;pointer-events:none}
+.port .empty{background:radial-gradient(circle at 50% 120%,#0fb5b5,#0a5a78 70%);display:grid;place-items:center;text-align:center;padding:14%;font-weight:600;color:#d5fbf6}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.links a,button{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:25px;border:0;background:var(--coral);color:#2a0713;font:600 18px Gabarito,sans-serif;text-decoration:none;cursor:pointer;transition:translate .25s cubic-bezier(.3,1.8,.5,1)}
+.links a+a{background:var(--foam);color:var(--deep)}
+.links a:hover,button:hover{translate:0 -4px;color:#2a0713}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,8vw,130px);margin-top:20vh;padding-right:clamp(0px,6vw,100px)}
+.pair article:nth-child(2){margin-top:16vh}
+.pair .port{max-width:380px;margin-bottom:24px}
+
+.exp{padding-top:44vh}
+.log{margin-top:6vh;display:grid;gap:9vh}
+.log article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:10px 48px}
+.log .when{font-size:20px;font-weight:600;color:var(--sun)}
+.log ul{margin:16px 0 0;padding:0;list-style:none}
+.log li{position:relative;padding-left:30px;margin-bottom:14px;max-width:58ch}
+.log li::before{content:"";position:absolute;left:0;top:.42em;width:12px;height:12px;border:2px solid #9ff0ec;border-radius:50%}
+.soft{color:#a5cfd8}
+.res{padding-top:44vh}
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:6vh}
+.kit ul{list-style:none;padding:0;margin:14px 0 0;font-size:20px}.kit li{padding:5px 0}
+.con{padding-top:52vh;padding-bottom:30vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:start}
+.con>div p{margin-top:18px}
+form{display:grid;gap:6px}
+label{font-weight:600;margin-top:10px}
+input,textarea{width:100%;font:400 18px/1.4 Gabarito,sans-serif;color:var(--foam);background:#0a3346;border:2px solid #4fa6b0;border-radius:16px;padding:12px 16px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--sun);outline:0}
+form button{justify-self:start;margin-top:16px;background:var(--sun)}
+#cf-status{min-height:1.6em;margin:8px 0 0}
+footer{padding:0 max(6vw,18px) 26px;font-size:16px;color:#f7dcae;text-align:center}footer p{max-width:none;margin:0}
+@media(max-width:800px){
+  section{padding-right:44px}
+  .dive,.log article,.con{grid-template-columns:minmax(0,1fr)}
+  .kit{grid-template-columns:minmax(0,1fr)}
+  .pair{gap:22px;padding-right:0}
+  .port .empty{font-size:15px;line-height:1.25;padding:8%}
+  nav{right:8px}nav span{display:none}
+  .con{padding-bottom:26vh}
+}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<nav aria-label="Main" class="day"><a href="#top"><span>Surface</span></a><a href="#projects" aria-label="Projects"><span>Projects</span></a><a href="#experience" aria-label="Experience"><span>Experience</span></a><a href="#resume" aria-label="Resume"><span>Resume</span></a><a href="#contact" aria-label="Contact"><span>Contact</span></a></nav>
+<main>
+  <section class="hero" id="top">
+    <h1>Jason</h1>
+    <p>I build things for the browser. My latest is a trivia game called Valtrivia. Everything else is further down, so follow the line.</p>
+  </section>
+
+  <section class="under" id="projects">
+    <h2>Projects</h2>
+    <div class="dive">
+      <div class="port"><img src="valtrivia.jpg" width="1440" height="900" alt="Valtrivia's dotted globe, with Valorant maps marked on it"><span class="glass"></span></div>
+      <div>
+        <h3>Valtrivia</h3>
+        <p style="margin-top:16px">A free daily Valorant trivia game. Seven timed prompts, the same for everyone each day. The rarer your answer, the more it scores and the further you fly around the globe.</p>
+        <p>It has an endless mode and an agent grid as well. The whole game is one HTML file with no framework, and its globe, music and sound effects are all generated in the browser.</p>
+        <div class="links"><a href="https://valtrivia.net">Play Valtrivia</a><a href="https://github.com/jnyamadi/valtrivia">Read the code</a></div>
+      </div>
+    </div>
+    <div class="pair">
+      <article><div class="port"><div class="empty">Nothing in here yet</div><span class="glass"></span></div><h3>Project two</h3><p class="soft" style="margin-top:12px">Placeholder. Swap in a picture, a name and two sentences.</p></article>
+      <article><div class="port"><div class="empty">Nothing in here yet</div><span class="glass"></span></div><h3>Project three</h3><p class="soft" style="margin-top:12px">Placeholder. Swap in a picture, a name and two sentences.</p></article>
+    </div>
+  </section>
+
+  <section class="exp" id="experience">
+    <h2>Experience</h2>
+    <div class="log">
+      <article><div class="when">December 2026 to now</div><div><h3>Creator, Valtrivia</h3><ul>
+        <li>Took a daily trivia game from first commit to a public site at valtrivia.net, with three modes and a pool of more than 130 prompts.</li>
+        <li>Built the server side on Cloudflare Workers, with a D1 (SQL) database for scores, feedback and player percentiles.</li>
+        <li>Kept it private by design: no accounts, no cookies, and no emails or IP addresses in the database.</li>
+        <li>Playtested it and rebalanced scoring, difficulty and which answers count.</li></ul></div></article>
+      <article class="soft"><div class="when">Dates</div><div><h3>Role, company</h3><p style="margin-top:14px">Placeholder. A job, internship, club or volunteer role goes here, with two or three results.</p></div></article>
+    </div>
+  </section>
+
+  <section class="res" id="resume">
+    <h2>Resume</h2>
+    <div class="kit">
+      <div><h3>Front end</h3><ul><li>JavaScript, no framework</li><li>HTML and CSS</li><li>Canvas animation</li><li>Web Audio</li></ul></div>
+      <div><h3>Back end</h3><ul><li>Cloudflare Workers</li><li>SQL with D1</li><li>HTTP APIs</li><li>Git and GitHub</li></ul></div>
+      <div class="soft"><h3>Education</h3><ul><li>School (placeholder)</li><li>Course or degree</li><li>Years</li></ul></div>
+    </div>
+  </section>
+
+  <section class="con" id="contact">
+    <div><h2>Contact</h2><p>You made it to the bottom. Leave a message with the anglerfish, or use the usual channels.</p>
+      <p><a href="mailto:valtrivia.net@gmail.com">valtrivia.net@gmail.com</a><br><a href="https://github.com/jnyamadi">github.com/jnyamadi</a></p></div>
+    <form id="contact-form" novalidate>
+      <label for="cf-name">Name</label><input id="cf-name" name="name" autocomplete="name" maxlength="80" required>
+      <label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+      <label for="cf-message">Message</label><textarea id="cf-message" name="message" rows="5" maxlength="4000" required></textarea>
+      <div hidden><input id="cf-website" name="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>
+      <button type="submit">Send message</button>
+      <p id="cf-status" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer><p>Made by Jason.</p></footer>
+<script>
+{ // Contact form: posts to /api/contact (see portfolio/src/worker.js)
+  const form = document.getElementById('contact-form'), status = document.getElementById('cf-status');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const bad = [...form.elements].find(el => el.willValidate && !el.checkValidity());
+    if (bad) { status.textContent = bad.validationMessage; bad.focus(); return; }
+    const button = form.querySelector('button');
+    button.disabled = true; status.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const out = await r.json();
+      if (r.ok && out.ok) { form.reset(); status.textContent = 'Sent. Thanks for writing.'; }
+      else { status.textContent = out.error || 'That did not send.'; form.elements[out.field]?.focus(); }
+    } catch {
+      status.textContent = 'Not sent: this preview has no server behind it. Email valtrivia.net@gmail.com instead.';
+    }
+    button.disabled = false;
+  });
+}
+</script>
+<script>
+{
+const cv = document.getElementById('sea'), c = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+let W, H, D, docH, SEA, FLOOR, k; // SEA and FLOOR are page y positions of the water line and the seabed
+const TAU = Math.PI*2, clamp = (v,a,b) => Math.max(a, Math.min(b, v)), lerp = (a,b,t) => a+(b-a)*t;
+let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
+const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const STOPS = [[0,'#18b3b0'],[.12,'#0c93a3'],[.32,'#0a6d8b'],[.55,'#0a4568'],[.78,'#0a2547'],[1,'#0b1431']].map(([p,h]) => [p, rgb(h)]);
+function water(d) { d = clamp(d,0,1); let i = 0; while (i < STOPS.length-2 && d > STOPS[i+1][0]) i++;
+  const [a,A] = STOPS[i], [b,B] = STOPS[i+1], t = (d-a)/(b-a); return A.map((v,j) => Math.round(lerp(v,B[j],t))); }
+const css = (a, o=1) => `rgba(${a[0]},${a[1]},${a[2]},${o})`;
+const depth = y => (y-SEA)/(FLOOR-SEA);
+
+// --- the surface: a row of springs that pass their height along
+let wave = [], GAP = 14;
+const surface = (x, t) => { const f = clamp(x/GAP,0,wave.length-1.001), i = f|0, h = wave[i] ? lerp(wave[i].h, wave[i+1].h, f-i) : 0;
+  return h + Math.sin(x*.0072+t*1.1)*8*k + Math.sin(x*.0151-t*1.6)*4*k; };
+function poke(x, v) { const n = Math.round(x/GAP); for (let i = -4; i <= 4; i++) if (wave[n+i]) wave[n+i].v += v*Math.exp(-i*i/6); }
+function ripple() { for (let s = 0; s < 2; s++) { for (const w of wave) { w.v += -w.h*.012; w.v *= .985; w.h += w.v; }
+  for (let i = 0; i < wave.length-1; i++) { const d = (wave[i].h-wave[i+1].h)*.18; wave[i].v -= d; wave[i+1].v += d; } } }
+
+// things that pass behind words fade back so the words stay easy to read
+let words = [];
+const cover = (x, y) => { for (const q of words) if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) return 1; return 0; };
+const readWords = () => words = [...document.querySelectorAll('main p, main li, main h2, main h3, .when, label')].map(e => { const q = document.createRange(); q.selectNodeContents(e); const b = q.getBoundingClientRect(); return [b.left-34, b.top+scrollY-26, b.right+34, b.bottom+scrollY+26]; });
+// --- fish: a head that steers and a spine that follows it, so the body bends with every turn
+const KINDS = [
+  { n:'coral',  c:['#ff7a59','#ffd2a8','#c93f45'], len:9, w:[.35,.85,1,.96,.8,.6,.4,.24,.14], s:8.5 },
+  { n:'sun',    c:['#ffcf4d','#fff2bd','#df8b2e'], len:8, w:[.4,1,1.25,1.2,.95,.62,.34,.16], s:8 },
+  { n:'violet', c:['#8f6ff0','#d7c8ff','#4f3bb0'], len:12, w:[.3,.62,.78,.8,.74,.66,.56,.45,.35,.26,.18,.12], s:9 },
+];
+let fish = [], school = [], snow = [], bubbles = [], jelly = [], plants = [];
+function makeFish(y, kind, size) { const K = KINDS[kind], f = { K, kind, x: rnd()*W, y, home: y, a: rnd()<.5?0:Math.PI, size: size*k, v: (.7+rnd()*.7)*k, ph: rnd()*TAU, p: [] };
+  for (let i = 0; i < K.len; i++) f.p.push({ x: f.x-Math.cos(f.a)*i*K.s*f.size, y: f.y }); return f; }
+const turn = (a, b, m) => { let d = ((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI; return a+clamp(d,-m,m); };
+function swim(f, t) {
+  let want = Math.cos(f.a) >= 0 ? 0 : Math.PI, fast = 1;
+  if (f.x > W+90) want = Math.PI; if (f.x < -90) want = 0;
+  want += Math.sin(t*.6+f.ph)*.3; if (Math.abs(f.y-f.home) > 60) want = Math.atan2(f.home-f.y, Math.cos(want)*160);
+  const dx = f.x-ptr.x, dy = f.y-(ptr.y+scrollY), d = Math.hypot(dx,dy);
+  if (ptr.on && d < 170) { want = Math.atan2(dy,dx); fast = 1+3*(1-d/170); }
+  f.a = turn(f.a, want, .028*fast); f.boost = lerp(f.boost||1, fast, .12);
+  const wag = Math.sin(t*5*f.v/k*Math.sqrt(f.boost)+f.ph)*.16; f.x += Math.cos(f.a+wag)*f.v*f.boost*1.5; f.y += Math.sin(f.a+wag)*f.v*f.boost*1.5;
+  const p = f.p, L = f.K.s*f.size; p[0].x = f.x; p[0].y = f.y;
+  for (let i = 1; i < p.length; i++) { let a = Math.atan2(p[i].y-p[i-1].y, p[i].x-p[i-1].x);
+    if (i > 1) { const b = Math.atan2(p[i-1].y-p[i-2].y, p[i-1].x-p[i-2].x); a = turn(b, a, .42); }
+    p[i].x = p[i-1].x+Math.cos(a)*L; p[i].y = p[i-1].y+Math.sin(a)*L; }
+}
+function drawFish(f, sy, tint) {
+  f.o = lerp(f.o??1, cover(f.x,f.y)||cover(f.p[5].x,f.p[5].y) ? .16 : 1, .09); c.save(); c.globalAlpha = f.o;
+  const p = f.p, K = f.K, R = 13*f.size, L = [], Q = []; const dark = clamp(depth(f.y)*.75-.12,0,.62);
+  for (let i = 0; i < p.length; i++) { const a = p[Math.max(0,i-1)], b = p[Math.min(p.length-1,i+1)], n = Math.atan2(a.y-b.y, a.x-b.x)+Math.PI/2, r = R*K.w[i];
+    L.push([p[i].x+Math.cos(n)*r, p[i].y-sy+Math.sin(n)*r]); Q.push([p[i].x-Math.cos(n)*r, p[i].y-sy-Math.sin(n)*r]); }
+  const shade = h => css(rgb(h).map((v,i) => Math.round(lerp(v, tint[i], dark))));
+  const n = p.length, tail = p[n-1], pre = p[n-2], ta = Math.atan2(tail.y-pre.y, tail.x-pre.x), s = f.size;
+  const up = Math.cos(f.a) >= 0 ? 1 : -1; // keeps the back on top whichever way it swims
+  c.fillStyle = shade(K.c[2]); c.beginPath(); c.moveTo(tail.x, tail.y-sy);
+  for (const g of [-.62,.62]) c.quadraticCurveTo(tail.x+Math.cos(ta+g*.7)*16*s, tail.y-sy+Math.sin(ta+g*.7)*16*s, tail.x+Math.cos(ta+g)*38*s, tail.y-sy+Math.sin(ta+g)*38*s), c.quadraticCurveTo(tail.x+Math.cos(ta)*20*s, tail.y-sy+Math.sin(ta)*20*s, tail.x+Math.cos(ta)*17*s*(g<0?1:0), tail.y-sy+Math.sin(ta)*17*s*(g<0?1:0));
+  c.fill();
+  const m = Math.floor(n*.35), e = Math.floor(n*.72), back = up > 0 ? Q : L, belly = up > 0 ? L : Q;
+  c.beginPath(); c.moveTo(...back[m]); const bx = back[m][0]-p[m].x, by = back[m][1]-(p[m].y-sy); c.quadraticCurveTo(back[m+1][0]+bx*1.5, back[m+1][1]+by*1.5, back[e][0]+bx*.7, back[e][1]+by*.7); c.lineTo(...back[e]); c.fill();
+  const body = new Path2D(), pts = [...L, ...Q.slice().reverse()], h = p[0], ha = f.a; body.moveTo(...L[0]);
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i+1)%pts.length]; if (i === pts.length-1) body.quadraticCurveTo(h.x+Math.cos(ha)*9*s, h.y-sy+Math.sin(ha)*9*s, ...L[0]); else body.quadraticCurveTo(a[0], a[1], (a[0]+b[0])/2, (a[1]+b[1])/2); }
+  c.fillStyle = shade(K.c[0]); c.fill(body);
+  c.save(); c.clip(body); c.fillStyle = shade(K.c[1]); c.beginPath(); c.moveTo(...belly[0]); for (let i = 0; i < n; i++) c.lineTo(lerp(p[i].x, belly[i][0], .35), lerp(p[i].y-sy, belly[i][1], .35)); for (let i = n; i--;) c.lineTo(lerp(p[i].x, belly[i][0], 1.5), lerp(p[i].y-sy, belly[i][1], 1.5)); c.fill();
+  if (f.kind < 2) { c.strokeStyle = f.kind ? shade(K.c[2]) : '#fff8ef'; c.lineWidth = 5.5*s; for (const i of f.kind ? [3,5] : [2,4]) { c.beginPath(); c.moveTo(...L[i]); c.lineTo(...Q[i]); c.stroke(); } }
+  c.restore();
+  const ex = lerp(p[0].x, back[1][0], .42), ey = lerp(p[0].y-sy, back[1][1], .42);
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, 4.1*s, 0, TAU); c.fill(); c.fillStyle = '#1b1030'; c.beginPath(); c.arc(ex+Math.cos(ha)*1.1*s, ey+Math.sin(ha)*1.1*s, 2.4*s, 0, TAU); c.fill(); c.restore();
+}
+// --- the school: small fish that keep together, line up, and split around the cursor
+function flock() { const vis = school.filter(b => Math.abs(b.y-scrollY-H/2) < H*1.3);
+  for (const b of vis) { let cx=0,cy=0,vx=0,vy=0,sx=0,sy=0,n=0;
+    for (const o of vis) if (o !== b && o.g === b.g) { const dx = o.x-b.x, dy = o.y-b.y, d = dx*dx+dy*dy; if (d < 6400*k*k) { n++; cx+=o.x; cy+=o.y; vx+=o.vx; vy+=o.vy; if (d < 420*k*k) { sx-=dx; sy-=dy; } } }
+    if (n) { b.vx += (cx/n-b.x)*.0007+(vx/n-b.vx)*.06+sx*.012; b.vy += (cy/n-b.y)*.0007+(vy/n-b.vy)*.06+sy*.012; }
+    b.vy += (b.home-b.y)*.00035; const dx = b.x-ptr.x, dy = b.y-ptr.y-scrollY, d = Math.hypot(dx,dy); if (ptr.on && d < 150) { b.vx += dx/d*(1-d/150)*1.5; b.vy += dy/d*(1-d/150)*1.5; }
+    const v = Math.hypot(b.vx,b.vy)||1, w = clamp(v,1.1*k,4.6*k); b.vx *= lerp(1,w/v,.2); b.vy *= lerp(1,w/v,.2)*.985; b.x += b.vx; b.y += b.vy;
+    if (b.x < -60) b.x = W+50; if (b.x > W+60) b.x = -50; } }
+// --- the fishing line: a rope of points hung from the rod, weighted with a lure
+let rope = []; const ROPE = 26; let reel = 0;
+function pull(t) {
+  const top = { x: rodX, y: Math.max(rodY-scrollY, -30) }, end = H*.56, want = Math.max(60, Math.min(end-top.y, H*.2+Math.max(0,scrollY)*1.2))/(ROPE-1);
+  if (Math.abs(scrollY-lastS) > H*.6 || !reel) { rope = []; reel = want; } // a jump, such as a menu link: drop a fresh line
+  const len = reel = lerp(reel, want, .12);
+  if (rope.length < ROPE) rope = Array.from({length:ROPE}, (_,i) => ({ x: top.x, y: top.y+i*len, ox: top.x, oy: top.y+i*len }));
+  const ds = clamp(scrollY-lastS, -60, 60);
+  for (const [i,q] of rope.entries()) { if (!i) continue; const vx = (q.x-q.ox)*.965, vy = (q.y-q.oy)*.965; q.ox = q.x; q.oy = q.y; q.x += vx+Math.sin(t*.9+i*.22)*.035*k; q.y += vy+.32-ds*.012;
+    const dx = q.x-ptr.x, dy = q.y-ptr.y, d = Math.hypot(dx,dy); if (ptr.on && d < 70) q.x += dx/d*(1-d/70)*3.2; }
+  for (let n = 0; n < 16; n++) { rope[0].x = top.x; rope[0].y = top.y; for (let i = 1; i < ROPE; i++) { const a = rope[i-1], b = rope[i], dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy)||1, f = (d-len)/d*(i===1?1:.5); if (i>1) { a.x += dx*f; a.y += dy*f; } b.x -= dx*f; b.y -= dy*f; } }
+}
+function drawRope(t) {
+  const night = clamp(depth(scrollY+H*.5),0,1); c.strokeStyle = night > .02 ? 'rgba(240,255,250,.75)' : 'rgba(59,23,70,.75)'; c.lineWidth = 1.6; const sy = scrollY, e = rope[ROPE-1], b = rope[ROPE-3];
+  for (let i = 1; i < ROPE; i++) { const a = rope[i-1], q = rope[i], z = rope[i+1]||q, m = i > 1 ? [(a.x+q.x)/2,(a.y+q.y)/2] : [a.x,a.y]; q.o = lerp(q.o??1, cover(q.x,q.y+sy) ? .18 : 1, .1); c.globalAlpha = q.o; c.beginPath(); c.moveTo(...m); c.quadraticCurveTo(q.x,q.y,(q.x+z.x)/2,(q.y+z.y)/2); c.stroke(); } c.globalAlpha = 1;
+  if (night > .45) { const g = c.createRadialGradient(e.x,e.y+20,0,e.x,e.y+20,190*k), o = (night-.45)*.5; g.addColorStop(0,`rgba(255,226,150,${o})`); g.addColorStop(1,'rgba(255,226,150,0)'); c.fillStyle = g; c.fillRect(e.x-200*k,e.y-180*k,400*k,400*k); }
+  c.save(); c.globalAlpha = lerp(.25,1,e.o); c.translate(e.x,e.y); c.rotate(Math.atan2(e.y-b.y,e.x-b.x)-Math.PI/2); c.scale(k,k);
+  c.strokeStyle = '#e7eef0'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(0,34); c.lineTo(0,46); c.arc(-8,46,8,0,Math.PI*.95); c.stroke();
+  c.fillStyle = '#ff5b4d'; c.beginPath(); c.ellipse(0,18,10,19,0,0,TAU); c.fill(); c.fillStyle = '#fff6e6'; c.beginPath(); c.ellipse(0,18,10,19,0,0,Math.PI); c.fill(); c.fillStyle = 'rgba(255,255,255,.65)'; c.beginPath(); c.ellipse(-4,10,2.2,6,.2,0,TAU); c.fill(); c.restore();
+}
+// --- scenery
+let rodX, rodY, ptr = { x:0, y:0, on:false }, lastS = 0;
+function sky(sy, t) {
+  const y = SEA-sy; const g = c.createLinearGradient(0,-sy,0,y); g.addColorStop(0,'#ffb38a'); g.addColorStop(.55,'#ffcf9a'); g.addColorStop(1,'#ffeab8'); c.fillStyle = g; c.fillRect(0,0,W,y+30);
+  const sx = W*.74, r = Math.min(W,H)*.235; c.fillStyle = '#fff6cf'; c.beginPath(); c.arc(sx, y-r*.3+sy*.25, r, 0, TAU); c.fill();
+  const cloud = (x,yy,s,col) => { c.fillStyle = col; c.beginPath(); for (const [a,b,q] of [[-90,0,26],[-52,-14,36],[0,-26,48],[52,-10,36],[92,2,24]]) c.ellipse(x+a*s, yy+b*s, q*s*1.25, q*s, 0, 0, TAU); c.rect(x-105*s, yy, 210*s, 26*s); c.fill(); };
+  cloud((W*.52+t*5)%(W+400)-200, H*.2-sy*.6, .8*k, '#ffdcb8'); cloud((W*1.02+t*8)%(W+500)-250, H*.36-sy*.7, 1.2*k, '#fff0d6'); cloud((W*.16+t*6)%(W+400)-200, H*.55-sy*.75, .6*k, '#ffe3c2');
+  c.fillStyle = '#e58f86'; c.beginPath(); c.moveTo(0,y+20); c.lineTo(0,y-52*k); c.bezierCurveTo(W*.08,y-120*k,W*.16,y-26*k,W*.24,y-44*k); c.bezierCurveTo(W*.32,y-60*k,W*.36,y,W*.46,y+20); c.fill();
+}
+function boat(sy, t) {
+  const x = W*(W<800?.66:.73), y = SEA-sy+surface(x,t), tilt = Math.atan2(surface(x+60,t)-surface(x-60,t),120), s = k*(W<800?.92:1.25);
+  c.save(); c.translate(x,y-4*s-14*k); c.rotate(tilt); c.scale(s,s);
+  const tip = [-196,-96]; const co = Math.cos(tilt), si = Math.sin(tilt); rodX = x+(tip[0]*co-tip[1]*si)*s; rodY = y+sy+(tip[0]*si+tip[1]*co)*s;
+  c.strokeStyle = '#5b2b3f'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-40,-52); c.quadraticCurveTo(-120,-118,...tip); c.stroke();
+  // a cat
+  c.fillStyle = '#2f5fd0'; c.beginPath(); c.moveTo(-34,-14); c.bezierCurveTo(-36,-66,-24,-82,2,-82); c.bezierCurveTo(28,-82,34,-56,34,-14); c.fill();
+  c.strokeStyle = '#2f5fd0'; c.lineWidth = 15; c.beginPath(); c.moveTo(-8,-66); c.quadraticCurveTo(-34,-42,-46,-54); c.stroke(); c.fillStyle = '#5b4a78'; c.beginPath(); c.arc(-48,-55,8.5,0,TAU); c.fill();
+  c.strokeStyle = '#5b4a78'; c.lineWidth = 11; c.beginPath(); c.moveTo(28,-24); c.bezierCurveTo(70,-26,48,-66+Math.sin(t*1.8)*8,78,-78+Math.sin(t*1.8)*10); c.stroke();
+  for (const [a,b] of [[-23,-7],[21,5]]) { c.fillStyle = '#5b4a78'; c.beginPath(); c.moveTo(a,-104); c.lineTo(a*1.02,-141); c.lineTo(b,-117); c.fill(); }
+  c.beginPath(); c.ellipse(-2,-100,26,22,0,0,TAU); c.fill(); c.fillStyle = '#f2a24e'; c.beginPath(); c.ellipse(10,-112,13,8,.5,0,TAU); c.fill();
+  c.fillStyle = '#ffe27a'; for (const x of [-19,-3]) { c.beginPath(); c.ellipse(x,-102,2.6,(t%4.6)<.14?.6:3.8,0,0,TAU); c.fill(); } c.fillStyle = '#e8657a'; c.beginPath(); c.ellipse(-12,-95,3.4,2.3,0,0,TAU); c.fill();
+  c.strokeStyle = '#2d1d45'; c.lineWidth = 1.5; for (const s of [-3,2]) { c.beginPath(); c.moveTo(4,-94+s); c.lineTo(19,-95+s*2); c.stroke(); c.beginPath(); c.moveTo(-23,-94+s); c.lineTo(-37,-95+s*2); c.stroke(); }
+  // hull
+  c.fillStyle = '#e8503f'; c.beginPath(); c.moveTo(-118,-24); c.lineTo(126,-30); c.bezierCurveTo(120,12,92,34,50,34); c.lineTo(-56,34); c.bezierCurveTo(-92,32,-112,6,-118,-24); c.fill();
+  c.fillStyle = '#b5323a'; c.beginPath(); c.moveTo(-108,4); c.bezierCurveTo(-20,16,60,14,117,0); c.bezierCurveTo(106,24,84,34,50,34); c.lineTo(-56,34); c.bezierCurveTo(-84,32,-100,20,-108,4); c.fill();
+  c.strokeStyle = '#fff1d8'; c.lineWidth = 8; c.beginPath(); c.moveTo(-118,-24); c.lineTo(126,-30); c.stroke(); c.restore();
+}
+function coral(sy, t) { // reef shelves on both edges, a little way down
+  const y0 = SEA+H*.9-sy; if (y0 > H+500 || y0 < -900) return;
+  for (const side of [0,1]) { c.save(); if (side) { c.translate(W,0); c.scale(-1,1); } const y = y0+side*H*.75, s = k;
+    c.translate(0,y); c.scale(s,s); const lean = Math.sin(t*.8+side)*5;
+    for (const [x,h,col,w] of [[34,190,'#e8567a',20],[84,130,'#ff8f5e',17],[128,86,'#f7c04a',14]]) { c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = w; const b = (x0,y1,a,l,d) => { const x2 = x0+Math.sin(a)*l+lean*(4-d)*.3, y2 = y1-Math.cos(a)*l; c.lineWidth = w*d/3; c.beginPath(); c.moveTo(x0,y1); c.lineTo(x2,y2); c.stroke(); if (d > 1) { b(x2,y2,a-.45,l*.66,d-1); b(x2,y2,a+.4,l*.7,d-1); } }; b(x,14,.05,h*.42,3); }
+    c.fillStyle = '#0a5870'; c.beginPath(); c.moveTo(-10,-8); c.bezierCurveTo(70,-34,170,-14,204,24); c.bezierCurveTo(190,80,100,90,70,170); c.bezierCurveTo(50,230,20,240,-10,300); c.fill();
+    c.fillStyle = '#0d7486'; c.beginPath(); c.moveTo(-10,-8); c.bezierCurveTo(70,-34,170,-14,204,24); c.bezierCurveTo(130,20,60,22,-10,44); c.fill(); c.restore(); }
+}
+function drawJelly(j, sy, t) { const y = j.y-sy+Math.sin(t*.5+j.p)*30; if (y < -260 || y > H+200) return; const pu = Math.sin(t*1.7+j.p), s = j.s*k, x = j.x*W+Math.sin(t*.23+j.p)*40, rw = 54*s*(1-pu*.09), rh = 48*s*(1+pu*.12);
+  j.o = lerp(j.o??1, cover(x-rw,y+sy)||cover(x+rw,y+sy)||cover(x,y+sy+90*s) ? .25 : 1, .06); c.save(); c.globalAlpha = j.o;
+  const g = c.createRadialGradient(x,y,0,x,y,170*s); g.addColorStop(0,j.c+'55'); g.addColorStop(1,j.c+'00'); c.fillStyle = g; c.fillRect(x-170*s,y-170*s,340*s,340*s);
+  c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const bx = x+(i-3)*rw*.27; c.strokeStyle = j.c+(i%2?'99':'dd'); c.lineWidth = (i%2?2.5:5)*s; c.beginPath(); c.moveTo(bx,y); const l = (i%2?170:110)*s, q = n => Math.sin(t*1.7+j.p-n*1.5+i*.4)*13*s*n; c.bezierCurveTo(bx+q(.6),y+l*.33,bx-q(1),y+l*.66,bx+q(1.4),y+l); c.stroke(); }
+  c.fillStyle = j.c+'cc'; c.beginPath(); c.moveTo(x-rw,y); c.bezierCurveTo(x-rw,y-rh*1.45,x+rw,y-rh*1.45,x+rw,y); for (let i = 0; i < 4; i++) c.quadraticCurveTo(x+rw-(i+.5)*rw/2,y+11*s,x+rw-(i+1)*rw/2,y); c.fill();
+  c.fillStyle = '#ffffff66'; c.beginPath(); c.ellipse(x-rw*.38,y-rh*.6,rw*.15,rh*.24,.5,0,TAU); c.fill(); c.restore(); }
+function seabed(sy, t) {
+  const y = FLOOR-sy; if (y > H+320*k) return;
+  c.fillStyle = '#152a55'; c.beginPath(); c.moveTo(0,y+400); c.lineTo(0,y-90*k); c.bezierCurveTo(W*.2,y-210*k,W*.3,y-20*k,W*.5,y-60*k); c.bezierCurveTo(W*.7,y-120*k,W*.84,y-230*k,W,y-110*k); c.lineTo(W,y+400); c.fill();
+  for (const p of plants) { const x = p.x*W; c.strokeStyle = p.c; c.lineWidth = p.w*k; c.lineCap = 'round'; c.beginPath(); c.moveTo(x,y+60*k); let px = x, py = y+60*k; for (let i = 1; i <= 7; i++) { const nx = x+Math.sin(t*.9+p.p+i*.55)*i*3.4*k, ny = y+60*k-p.h*k*i/7; c.quadraticCurveTo(px,py,(px+nx)/2,(py+ny)/2); px = nx; py = ny; } c.stroke(); }
+  const g = c.createLinearGradient(0,y,0,y+260*k); g.addColorStop(0,'#c98a5c'); g.addColorStop(1,'#6d3f52'); c.fillStyle = g; c.beginPath(); c.moveTo(0,H+10); c.lineTo(0,y+30*k); c.bezierCurveTo(W*.25,y-24*k,W*.45,y+66*k,W*.62,y+34*k); c.bezierCurveTo(W*.8,y,W*.9,y+44*k,W,y+20*k); c.lineTo(W,H+10); c.fill();
+  // anglerfish
+  const ax = W*(W<800?.3:.25)+Math.sin(t*.3)*26, ay = y-118*k+Math.sin(t*.9)*9, s = k*(W<800?.7:1.05); c.save(); c.translate(ax,ay); c.scale(s,s);
+  const lx = 124+Math.sin(t*1.3)*5, ly = -86+Math.cos(t*1.1)*6; c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(lx,ly,0,lx,ly,270); lg.addColorStop(0,'rgba(255,220,120,.62)'); lg.addColorStop(.3,'rgba(255,190,90,.2)'); lg.addColorStop(1,'rgba(255,190,90,0)'); c.fillStyle = lg; c.fillRect(lx-280,ly-280,560,560); c.globalCompositeOperation = 'source-over';
+  c.fillStyle = '#5a2e63'; const fl = Math.sin(t*2.4)*14; c.beginPath(); c.moveTo(-86,0); c.quadraticCurveTo(-130,-20,-158,-52+fl); c.quadraticCurveTo(-138,0,-158,50+fl); c.quadraticCurveTo(-130,20,-86,8); c.fill(); c.beginPath(); c.moveTo(-50,-60); c.quadraticCurveTo(-40,-112,10,-96); c.lineTo(20,-60); c.fill();
+  c.strokeStyle = '#7d4482'; c.lineWidth = 6; c.beginPath(); c.moveTo(34,-66); c.quadraticCurveTo(62,-140,lx,ly); c.stroke();
+  c.fillStyle = '#7d4482'; c.beginPath(); c.moveTo(-96,4); c.bezierCurveTo(-80,-74,10,-94,66,-50); c.bezierCurveTo(98,-26,102,0,92,14); c.lineTo(48,30); c.lineTo(88,46); c.bezierCurveTo(50,86,-60,84,-96,4); c.fill();
+  c.fillStyle = '#5a2e63'; c.beginPath(); c.moveTo(-92,14); c.bezierCurveTo(-50,52,20,58,84,49); c.bezierCurveTo(46,86,-58,84,-92,14); c.fill(); c.fillStyle = '#2c1038'; c.beginPath(); c.moveTo(92,14); c.quadraticCurveTo(60,18,34,30); c.quadraticCurveTo(62,42,88,46); c.quadraticCurveTo(98,30,92,14); c.fill();
+  c.fillStyle = '#fff4d6'; for (let i = 0; i < 4; i++) { const x = 52+i*11; c.beginPath(); c.moveTo(x,24-i*2.5); c.lineTo(x+8,22-i*2.5); c.lineTo(x+4,35-i); c.fill(); c.beginPath(); c.moveTo(x-2,40+i); c.lineTo(x+6,41+i); c.lineTo(x+2,31+i*.5); c.fill(); }
+  c.beginPath(); c.arc(42,-26,15,0,TAU); c.fill(); c.fillStyle = '#23102f'; c.beginPath(); const la = Math.atan2(ptr.y-ay+26*s, ptr.x-ax-42*s); c.arc(42+(ptr.on?Math.cos(la)*5:5),-26+(ptr.on?Math.sin(la)*5:-3),8,0,TAU); c.fill();
+  c.fillStyle = '#a55f9c'; c.beginPath(); c.ellipse(-16,26,24,12,.5+Math.sin(t*3)*.25,0,TAU); c.fill(); c.fillStyle = '#fff6cf'; c.beginPath(); c.arc(lx,ly,12,0,TAU); c.fill(); c.restore();
+}
+function layout() {
+  D = Math.min(devicePixelRatio||1,1.75); const w = innerWidth, h = innerHeight, tall = document.documentElement.scrollHeight;
+  if (w === W && Math.abs(h-H) < 130 && Math.abs(tall-docH) < 40) return;
+  W = w; H = h; docH = tall; cv.width = W*D; cv.height = H*D; k = clamp(Math.min(W/1300,H/820)*1.05,.62,1.35); SEA = Math.max(540,H)*.8; FLOOR = docH-170*k; rope = [];
+  wave = Array.from({length:Math.ceil(W/GAP)+2}, () => ({h:0,v:0})); seed = 7; const span = FLOOR-SEA, n = Math.round(span/620); readWords();
+  fish = Array.from({length:n}, (_,i) => makeFish(SEA+190*k+span*.8*(i+.3+rnd()*.4)/n, i%3, .75+rnd()*.7));
+  school = []; [.07,.3,.56].forEach((d,g) => { const y = SEA+span*d; for (let i = 0; i < (W<800?22:46); i++) school.push({ g, home:y, x:W*(.2+rnd()*.5), y:y+(rnd()-.5)*130, vx:(g%2?-1:1)*2, vy:0, s:(.7+rnd()*.5)*k }); });
+  snow = Array.from({length:W<800?50:110}, () => ({ x:rnd(), y:rnd(), s:.6+rnd()*1.8, z:.2+rnd()*.7, p:rnd()*TAU }));
+  bubbles = Array.from({length:W<800?14:28}, () => ({ x:rnd()*W, y:SEA+rnd()*H, r:(2+rnd()*7)*k, v:.6+rnd()*1.3, p:rnd()*TAU }));
+  jelly = [[.82,.5,1.1,'#ff9ad5'],[.13,.585,.8,'#8fe9ff'],[.66,.655,.9,'#c8a2ff'],[.86,.74,1.25,'#8fe9ff'],[.1,.8,1,'#ff9ad5']].map(([x,d,s,col]) => ({ x, y:SEA+span*d, s, c:col, p:rnd()*TAU }));
+  plants = Array.from({length:W<800?14:26}, () => ({ x:rnd(), h:60+rnd()*150, w:6+rnd()*8, p:rnd()*TAU, c:['#1f6f78','#2c4f94','#59408f'][rnd()*3|0] }));
+}
+function paint(t, move) {
+  const sy = scrollY; c.setTransform(D,0,0,D,0,0); const line = SEA-sy, top = Math.max(0,line-30);
+  if (top < H) { const g = c.createLinearGradient(0,top,0,H), a = water(depth(sy+top)), b = water(depth(sy+H)); g.addColorStop(0,css(a)); g.addColorStop(1,css(b)); c.fillStyle = g; c.fillRect(0,0,W,H); }
+  if (line > -60) sky(sy,t);
+  if (line > -240) boat(sy,t);
+  if (line > -60) { // two swells; the front one is the real water line
+    c.fillStyle = '#5fd0c0'; c.beginPath(); c.moveTo(0,H); for (let x = 0; x <= W+GAP; x += GAP) c.lineTo(x,line-9*k+surface(W-x,t*.8)*.8); c.lineTo(W,H); c.fill();
+    const g = c.createLinearGradient(0,line,0,Math.max(H,line+1)); g.addColorStop(0,css(water(0))); g.addColorStop(1,css(water(depth(sy+H)))); c.fillStyle = g; c.beginPath(); c.moveTo(0,H); for (let x = 0; x <= W+GAP; x += GAP) c.lineTo(x,line+surface(x,t)+7*k); c.lineTo(W,H); c.fill(); }
+  const light = clamp(1-depth(sy+H*.4)*2.6,0,1); if (light > 0 && line < H) { // shafts of light
+    c.save(); c.beginPath(); c.rect(0,Math.max(0,line+16*k),W,H); c.clip(); for (let i = 0; i < 6; i++) { const x = W*(i*.19+.06)+Math.sin(t*.25+i)*30, w = (46+i%3*34)*k; const g = c.createLinearGradient(0,line,0,line+H*1.7); g.addColorStop(0,`rgba(215,255,240,${.17*light})`); g.addColorStop(1,'rgba(215,255,240,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x,line); c.lineTo(x+w,line); c.lineTo(x+w*2.4-260*k,line+H*1.8); c.lineTo(x-320*k,line+H*1.8); c.fill(); } c.restore(); }
+  c.fillStyle = '#dffaf5'; for (const s of snow) { const y = ((s.y*H*1.2-sy*s.z+t*7*s.s)%(H*1.2)+H*1.2)%(H*1.2); if (y < line+24) continue; c.globalAlpha = .12+s.z*.38; c.beginPath(); c.arc(s.x*W+Math.sin(t*.4+s.p)*14,y,s.s*k,0,TAU); c.fill(); } c.globalAlpha = 1;
+  coral(sy,t); if (move) flock();
+  const tint = water(depth(sy+H/2)); for (const b of school) { const y = b.y-sy; if (y < Math.max(-20,line+20) || y > H+20) continue; const a = Math.atan2(b.vy,b.vx); b.o = lerp(b.o??1, cover(b.x,b.y) ? .2 : 1, .09); c.save(); c.globalAlpha = b.o; c.translate(b.x,y); c.rotate(a); c.scale(b.s,b.s); const w = Math.sin(t*11+b.x*.06)*3.4; c.fillStyle = css([[255,205,120],[206,255,247],[180,205,255]][b.g].map((v,i) => Math.round(lerp(v,tint[i],b.g*.12)))); c.beginPath(); c.moveTo(13,0); c.quadraticCurveTo(3,-7,-9,w*.4); c.lineTo(-18,-6+w); c.lineTo(-15,w); c.lineTo(-18,6+w); c.lineTo(-9,w*.4); c.quadraticCurveTo(3,7,13,0); c.fill(); c.restore(); }
+  for (const j of jelly) drawJelly(j,sy,t);
+  for (const f of fish) { if (Math.abs(f.y-sy-H/2) > H) continue; if (move) { swim(f,t); f.y = Math.max(f.y, SEA+50*k); } drawFish(f,sy,tint); }
+  seabed(sy,t);
+  for (const b of bubbles) { if (move) { b.y -= b.v*k; b.x += Math.sin(t*2+b.p)*.4; if (b.y < Math.max(SEA+10,sy-40)) { b.y = Math.max(SEA+30,sy+H+rnd()*200); b.x = rnd()*W; } if (b.y > sy+H+400) b.y = sy+H+rnd()*100; } const y = b.y-sy; if (y < 0 || y > H) continue; c.strokeStyle = 'rgba(225,255,250,.55)'; c.lineWidth = 1.5; c.beginPath(); c.arc(b.x,y,b.r,0,TAU); c.stroke(); c.beginPath(); c.arc(b.x,y,b.r*.6,3.5,4.4); c.stroke(); }
+  if (move || !rope.length) pull(t); drawRope(t); lastS = sy;
+}
+addEventListener('load', readWords); document.fonts.ready.then(readWords);
+const links = [...document.querySelectorAll('nav a')], nav = document.querySelector('nav');
+function where() { let on = links[0]; for (const a of links) { const e = document.querySelector(a.hash), pad = parseFloat(getComputedStyle(e).paddingTop); if (a === links[0] || e.getBoundingClientRect().top+pad < innerHeight*.6) on = a; }
+  for (const a of links) a === on ? a.setAttribute('aria-current','true') : a.removeAttribute('aria-current'); nav.classList.toggle('day', scrollY < SEA-innerHeight*.5); }
+let raf = 0, acc = 0, prev = 0, clock = 0;
+function loop(now) { raf = requestAnimationFrame(loop); const dt = Math.min(50, now-prev); prev = now; acc += dt; if (acc < 15) return; acc = Math.min(acc-15, 15); clock += .0166; ripple(); paint(clock, true); }
+function play() { cancelAnimationFrame(raf); if (still.matches) { for (let i = 0; i < 90; i++) pull(0); paint(3,false); } else if (!document.hidden) { prev = performance.now(); raf = requestAnimationFrame(loop); } }
+addEventListener('pointermove', e => { const vy = e.clientY-ptr.y, vx = e.clientX-ptr.x; ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; if (Math.abs(e.clientY+scrollY-SEA) < 46) poke(e.clientX, clamp(vy*.25+Math.abs(vx)*.05,-6,6)); }, { passive:true });
+document.documentElement.addEventListener('pointerleave', () => ptr.on = false); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') ptr.on = false; });
+addEventListener('pointerdown', e => { if (Math.abs(e.clientY+scrollY-SEA) < 90) poke(e.clientX, 9); });
+addEventListener('scroll', () => { where(); if (still.matches) paint(3,false); }, { passive:true });
+// anchors point at the heading, not at the empty water above it
+const go = (e, smooth) => scrollTo({ top: e.id === 'top' ? 0 : e.getBoundingClientRect().top+scrollY+parseFloat(getComputedStyle(e).paddingTop)-innerHeight*.12, behavior: smooth && !still.matches ? 'smooth' : 'instant' });
+for (const a of document.querySelectorAll('a[href^="#"]')) a.addEventListener('click', ev => { ev.preventDefault(); history.replaceState(null,'',a.hash); go(document.querySelector(a.hash), true); });
+new ResizeObserver(() => { layout(); where(); if (still.matches) play(); }).observe(document.body); addEventListener('resize', layout);
+document.addEventListener('visibilitychange', play); still.addEventListener('change', play);
+layout(); where(); boat(scrollY,0); play();
+}
+</script>
+</body>
+</html>

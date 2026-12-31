@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five sites for Jason</title>
+<meta name="claude:search" content="Overview page for choosing between five personal portfolio website designs: marbled ink, ocean descent, jelly letters, clothesline and stretchy type. Five tall picture panels widen on hover and open each design. Also: portfolio options, design comparison, picker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:#111;font:500 17px/1.45 "Familjen Grotesk",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:6px 40px;align-items:baseline;justify-content:space-between;padding:20px 20px 16px}
+h1{font-size:clamp(30px,4vw,48px);line-height:1;margin:0;letter-spacing:-.02em}
+header p{margin:0;max-width:46em}
+main{flex:1;display:flex;min-height:480px}
+main a{flex:1 1 0;position:relative;overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow .8s cubic-bezier(.2,1,.2,1)}
+main a:hover,main a:focus-visible,main:not(:hover):not(:focus-within) a:first-child{flex-grow:4.5}
+main a:focus-visible{outline:5px solid #111;outline-offset:-5px}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50%) 50%}
+span{position:absolute;left:0;bottom:0;background:#111;padding:12px 16px;width:max-content;max-width:100%}
+b{display:block;font-size:22px;line-height:1.1}small{font-size:16px;display:block;max-width:19em}
+@media(max-width:800px){main{flex-direction:column;min-height:0;flex:none}main a,main a:first-child{flex:none!important;height:62vw}}
+@media(prefers-reduced-motion:reduce){main a{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Five sites for Jason</h1><p>Same content, five different ideas. Open one and move your cursor, or your finger, through it.</p></header>
+<main>
+  <a href="marbling/"><img src="previews/marbling.jpg" alt=""><span><b>Marbling</b><small>Stir the wet ink</small></span></a>
+  <a href="descent/" style="--at:76%"><img src="previews/descent.jpg" alt=""><span><b>Descent</b><small>Follow the line down</small></span></a>
+  <a href="jelly/" style="--at:12%"><img src="previews/jelly.jpg" alt=""><span><b>Jelly</b><small>Throw a letter</small></span></a>
+  <a href="clothesline/" style="--at:28%"><img src="previews/clothesline.jpg" alt=""><span><b>Clothesline</b><small>Tug the sheets</small></span></a>
+  <a href="stretch/" style="--at:50%"><img src="previews/stretch.jpg" alt=""><span><b>Stretch</b><small>Lean on the type</small></span></a>
+</main>
+</body>
+</html>

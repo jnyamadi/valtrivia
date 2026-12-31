@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jason in jelly</title>
+<meta name="claude:search" content="Playful personal portfolio site where the name is set in five wobbling gelatin letters. Visitors poke, drag and throw the letters, which squash, bounce and collide with soft-body physics. Pink background with cherry, orange, lime and grape. Cards ripple when touched and skills drop into a pile. Also: jello typography, squishy interactive portfolio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ffc3d8;--ink:#3a0626;--cherry:#e8123f;--orange:#ff7a1a;--lime:#7fcf1f;--grape:#7b2ff0;--lemon:#ffd91f;--milk:#fff7f2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--pink);color:var(--ink);font:400 18px/1.55 Rubik,"Arial Rounded MT Bold",sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.1em}
+:focus-visible{outline:4px solid var(--grape);outline-offset:4px;border-radius:10px}
+h1,h2,h3{font-weight:900;line-height:1;margin:0;letter-spacing:-.025em}
+h2{font-size:clamp(44px,8vw,104px)}
+h3{font-size:clamp(28px,3.4vw,44px)}
+p{margin:0 0 1em;max-width:56ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+section{max-width:1280px;margin:0 auto;padding:clamp(56px,9vw,120px) max(4vw,16px) 0}
+
+header{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;gap:16px;padding:20px max(4vw,16px);pointer-events:none}
+header p{max-width:21em;margin:0;font-weight:500;font-size:clamp(17px,1.6vw,21px);line-height:1.4}
+header>*{pointer-events:auto}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:start}
+nav a{padding:10px 14px;font-weight:700;text-decoration:none;min-height:44px}
+nav a:hover{text-decoration:underline;text-decoration-style:wavy;text-decoration-color:var(--cherry)}
+#stage{position:relative;height:100svh;min-height:540px;overflow:hidden;background:linear-gradient(#ffc3d8 0 82%,#f38fb3 82%)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#stage canvas.held{cursor:grabbing}
+#stage button{position:absolute;right:max(4vw,16px);bottom:18px;background:var(--ink)}
+
+/* .wob gets an SVG behind it whose outline is a ring of springs */
+.wob{position:relative;isolation:isolate;padding:clamp(28px,4.5vw,64px)}
+.wob>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}
+.wob>svg path{fill:var(--fill)}
+.wob>svg .shine{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:9;stroke-linecap:round}
+.main{--fill:var(--cherry);color:#fff;margin-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.main img{display:block;width:100%;height:auto;border-radius:28px}
+.main p{margin-top:16px}.main p+p{margin-top:0}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.links a,button{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border:0;border-radius:18px;background:var(--milk);color:var(--ink);font:700 17px Rubik,sans-serif;text-decoration:none;cursor:pointer;transition:scale .5s cubic-bezier(.2,2.6,.4,.8)}
+.links a+a{background:var(--ink);color:#fff}
+.links a:hover,button:hover{scale:1.07 .94}
+.links a:active,button:active{scale:.94 1.08}
+button{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:28px}
+.two article{min-height:300px;display:flex;flex-direction:column;justify-content:flex-end}
+.two article:nth-child(1){--fill:var(--lemon)}.two article:nth-child(2){--fill:var(--lime)}
+.two p{margin:12px 0 0}
+
+.jobs{margin-top:40px;display:grid;gap:28px}
+.job{--fill:var(--milk);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:10px 40px}
+.job.later{--fill:#ffdce8}
+.job b{font-size:20px}
+.job ul{margin:16px 0 0;padding-left:1.15em}.job li{margin-bottom:.55em}.job li::marker{color:var(--cherry)}
+
+.cv{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;margin-top:40px;align-items:stretch}
+#jar{position:relative;height:clamp(400px,46vw,500px);overflow:hidden;background:#5a0f3c;border-radius:14px 14px 56px 56px;list-style:none;margin:0;padding:0;touch-action:pan-y}
+#jar li{position:absolute;left:0;top:0;display:grid;place-items:center;text-align:center;border-radius:50%;font-weight:700;line-height:1.05;cursor:grab;user-select:none;will-change:transform}
+#jar li::after{content:"";position:absolute;left:19%;top:13%;width:24%;height:13%;border-radius:50%;background:#fff9;rotate:-32deg}
+.edu{--fill:var(--orange)}.edu p{margin:14px 0 0}
+.edu dl{margin:20px 0 0}.edu dt{font-weight:700;margin-top:12px}.edu dd{margin:0}
+
+.talk{--fill:var(--grape);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px)}
+.talk p{margin-top:20px}
+form{display:grid;gap:6px}label{font-weight:700;margin-top:10px}
+input,textarea{width:100%;font:400 18px/1.4 Rubik,sans-serif;color:var(--ink);background:var(--milk);border:0;border-radius:18px;padding:14px 18px;resize:vertical}
+.talk :focus-visible{outline-color:var(--lemon)}
+form button{justify-self:start;margin-top:16px;background:var(--lemon);color:var(--ink)}
+#cf-status{min-height:1.6em;margin:8px 0 0}
+footer{text-align:center;padding:64px 16px 40px;font-weight:500}footer p{margin:0 auto}
+@media(max-width:780px){
+  header{flex-direction:column-reverse}nav{justify-content:flex-start;margin-left:-14px}nav a{padding:10px 8px;font-size:15px}nav{flex-wrap:nowrap;margin-left:-8px!important}
+  .main,.job,.cv,.talk{grid-template-columns:minmax(0,1fr)}
+  .two{gap:18px}.two article{min-height:220px;padding:26px 22px}
+  #jar{height:440px}
+}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}.two article{min-height:170px}}
+</style>
+</head>
+<body>
+<header>
+  <p>I'm Jason. I make things for the browser. These letters are gelatin, so go ahead and throw one.</p>
+  <nav aria-label="Main"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#resume">Resume</a><a href="#contact">Contact</a></nav>
+</header>
+<main>
+  <h1 class="sr">Jason</h1>
+  <div id="stage"><canvas id="jel" aria-hidden="true"></canvas><button type="button" id="again">Drop them again</button></div>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <article class="wob main">
+      <img src="valtrivia.jpg" width="1440" height="900" alt="Valtrivia home screen: today's game beside a dotted globe marked with Valorant maps">
+      <div><h3>Valtrivia</h3>
+        <p>A free Valorant trivia game with seven new timed prompts every day. Rarer answers score more, and your points fly you around a globe, map by map. There's an endless mode and an agent grid too.</p>
+        <p>One HTML file, no framework. The globe is drawn on a canvas, and the music is synthesised in the browser.</p>
+        <div class="links"><a href="https://valtrivia.net">Play Valtrivia</a><a href="https://github.com/jnyamadi/valtrivia">Read the code</a></div></div>
+    </article>
+    <div class="two">
+      <article class="wob"><h3>Project two</h3><p>Placeholder. Still setting in the fridge.</p></article>
+      <article class="wob"><h3>Project three</h3><p>Placeholder. Haven't picked a flavour.</p></article>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+    <div class="jobs">
+      <article class="wob job"><b>December 2026 to now</b><div><h3>Creator, Valtrivia</h3><ul>
+        <li>Took a daily trivia game from first commit to a public site at valtrivia.net, with three modes and a pool of more than 130 prompts.</li>
+        <li>Built the server side on Cloudflare Workers, with a D1 (SQL) database for scores, feedback and player percentiles.</li>
+        <li>Kept it private by design: no accounts, no cookies, and no emails or IP addresses in the database.</li>
+        <li>Playtested it and rebalanced scoring, difficulty and which answers count.</li></ul></div></article>
+      <article class="wob job later"><b>Dates</b><div><h3>Role, company</h3><p style="margin:14px 0 0">Placeholder. A job, internship, club or volunteer role goes here, with two or three results.</p></div></article>
+    </div>
+  </section>
+
+  <section id="resume">
+    <h2>Resume</h2>
+    <div class="cv">
+      <ul id="jar" aria-label="Skills"></ul>
+      <div class="wob edu"><h3>Education</h3><dl><dt>School</dt><dd>Placeholder for the name</dd><dt>Course</dt><dd>Degree or subjects</dd><dt>Years</dt><dd>Start to finish</dd></dl></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wob talk">
+      <div><h2>Contact</h2><p>Got an idea, a job or a wrong trivia answer? Write to me.</p>
+      <p><a href="mailto:valtrivia.net@gmail.com">valtrivia.net@gmail.com</a><br><a href="https://github.com/jnyamadi">github.com/jnyamadi</a></p></div>
+      <form id="contact-form" novalidate>
+      <label for="cf-name">Name</label><input id="cf-name" name="name" autocomplete="name" maxlength="80" required>
+      <label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+      <label for="cf-message">Message</label><textarea id="cf-message" name="message" rows="5" maxlength="4000" required></textarea>
+      <div hidden><input id="cf-website" name="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>
+      <button type="submit">Send message</button>
+      <p id="cf-status" role="status"></p>
+    </form>
+    </div>
+  </section>
+</main>
+<footer><p>Made by Jason.</p></footer>
+<script>
+{ // Contact form: posts to /api/contact (see portfolio/src/worker.js)
+  const form = document.getElementById('contact-form'), status = document.getElementById('cf-status');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const bad = [...form.elements].find(el => el.willValidate && !el.checkValidity());
+    if (bad) { status.textContent = bad.validationMessage; bad.focus(); return; }
+    const button = form.querySelector('button');
+    button.disabled = true; status.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const out = await r.json();
+      if (r.ok && out.ok) { form.reset(); status.textContent = 'Sent. Thanks for writing.'; }
+      else { status.textContent = out.error || 'That did not send.'; form.elements[out.field]?.focus(); }
+    } catch {
+      status.textContent = 'Not sent: this preview has no server behind it. Email valtrivia.net@gmail.com instead.';
+    }
+    button.disabled = false;
+  });
+}
+</script>
+<script>
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v,a,b) => Math.max(a,Math.min(b,v)), TAU = Math.PI*2;
+/* 1. Letters. Each outline is traced from the font into points. Every step the points fly freely, then get
+      pulled toward the best-fitting rotated (and slightly stretched) copy of the original shape.
+      That is "meshless deformation by shape matching": squashy, and it can't blow up. */
+const stage = document.getElementById('stage'), cv = document.getElementById('jel'), c = cv.getContext('2d');
+const FLAV = [['#e8123f','#ff5d6c','#a10035'],['#ff7a1a','#ffb04a','#d24a00'],['#6fc414','#b3ec4a','#3e8d00'],['#7b2ff0','#b07bff','#4a0fb0'],['#ffcb0f','#ffec70','#e89a00']];
+let W, H, D, floor, bods = [], hold = null, raf = 0;
+function trace(ch, px) { // marching around the glyph's edge at a coarse grid, then evening out the spacing
+  const n = 220, m = document.createElement('canvas'); m.width = m.height = n; const x = m.getContext('2d', { willReadFrequently:true }); x.font = `900 ${n*.8}px Rubik, sans-serif`; x.textAlign = 'center'; x.lineJoin = 'round'; x.fillText(ch, n/2, n*.76); x.lineWidth = 5; x.strokeText(ch, n/2, n*.76);
+  const a = x.getImageData(0,0,n,n).data, on = (i,j) => i>=0&&j>=0&&i<n&&j<n&&a[(j*n+i)*4+3]>127, edges = new Map();
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (on(i,j)) { const put = (p,q,r,s) => { const k = p+','+q; edges.has(k) ? edges.get(k).push([r,s]) : edges.set(k,[[r,s]]); };
+    if (!on(i,j-1)) put(i,j,i+1,j); if (!on(i+1,j)) put(i+1,j,i+1,j+1); if (!on(i,j+1)) put(i+1,j+1,i,j+1); if (!on(i-1,j)) put(i,j+1,i,j); }
+  const loops = []; while (edges.size) { const k0 = edges.keys().next().value; let k = k0; const L = []; do { const e = edges.get(k); const nx = e.pop(); if (!e.length) edges.delete(k); L.push(nx); k = nx[0]+','+nx[1]; } while (k !== k0 && edges.has(k)); if (L.length > 24) loops.push(L); }
+  return loops.map(L => { const N = Math.max(12, Math.round(L.length/9)), s = []; for (let i = 0; i < N; i++) { let X = 0, Y = 0; const f = i/N*L.length; for (let q = -3; q <= 3; q++) { const p = L[Math.floor(f+q+L.length)%L.length]; X += p[0]; Y += p[1]; } s.push([(X/7-n/2)*px/n, (Y/7-n/2)*px/n]); } return s; });
+}
+function build() {
+  D = Math.min(devicePixelRatio||1,2); W = stage.clientWidth; H = stage.clientHeight; cv.width = W*D; cv.height = H*D; floor = H*.9; hold = null;
+  const tall = W < 700, px = Math.min(W/3.1,H*.86), tallness = clamp(H*.78/px,1,tall?2.3:1.45); // stretched like a real jelly mould
+  bods = [...'Jason'].map((ch,i) => { const loops = trace(ch,px), rest = loops.flat(); let mx = 0, my = 0; for (const p of rest) { mx += p[0]; my += p[1]; } mx /= rest.length; my /= rest.length;
+    const q = rest.map(p => [p[0]-mx,(p[1]-my)*tallness]), xs = q.map(p => p[0]), hw = (Math.max(...xs)-Math.min(...xs))/2; let r = Math.max(...q.map(p => Math.hypot(...p)));
+    let A=0,B=0,C=0; for (const [x,y] of q) { A += x*x; B += x*y; C += y*y; } const det = A*C-B*B;
+    return { ch, i, q, hw, r, inv:[C/det,-B/det,-B/det,A/det], loops: loops.map(l => l.length), col: FLAV[i] }; });
+  drop();
+}
+function drop() { if (!bods.length) return;
+  const total = bods.reduce((s,b) => s+b.hw*2,0), gap = Math.min(18,(W*.95-total)/5); let x = (W-total-gap*4)/2;
+  for (let i = 0; i < 5; i++) { const b = bods[i], X = x+b.hw, Y = still.matches ? floor-Math.max(...b.q.map(p => p[1])) : -b.r*1.1-i*70, an = still.matches ? 0 : (i%2?-1:1)*.12; x += b.hw*2+gap;
+      b.p = b.q.map(([u,v]) => ({ x:X+u*Math.cos(an)-v*Math.sin(an), y:Y+u*Math.sin(an)+v*Math.cos(an), vx:0, vy:0 })); fit(b); }
+}
+function fit(b) { // best linear map from rest shape to current points; rot is its rotation part
+  let cx = 0, cy = 0; for (const p of b.p) { cx += p.x; cy += p.y; } cx /= b.p.length; cy /= b.p.length; let a=0,d=0,e=0,f=0;
+  b.p.forEach((p,i) => { const x = p.x-cx, y = p.y-cy, q = b.q[i]; a += x*q[0]; d += x*q[1]; e += y*q[0]; f += y*q[1]; });
+  const I = b.inv, A = [a*I[0]+d*I[2], a*I[1]+d*I[3], e*I[0]+f*I[2], e*I[1]+f*I[3]], t = Math.atan2(e-d,a+f), co = Math.cos(t), si = Math.sin(t), g = 1/Math.sqrt(clamp(Math.abs(A[0]*A[3]-A[1]*A[2]),.3,3));
+  const k = W < 700 ? .2 : .35; b.cx = cx; b.cy = cy; b.t = t; b.m = [co*(1-k)+A[0]*g*k, -si*(1-k)+A[1]*g*k, si*(1-k)+A[2]*g*k, co*(1-k)+A[3]*g*k];
+}
+const inside = (b, x, y) => { let r = false, s = 0; const L = b.loops[0]; for (let i = 0, j = L-1; i < L; j = i++) { const p = b.p[i], q = b.p[j]; if ((p.y > y) !== (q.y > y) && x < (q.x-p.x)*(y-p.y)/(q.y-p.y)+p.x) r = !r; } return r; };
+function step() {
+  const S = bods.reduce((s,b) => s+b.r,0)/1000; // gravity follows letter size, so phones wobble the same way
+  for (const b of bods) {
+    for (const p of b.p) { p.vy += .42*S; p.vx *= .995; p.vy *= .995; }
+    if (hold && hold.b === b) b.p.forEach((p,i) => { const w = hold.w[i]; p.vx += ((ptr.x+hold.o[i][0]-p.x)*.16-p.vx*.3)*w; p.vy += ((ptr.y+hold.o[i][1]-p.y)*.16-p.vy*.3)*w; });
+    fit(b); // pull each point toward the matched shape. a lower number is a softer jelly
+    b.p.forEach((p,i) => { const q = b.q[i]; p.ex = b.cx+b.m[0]*q[0]+b.m[1]*q[1]-p.x; p.ey = b.cy+b.m[2]*q[0]+b.m[3]*q[1]-p.y; });
+    let at = 0; for (const L of b.loops) { for (let i = 0; i < L; i++) { const p = b.p[at+i], u = b.p[at+(i+1)%L], v = b.p[at+(i-1+L)%L]; // neighbours share the pull, so edges bend instead of tearing
+      p.vx += p.ex*.075+(p.ex-(u.ex+v.ex)/2)*.22+((u.vx+v.vx)/2-p.vx)*.1; p.vy += p.ey*.075+(p.ey-(u.ey+v.ey)/2)*.22+((u.vy+v.vy)/2-p.vy)*.1; } at += L; }
+    let mx = 0, my = 0, n = b.p.length; for (const p of b.p) { mx += p.vx; my += p.vy; } mx /= n; my /= n; // damp the wobble, not the flight
+    let om = 0, I = 0; for (const p of b.p) { const x = p.x-b.cx, y = p.y-b.cy; om += x*(p.vy-my)-y*(p.vx-mx); I += x*x+y*y; } om = om/I*.985-clamp(Math.sin(b.t),-.6,.6)*(W < 700 ? .016 : .0045); // heavy bottoms: they roll back upright
+    for (const p of b.p) { const rx = mx-om*(p.y-b.cy), ry = my+om*(p.x-b.cx); p.vx += (rx-p.vx)*.045; p.vy += (ry-p.vy)*.045; }
+  }
+  for (const a of bods) for (const b of bods) if (a !== b && Math.hypot(a.cx-b.cx,a.cy-b.cy) < a.r+b.r) for (let i = 0; i < a.loops[0]; i++) { const p = a.p[i]; // a point of a that is inside b is pushed to b's nearest edge
+    if (Math.abs(p.x-b.cx) > b.r*1.4 || !inside(b,p.x,p.y)) continue; let best = 1e9, N, T; const L = b.loops[0];
+    for (let j = 0; j < L; j++) { const u = b.p[j], v = b.p[(j+1)%L], dx = v.x-u.x, dy = v.y-u.y, t = clamp(((p.x-u.x)*dx+(p.y-u.y)*dy)/(dx*dx+dy*dy||1),0,1), ex = u.x+dx*t-p.x, ey = u.y+dy*t-p.y, d = ex*ex+ey*ey; if (d < best) { best = d; N = [ex,ey,u,v,t]; } }
+    const [ex,ey,u,v,t] = N, f = .32; p.vx += ex*f*.5; p.vy += ey*f*.5; p.x += ex*.25; p.y += ey*.25; for (const [o,w] of [[u,1-t],[v,t]]) { o.vx -= ex*f*.5*w; o.vy -= ey*f*.5*w; o.x -= ex*.25*w; o.y -= ey*.25*w; } }
+  for (const b of bods) { let deep = 0; for (const p of b.p) deep = Math.max(deep,p.y+p.vy-floor); if (deep > 0) for (const p of b.p) p.vy -= deep*.16; } // the table holds up the whole letter, not just its feet
+  for (const b of bods) for (const p of b.p) { p.x += p.vx; p.y += p.vy; if (p.y > floor) { p.y = floor; p.vy *= -.25; p.vx *= .72; } if (p.x < 6) { p.x = 6; p.vx *= -.4; } if (p.x > W-6) { p.x = W-6; p.vx *= -.4; } }
+}
+function outline(b, dx=0, dy=0, s=1) { const o = new Path2D(); let at = 0; for (const n of b.loops) { const P = i => { const p = b.p[at+(i+n)%n]; return [b.cx+(p.x-b.cx)*s+dx, b.cy+(p.y-b.cy)*s+dy]; }; let a = P(-1), z = P(0); o.moveTo((a[0]+z[0])/2,(a[1]+z[1])/2); for (let i = 0; i < n; i++) { z = P(i); a = P(i+1); o.quadraticCurveTo(z[0],z[1],(a[0]+z[0])/2,(a[1]+z[1])/2); } o.closePath(); at += n; } return o; }
+function paint() {
+  c.setTransform(D,0,0,D,0,0); c.clearRect(0,0,W,H);
+  for (const b of bods) { // coloured light through the jelly lands on the table
+    const lift = clamp((floor-b.cy-b.r*.6)/H,0,1), w = b.hw*(1.15+lift*.4); const g = c.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,b.col[0]+'aa'); g.addColorStop(.7,b.col[0]+'55'); g.addColorStop(1,b.col[0]+'00'); c.save(); c.globalAlpha = 1-lift*.7; c.translate(b.cx+w*.12,floor+8); c.scale(w*1.2,H*.036); c.fillStyle = g; c.beginPath(); c.arc(0,0,1,0,TAU); c.fill(); c.restore(); }
+  for (const b of bods) { const o = outline(b), top = b.cy-b.r, bot = b.cy+b.r, e = b.r*.055;
+    const g = c.createLinearGradient(b.cx-b.r*.3,top,b.cx+b.r*.3,bot); g.addColorStop(0,b.col[0]); g.addColorStop(.55,b.col[0]); g.addColorStop(1,b.col[1]); c.fillStyle = g; c.fill(o,'evenodd');
+    c.save(); c.clip(o,'evenodd');
+    c.lineJoin = 'round'; c.strokeStyle = b.col[2]; c.globalAlpha = .5; c.lineWidth = e*2.6; c.stroke(outline(b,-e*.9,-e*.9)); // darker far edge
+    c.globalAlpha = .75; c.strokeStyle = b.col[1]; c.lineWidth = e*1.5; c.stroke(outline(b,e*.55,e*.7)); // light gathers low
+    c.restore();
+    c.save(); c.clip(o,'evenodd'); c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineWidth = e*.95; c.globalAlpha = .85; // wet highlights along edges that face up and left
+    const L = b.loops[0]; let run = []; const flush = () => { if (run.length > 2) { c.beginPath(); c.moveTo(...run[0]); for (let i = 1; i < run.length-1; i++) c.quadraticCurveTo(...run[i],(run[i][0]+run[i+1][0])/2,(run[i][1]+run[i+1][1])/2); c.stroke(); } run = []; };
+    for (let i = 0; i < L; i++) { const p = b.p[i], u = b.p[(i-1+L)%L], v = b.p[(i+1)%L], dx = v.x-u.x, dy = v.y-u.y, l = Math.hypot(dx,dy)||1, nx = -dy/l, ny = dx/l; if (nx*.55+ny*.83 > .8) run.push([p.x+nx*e*1.7,p.y+ny*e*1.7]); else flush(); } flush(); c.restore(); }
+}
+const ptr = { x:0, y:0 }; const at = e => { const r = cv.getBoundingClientRect(); ptr.lx = ptr.x; ptr.ly = ptr.y; ptr.x = e.clientX-r.left; ptr.y = e.clientY-r.top; };
+cv.addEventListener('pointerdown', e => { at(e); const b = bods.findLast(b => inside(b,ptr.x,ptr.y)) || bods.find(b => Math.hypot(b.cx-ptr.x,b.cy-ptr.y) < b.r*.7); if (!b || still.matches) return;
+  hold = { b, o: b.p.map(p => [p.x-ptr.x,p.y-ptr.y]), w: b.p.map(p => Math.exp(-((p.x-ptr.x)**2+(p.y-ptr.y)**2)/(b.r*b.r*.22))) }; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); });
+cv.addEventListener('touchstart', e => { const r = cv.getBoundingClientRect(), t = e.touches[0]; if (bods.some(b => inside(b,t.clientX-r.left,t.clientY-r.top))) e.preventDefault(); }, { passive:false });
+cv.addEventListener('pointermove', e => { at(e); if (hold || still.matches) return; const vx = clamp(ptr.x-ptr.lx,-30,30), vy = clamp(ptr.y-ptr.ly,-30,30); // brushing past makes them shiver
+  for (const b of bods) for (const p of b.p) { const d = (p.x-ptr.x)**2+(p.y-ptr.y)**2; if (d < 9000) { const f = (1-d/9000)*.13; p.vx += vx*f; p.vy += vy*f; } } });
+const letGo = () => { hold = null; cv.classList.remove('held'); }; cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
+document.getElementById('again').addEventListener('click', () => { drop(); paint(); });
+
+/* 2. Card edges: a ring of points on springs, tied to their neighbours. */
+const cards = [...document.querySelectorAll('.wob')].map(el => { el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><path/><path class="shine"/></svg>'); const s = el.firstChild; return { el, path: s.children[0], shine: s.children[1], pts: [] }; });
+function shape(k) { const w = k.el.clientWidth, h = k.el.clientHeight, r = Math.min(56,w*.12), P = []; if (w === k.w && h === k.h) return; k.w = w; k.h = h;
+  const per = 2*(w+h-4*r)+TAU*r, N = Math.max(28,Math.round(per/46)); for (let i = 0; i < N; i++) { let d = i/N*per, x, y, nx, ny; const seg = [[w-2*r,0],[h-2*r,1],[w-2*r,2],[h-2*r,3]];
+    for (const [len,s] of seg) { if (d < len) { [x,y,nx,ny] = [[r+d,0,0,-1],[w,r+d,1,0],[w-r-d,h,0,1],[0,h-r-d,-1,0]][s]; break; } d -= len; const arc = TAU*r/4; if (d < arc) { const a = d/r+(s-1)*Math.PI/2, [cx,cy] = [[w-r,r],[w-r,h-r],[r,h-r],[r,r]][s]; nx = Math.cos(a); ny = Math.sin(a); x = cx+nx*r; y = cy+ny*r; break; } d -= arc; }
+    if (x === undefined) { x = r; y = 0; nx = 0; ny = -1; } P.push({ x, y, nx, ny, o:0, v:0 }); } k.pts = P; ink(k); }
+function ink(k) { const P = k.pts, n = P.length, at = (i,ins=0) => { const p = P[(i+n)%n]; return [p.x+p.nx*(p.o-ins), p.y+p.ny*(p.o-ins)]; }; let a = at(-1), b = at(0), d = `M${(a[0]+b[0])/2} ${(a[1]+b[1])/2}`; for (let i = 0; i < n; i++) { b = at(i); a = at(i+1); d += `Q${b[0].toFixed(1)} ${b[1].toFixed(1)} ${((a[0]+b[0])/2).toFixed(1)} ${((a[1]+b[1])/2).toFixed(1)}`; } k.path.setAttribute('d',d+'Z');
+  const m = Math.max(3,Math.round(n*.09)); let q = ''; for (let i = -m+1; i <= 1; i++) { const p = at(i,17), z = at(i+1,17), e = `${((p[0]+z[0])/2).toFixed(1)} ${((p[1]+z[1])/2).toFixed(1)}`; q += q ? `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${e}` : 'M'+e; } k.shine.setAttribute('d',q); }
+function wobble() { for (const k of cards) { const P = k.pts, n = P.length; let e = 0; for (let i = 0; i < n; i++) { const p = P[i]; p.v += -p.o*.035+(P[(i+1)%n].o+P[(i-1+n)%n].o-2*p.o)*.16; } for (const p of P) { p.v *= .945; p.o = clamp(p.o+p.v,-24,24); e += Math.abs(p.o)+Math.abs(p.v); } if (e > .4) { ink(k); k.live = true; } else if (k.live) { k.live = false; for (const p of P) p.o = p.v = 0; ink(k); } } }
+let mx = 0, my = 0; addEventListener('pointermove', e => { const vx = clamp(e.clientX-mx,-40,40), vy = clamp(e.clientY-my,-40,40); mx = e.clientX; my = e.clientY; if (still.matches) return;
+  for (const k of cards) { const r = k.el.getBoundingClientRect(); if (mx < r.left-80 || mx > r.right+80 || my < r.top-80 || my > r.bottom+80) continue; for (const p of k.pts) { const d = Math.hypot(p.x+r.left-mx,p.y+r.top-my); if (d < 120) p.v += (vx*p.nx+vy*p.ny)*(1-d/120)*.11; } } }, { passive:true });
+let ly = scrollY; addEventListener('scroll', () => { const v = clamp(scrollY-ly,-50,50); ly = scrollY; if (still.matches) return; for (const k of cards) { const r = k.el.getBoundingClientRect(); if (r.bottom > -100 && r.top < innerHeight+100) for (const p of k.pts) p.v += -v*p.ny*.022*(1-Math.abs(p.x/k.w-.5)*1.4); } }, { passive:true });
+
+/* 3. Skills: circles in a jar. */
+const jar = document.getElementById('jar'), SK = [['JavaScript',1.25,'#ffd91f'],['HTML and CSS',1.12,'#ff7a1a'],['Canvas animation',1.12,'#ff9ec2'],['Web Audio',.94,'#8fe04a'],['Cloudflare Workers',1.16,'#ff8c42'],['SQL with D1',1,'#c7a4ff'],['HTTP APIs',.92,'#ffd91f'],['Git and GitHub',.98,'#fff7f2']];
+jar.innerHTML = SK.map(([n,,col]) => `<li style="background:${col}">${n}</li>`).join(''); let balls = [], grab = null, poured = false;
+function rack() { const w = jar.clientWidth, h = jar.clientHeight, u = Math.min(w,h*1.35)*.128; if (jar.w === w) return; jar.w = w; balls = [...jar.children].map((el,i) => { const r = u*SK[i][1]; el.style.width = el.style.height = r*2+'px'; el.style.fontSize = Math.max(13,r*.3)+'px'; return { el, r, x:w*(.18+.21*(i%4))+i, y:-r-Math.floor(i/4)*r*2.4-i*12, vx:0, vy:0, a:0 }; }); settle(400); if (!still.matches && !poured) balls.forEach((b,i) => { b.y = -b.r-i*b.r*1.5; b.vy = 0; }); place(); }
+function balance() { const w = jar.clientWidth, h = jar.clientHeight; for (const b of balls) { b.vy += .4; b.vx *= .995; if (b === grab?.b) { b.vx += (grab.x-b.x)*.09-b.vx*.35; b.vy += (grab.y-b.y)*.09-b.vy*.35; } b.x += b.vx; b.y += b.vy; }
+  for (let n = 0; n < 5; n++) { for (let i = 0; i < balls.length; i++) for (let j = i+1; j < balls.length; j++) { const a = balls[i], b = balls[j], dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy)||1, o = a.r+b.r-d; if (o > 0) { const nx = dx/d, ny = dy/d, v = (b.vx-a.vx)*nx+(b.vy-a.vy)*ny; a.x -= nx*o/2; a.y -= ny*o/2; b.x += nx*o/2; b.y += ny*o/2; if (v < 0) { const f = v*(v < -1.2 ? .78 : .5); a.vx += nx*f; a.vy += ny*f; b.vx -= nx*f; b.vy -= ny*f; } } }
+    for (const b of balls) { if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx)*.5; } if (b.x > w-b.r) { b.x = w-b.r; b.vx = -Math.abs(b.vx)*.5; } if (b.y > h-b.r) { b.y = h-b.r; b.vy = b.vy > 1.5 ? -b.vy*.45 : 0; b.vx *= .985; } } } }
+const settle = n => { while (n--) balance(); };
+const place = () => { for (const b of balls) { b.a += (clamp(b.vx*3,-16,16)-b.a)*.15; b.el.style.transform = `translate(${(b.x-b.r).toFixed(1)}px,${(b.y-b.r).toFixed(1)}px) rotate(${b.a.toFixed(1)}deg)`; } };
+jar.addEventListener('pointerdown', e => { const b = balls.find(b => b.el === e.target); if (!b || still.matches) return; const r = jar.getBoundingClientRect(); grab = { b, x:e.clientX-r.left, y:e.clientY-r.top }; jar.setPointerCapture(e.pointerId); });
+jar.addEventListener('pointermove', e => { if (!grab) return; const r = jar.getBoundingClientRect(); grab.x = e.clientX-r.left; grab.y = e.clientY-r.top; }); for (const n of ['pointerup','pointercancel']) jar.addEventListener(n, () => grab = null);
+jar.addEventListener('touchstart', e => { if (e.target !== jar) e.preventDefault(); }, { passive:false });
+
+let seeStage = true, seeJar = false; new IntersectionObserver(es => es.forEach(e => { if (e.target === stage) seeStage = e.isIntersecting; else { seeJar = e.isIntersecting; if (seeJar) poured = true; } }), { threshold:.05 }).observe(stage);
+const jarEye = new IntersectionObserver(es => { seeJar = es[0].isIntersecting; if (seeJar) poured = true; }, { threshold:.25 }); jarEye.observe(jar);
+let prev = 0, acc = 0;
+function loop(now) { raf = requestAnimationFrame(loop); acc += Math.min(48,now-prev); prev = now; let did = false; while (acc >= 16.6) { acc -= 16.6; did = true; if (seeStage) { step(); } wobble(); if (seeJar) balance(); } if (!did) return; if (seeStage) paint(); if (seeJar) place(); }
+function play() { cancelAnimationFrame(raf); if (still.matches) { drop(); paint(); settle(500); place(); } else if (!document.hidden) { prev = performance.now(); raf = requestAnimationFrame(loop); } }
+let sw = 0; const sized = new ResizeObserver(() => { cards.forEach(shape); rack(); if (stage.clientWidth !== sw || Math.abs(stage.clientHeight-H) > 130) { sw = stage.clientWidth; build(); paint(); } });
+document.fonts.load('900 100px Rubik').catch(() => {}).then(() => { sized.observe(document.body); sized.observe(stage); play(); });
+document.addEventListener('visibilitychange', play); still.addEventListener('change', play);
+}
+</script>
+</body>
+</html>

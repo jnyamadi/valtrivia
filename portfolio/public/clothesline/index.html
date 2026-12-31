@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jason on the clothesline</title>
+<meta name="claude:search" content="Personal portfolio site where the name and projects are printed on bedsheets drying on a clothesline. The cloth is simulated and blows in the wind, and visitors can grab, tug and throw it. Blue sky, green hill, white linen with red and yellow prints. Also: laundry line, cloth physics portfolio, windy fabric animation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--sky:#36a3f0;--navy:#0b2a5b;--red:#f0372d;--sun:#ffd029;--linen:#fffefa;--grass:#2c9a45}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--sky);color:var(--navy);font:400 18px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.09em}
+:focus-visible{outline:4px solid var(--navy);outline-offset:4px;border-radius:6px}
+h2,h3{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1;margin:0}
+h2{font-size:clamp(36px,5.6vw,72px)}
+h3{font-size:clamp(23px,2.6vw,34px);line-height:1.1}
+p{margin:0 0 1em;max-width:56ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{position:absolute;z-index:3;inset:0 0 auto;padding:18px max(4vw,16px);display:flex;justify-content:center}
+nav a{display:inline-block;padding:10px clamp(8px,1.6vw,18px);font-weight:600;color:#fff;text-decoration:none;min-height:44px}
+nav a:hover{color:var(--sun)}
+
+.line{position:relative;overflow:hidden}
+.line canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.line canvas.held{cursor:grabbing}
+.line svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#yard{height:100svh;min-height:560px}
+#yard .say{position:absolute;left:0;right:0;bottom:clamp(18px,4vh,40px);color:#fff;pointer-events:none}
+#yard .say p{font-size:clamp(18px,1.9vw,24px);line-height:1.4;font-weight:500;max-width:27em;margin:0}
+
+#projects{background:var(--grass);color:#fff;padding:clamp(48px,7vw,96px) 0 0}
+#wash{height:clamp(330px,36vw,520px);margin-top:-10px}
+.tags{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);padding-bottom:clamp(48px,7vw,96px)}
+.tags p{margin:14px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.links a,button{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;background:var(--red);color:#fff;border:0;border-radius:8px;font:600 17px Outfit,sans-serif;text-decoration:none;cursor:pointer;transition:rotate .5s cubic-bezier(.3,2.4,.5,.8);transform-origin:50% -20px}
+.links a+a{background:var(--linen);color:var(--navy)}
+.links a:hover,button:hover{rotate:-3deg}
+
+#experience{background:var(--sun);padding:clamp(56px,8vw,110px) 0}
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:10px 48px;margin-top:clamp(32px,5vw,56px)}
+.job>b{font-size:20px;font-weight:700}
+.job ul{margin:16px 0 0;padding-left:1.15em}.job li{margin-bottom:.55em;max-width:60ch}
+.job+.job{opacity:.72}
+
+/* the resume is the care label sewn inside everything */
+#resume{background:var(--red);padding:clamp(56px,8vw,110px) 0;color:#fff}
+.care{background:var(--linen);color:var(--navy);margin-top:44px;padding:clamp(24px,4vw,52px);position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;box-shadow:0 14px 0 #b8201b}
+.care::before,.care::after{content:"";position:absolute;top:12px;bottom:12px;border-left:3px dashed #b9c3d4}.care::before{left:12px}.care::after{right:12px}
+.care svg{width:58px;height:58px;display:block;margin-bottom:16px;fill:none;stroke:var(--navy);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
+.care ul{list-style:none;margin:14px 0 0;padding:0}.care li{padding:4px 0}
+
+#contact{background:var(--linen);padding:clamp(56px,8vw,110px) 0}
+#contact .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,6vw,90px)}
+#contact h2+p{margin-top:22px;font-size:21px}
+form{display:grid;gap:6px}label{font-weight:600;margin-top:10px}
+input,textarea{width:100%;font:400 18px/1.4 Outfit,sans-serif;color:var(--navy);background:#fff;border:3px solid var(--navy);border-radius:8px;padding:12px 14px;resize:vertical}
+form button{justify-self:start;margin-top:16px}#cf-status{min-height:1.6em;margin:8px 0 0}
+footer{background:var(--navy);color:#fff;padding:26px 0}footer p{margin:0}
+@media(max-width:780px){
+  .job,#contact .in,.care{grid-template-columns:minmax(0,1fr)}
+  .tags{grid-template-columns:repeat(2,minmax(0,1fr))}.tags>:first-child{grid-column:1/-1}
+  #wash{height:440px}
+  nav a{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="Main"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#resume">Resume</a><a href="#contact">Contact</a></nav></header>
+<main>
+  <h1 class="sr">Jason</h1>
+  <div class="line" id="yard">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#1c86e3"/><stop offset="1" stop-color="#8fd6ff"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#5cc04b"/><stop offset="1" stop-color="#2c9a45"/></linearGradient></defs>
+      <path fill="url(#s)" d="M0 0h1440v900H0z"/>
+      <g fill="#fff"><g id="c1"><path opacity=".95" d="M90 330c-34 0-52-22-46-46 6-22 30-30 48-24 6-40 40-62 78-56 30 4 50 24 56 48 30-14 62 0 68 28 32-4 54 14 52 32-2 12-12 18-28 18z"/></g><g id="c2"><path opacity=".8" d="M1090 236c-24 0-38-14-34-32 4-16 22-22 36-18 6-30 34-44 60-38 22 5 34 20 38 36 24-8 46 4 50 22 20 0 32 10 30 20-2 8-10 10-20 10z"/></g></g>
+      <path fill="#a9dfb0" d="M0 690c180-80 330-90 520-40s380 30 560-30 280-40 360-10v300H0z"/>
+      <path fill="#7bcf74" d="M0 760c260-70 480-20 700-30s480-90 740-40v220H0z"/>
+      <g><path fill="#fff" d="M1150 690v-74h112v74z"/><path fill="#e7eef7" d="M1222 690v-74h40v74z"/><path fill="#f0372d" d="m1136 620 48-46h52l42 46z"/><path fill="#0b2a5b" d="M1172 690v-42h20v42zM1204 648h14v16h-14z"/><path fill="#1f7f3a" d="M1076 700c-22-4-30-26-20-44-10-24 6-44 24-46 20 0 34 20 28 44 10 18 2 42-18 46zM1306 706c-26-4-36-30-24-52-10-28 8-52 28-54 24 0 40 24 32 52 12 22 2 50-20 54z"/></g>
+      <path fill="url(#h)" d="M0 820c300-90 620-60 860-40s400-10 580-40v160H0z"/>
+    </svg>
+    <canvas id="c-yard" aria-hidden="true"></canvas>
+    <div class="say"><div class="in"><p>I'm Jason. I make things for the browser. It's a good drying day, so give the sheets a tug.</p></div></div>
+  </div>
+
+  <section id="projects">
+    <div class="in"><h2>Projects</h2></div>
+    <div class="line" id="wash"><canvas id="c-wash" role="img" aria-label="Three sheets on a line. The first is printed with the Valtrivia home screen, the other two are blank."></canvas></div>
+    <div class="in tags">
+      <article><h3>Valtrivia</h3>
+        <p>A free Valorant trivia game with seven new timed prompts every day. Rarer answers score more, and your points fly you around a globe, map by map. There's an endless mode and an agent grid too.</p>
+        <p>One HTML file, no framework. The globe is drawn on a canvas, and the music is synthesised in the browser.</p>
+        <div class="links"><a href="https://valtrivia.net">Play Valtrivia</a><a href="https://github.com/jnyamadi/valtrivia">Read the code</a></div></article>
+      <article><h3>Project two</h3><p>Placeholder. A blank sheet until there's something to print on it.</p></article>
+      <article><h3>Project three</h3><p>Placeholder. Same again: a picture, a name, two sentences.</p></article>
+    </div>
+  </section>
+
+  <section id="experience"><div class="in">
+    <h2>Experience</h2>
+    <article class="job"><b>December 2026 to now</b><div><h3>Creator, Valtrivia</h3><ul>
+      <li>Took a daily trivia game from first commit to a public site at valtrivia.net, with three modes and a pool of more than 130 prompts.</li>
+      <li>Built the server side on Cloudflare Workers, with a D1 (SQL) database for scores, feedback and player percentiles.</li>
+      <li>Kept it private by design: no accounts, no cookies, and no emails or IP addresses in the database.</li>
+      <li>Playtested it and rebalanced scoring, difficulty and which answers count.</li></ul></div></article>
+    <article class="job"><b>Dates</b><div><h3>Role, company</h3><p style="margin:14px 0 0">Placeholder. A job, internship, club or volunteer role goes here, with two or three results.</p></div></article>
+  </div></section>
+
+  <section id="resume"><div class="in">
+    <h2>Resume</h2>
+    <div class="care">
+      <div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M4 16l7 34h38l7-34M5 21c6 5 10-4 16 0s10 4 16 0 10 5 18 0"/><path d="M22 35l8 7 8-7"/></svg><h3>Front end</h3><ul><li>JavaScript, no framework</li><li>HTML and CSS</li><li>Canvas animation</li><li>Web Audio</li></ul></div>
+      <div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 6h48v48H6z"/><circle cx="30" cy="30" r="18"/><circle cx="30" cy="30" r="2.5"/></svg><h3>Back end</h3><ul><li>Cloudflare Workers</li><li>SQL with D1</li><li>HTTP APIs</li><li>Git and GitHub</li></ul></div>
+      <div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M5 46h50L49 22c-1-5-4-8-10-8H22M5 46c0-13 8-20 20-20h25"/><circle cx="30" cy="37" r="2.5"/></svg><h3>Education</h3><ul><li>School (placeholder)</li><li>Course or degree</li><li>Years</li></ul></div>
+    </div>
+  </div></section>
+
+  <section id="contact"><div class="in">
+    <div><h2>Contact</h2><p>Got an idea, a job or a wrong trivia answer? Write to me.</p>
+    <p><a href="mailto:valtrivia.net@gmail.com">valtrivia.net@gmail.com</a><br><a href="https://github.com/jnyamadi">github.com/jnyamadi</a></p></div>
+    <form id="contact-form" novalidate>
+      <label for="cf-name">Name</label><input id="cf-name" name="name" autocomplete="name" maxlength="80" required>
+      <label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+      <label for="cf-message">Message</label><textarea id="cf-message" name="message" rows="5" maxlength="4000" required></textarea>
+      <div hidden><input id="cf-website" name="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>
+      <button type="submit">Send message</button>
+      <p id="cf-status" role="status"></p>
+    </form>
+  </div></section>
+</main>
+<footer><div class="in"><p>Made by Jason.</p></div></footer>
+<script>
+{ // Contact form: posts to /api/contact (see portfolio/src/worker.js)
+  const form = document.getElementById('contact-form'), status = document.getElementById('cf-status');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const bad = [...form.elements].find(el => el.willValidate && !el.checkValidity());
+    if (bad) { status.textContent = bad.validationMessage; bad.focus(); return; }
+    const button = form.querySelector('button');
+    button.disabled = true; status.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const out = await r.json();
+      if (r.ok && out.ok) { form.reset(); status.textContent = 'Sent. Thanks for writing.'; }
+      else { status.textContent = out.error || 'That did not send.'; form.elements[out.field]?.focus(); }
+    } catch {
+      status.textContent = 'Not sent: this preview has no server behind it. Email valtrivia.net@gmail.com instead.';
+    }
+    button.disabled = false;
+  });
+}
+</script>
+<script>
+{
+/* Cloth. Every sheet is a grid of points joined by threads that hold their length (Verlet integration),
+   pinned to a line that sags under the weight. WebGL draws it, lit from the way each patch faces. */
+const still = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v,a,b) => Math.max(a,Math.min(b,v)), lerp = (a,b,t) => a+(b-a)*t;
+const shot = new Image(); shot.src = 'valtrivia.jpg';
+const VS = `attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform vec2 res; uniform vec4 off; varying vec2 u; varying vec3 N; varying float z;
+void main(){ u = uv; N = n; z = p.z; float s = 1.+p.z*.00035; vec2 q = ((p.xy-res*.5)*s+res*.5+off.xy)/res*2.-1.; gl_Position = vec4(q.x,-q.y,-p.z*.0006,1.); }`;
+const FS = `precision mediump float; varying vec2 u; varying vec3 N; varying float z; uniform sampler2D t; uniform float shade;
+void main(){ vec4 c = texture2D(t,u); if (c.a < .5) discard; if (shade > 0.) { gl_FragColor = vec4(.02,.12,.2,1.)*shade; return; }
+  vec3 n = normalize(N); if (!gl_FrontFacing) c.rgb = mix(c.rgb, vec3(.96,.97,1.), .62);
+  float l = dot(n, normalize(vec3(-.55,-.45,.75))), a = abs(n.z);
+  vec3 lit = mix(vec3(.50,.60,.84), vec3(1.05,1.03,.98), smoothstep(-.1,.86,l)); lit += .1*pow(max(l,0.),14.)*(1.-a*.4);
+  float weave = sin(u.x*900.)*sin(u.y*700.)*.012; gl_FragColor = vec4(c.rgb*(lit+weave),1.); }`;
+
+class Line {
+  constructor(id, plan) {
+    this.cv = document.getElementById(id); this.box = this.cv.parentElement; this.plan = plan; const gl = this.gl = this.cv.getContext('webgl',{ alpha:true, antialias:true, premultipliedAlpha:true }); this.ptr = { x:-999, y:-999, vx:0, vy:0 }; this.wind = 0;
+    if (!gl) return; const g = this.pr = gl.createProgram(); for (const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]) { const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if (!gl.getShaderParameter(o,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); gl.attachShader(g,o); } gl.linkProgram(g); gl.useProgram(g);
+    this.a = ['p','n','uv'].map(n => gl.getAttribLocation(g,n)); this.a.forEach(i => gl.enableVertexAttribArray(i)); this.u = Object.fromEntries(['res','off','shade'].map(n => [n,gl.getUniformLocation(g,n)])); gl.enable(gl.DEPTH_TEST);
+    const cv = this.cv, at = e => { const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top; this.ptr.vx = clamp(x-this.ptr.x,-60,60); this.ptr.vy = clamp(y-this.ptr.y,-60,60); this.ptr.x = x; this.ptr.y = y; };
+    const near = () => { let best, d = 2500; for (const s of this.sheets) s.p.forEach((p,i) => { const q = (p.x-this.ptr.x)**2+(p.y-this.ptr.y)**2; if (q < d && i >= s.nx) { d = q; best = { s, i }; } }); return best; };
+    cv.addEventListener('pointerdown', e => { at(e); if (still.matches) return; this.hold = near(); if (this.hold) { cv.setPointerCapture(e.pointerId); cv.classList.add('held'); } });
+    cv.addEventListener('pointermove', e => { at(e); if (this.hold || still.matches) return; for (const s of this.sheets) for (const p of s.p) { const d = (p.x-this.ptr.x)**2+(p.y-this.ptr.y)**2; if (d < 14000 && !p.pin) { const f = 1-d/14000; p.oz += Math.hypot(this.ptr.vx,this.ptr.vy)*.09*f; p.ox -= this.ptr.vx*.05*f; p.oy -= this.ptr.vy*.03*f; } } });
+    const drop = () => { this.hold = null; cv.classList.remove('held'); }; cv.addEventListener('pointerup',drop); cv.addEventListener('pointercancel',drop);
+    cv.addEventListener('touchmove', e => { if (this.hold) e.preventDefault(); }, { passive:false });
+    new IntersectionObserver(es => this.seen = es[0].isIntersecting).observe(cv); this.seen = true;
+    new ResizeObserver(() => { if (cv.clientWidth !== this.W || Math.abs(cv.clientHeight-this.H) > 130) this.build(); }).observe(cv);
+  }
+  build() {
+    const gl = this.gl; if (!gl) return; this.W = this.cv.clientWidth; this.H = this.cv.clientHeight; const D = Math.min(devicePixelRatio||1,2); this.cv.width = this.W*D; this.cv.height = this.H*D; gl.viewport(0,0,this.cv.width,this.cv.height); this.hold = null;
+    for (const s of this.sheets||[]) { gl.deleteTexture(s.tex); Object.values(s.buf).forEach(b => gl.deleteBuffer(b)); }
+    const plan = this.plan(this.W,this.H); this.y0 = plan.y; this.sag = plan.sag; this.sheets = plan.sheets.map(o => this.sheet(o)); for (let i = 0; i < 160; i++) this.step(i*.016); this.draw();
+  }
+  ropeY(x) { const t = x/this.W; return this.y0+this.sag*4*t*(1-t); }
+  sheet(o) {
+    const gl = this.gl, cell = Math.max(9,Math.min(17,o.w/18)), nx = Math.round(o.w/cell)+1, ny = Math.round(o.h/cell)+1, s = { ...o, nx, ny, p:[], c:[], dx:o.w/(nx-1), dy:o.h/(ny-1) };
+    const pegs = o.pegs || Math.max(2,Math.round(o.w/170)+1); s.pegs = [];
+    const isPeg = Array.from({length:nx},(_,i) => { for (let k = 0; k < pegs; k++) if (i === Math.round(lerp(o.inset||0,nx-1-(o.inset||0),k/(pegs-1)))) return true; return false; });
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = o.x+i*s.dx*.975+o.w*.0125, y = this.ropeY(x)+j*s.dy, z = Math.sin(i*.5+j*.2)*3; s.p.push({ x, y, z, ox:x, oy:y, oz:z, pin:j === 0 && isPeg[i], hx:x }); }
+    s.pegs = s.p.filter(p => p.pin);
+    const add = (a,b,l,k=1) => s.c.push([s.p[a],s.p[b],l,k]); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = j*nx+i; if (i<nx-1) add(q,q+1,s.dx); if (j<ny-1) add(q,q+nx,s.dy); if (i<nx-1&&j<ny-1) { const d = Math.hypot(s.dx,s.dy); add(q,q+nx+1,d,.35); add(q+1,q+nx,d,.35); } if (i<nx-2) add(q,q+2,s.dx*2,.06); if (j<ny-2) add(q,q+nx*2,s.dy*2,.06); }
+    const uv = [], ix = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) uv.push(i/(nx-1),j/(ny-1)); for (let j = 0; j < ny-1; j++) for (let i = 0; i < nx-1; i++) { const q = j*nx+i; ix.push(q,q+nx,q+1,q+1,q+nx,q+nx+1); }
+    s.n = ix.length; s.pos = new Float32Array(nx*ny*3); s.nor = new Float32Array(nx*ny*3); s.buf = { p:gl.createBuffer(), n:gl.createBuffer(), uv:gl.createBuffer(), ix:gl.createBuffer() };
+    gl.bindBuffer(gl.ARRAY_BUFFER,s.buf.uv); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,s.buf.ix); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+    s.tex = gl.createTexture(); this.print(s); return s;
+  }
+  print(s) { const gl = this.gl, c = document.createElement('canvas'), k = Math.min(2,1900/Math.max(s.w,s.h)); c.width = Math.round(s.w*k); c.height = Math.round(s.h*k); const x = c.getContext('2d'); x.scale(k,k); s.art(x,s.w,s.h);
+    gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c); for (const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b); }
+  step(t) {
+    const S = this.H/800, fx = Math.min(1,this.W/1000), gust = .55+.45*Math.sin(t*.55)+.35*Math.sin(t*1.37+2); this.wind = lerp(this.wind,clamp(scrollV*.012,-.6,.6),.08);
+    for (const s of this.sheets) {
+      s.p.forEach((p,i) => { if (p.pin) { p.y = p.oy = this.ropeY(p.x)+Math.sin(t*1.3+p.x*.004)*2.5*gust; return; }
+        const row = (i/s.nx|0)/s.ny, a = Math.sin(p.x*.0105-t*2.3+p.y*.004)+.55*Math.sin(p.x*.021+p.y*.013-t*3.4); // travelling ripples of pressure
+        const vx = (p.x-p.ox)*.982, vy = (p.y-p.oy)*.982, vz = (p.z-p.oz)*.975; p.ox = p.x; p.oy = p.y; p.oz = p.z;
+        p.x += vx+(.012+.028*gust*row)*S*fx*fx; p.y += vy+.2*S-Math.abs(this.wind)*.1*row; p.z += vz+(a*.085*gust+.03*gust)*S*fx*(.35+row)+this.wind*.5*row; });
+      if (this.hold && this.hold.s === s) { const h = this.hold.i, hx = h%s.nx, hy = h/s.nx|0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const p = s.p[(hy+j)*s.nx+hx+i]; if (!p || p.pin || hx+i < 0 || hx+i >= s.nx) continue; p.x += (this.ptr.x+i*s.dx-p.x)*.3; p.y += (this.ptr.y+j*s.dy-p.y)*.3; p.z += (50-p.z)*.1; } }
+      for (let n = 0; n < 7; n++) for (const [a,b,l,k] of s.c) { const dx = b.x-a.x, dy = b.y-a.y, dz = b.z-a.z, d = Math.sqrt(dx*dx+dy*dy+dz*dz)||1, f = (d-l)/d*(a.pin||b.pin?1:.5)*k; if (!a.pin) { a.x += dx*f; a.y += dy*f; a.z += dz*f; } if (!b.pin) { b.x -= dx*f; b.y -= dy*f; b.z -= dz*f; } }
+    }
+  }
+  draw() {
+    const gl = this.gl; gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.uniform2f(this.u.res,this.W,this.H);
+    const rope = this.rope ||= this.makeRope(); this.drawRope(rope);
+    for (const s of this.sheets) { const { nx, ny, p, pos, nor } = s; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = j*nx+i, o = q*3, a = p[j*nx+Math.max(0,i-1)], b = p[j*nx+Math.min(nx-1,i+1)], u = p[Math.max(0,j-1)*nx+i], v = p[Math.min(ny-1,j+1)*nx+i], ax = b.x-a.x, ay = b.y-a.y, az = b.z-a.z, bx = v.x-u.x, by = v.y-u.y, bz = v.z-u.z;
+        pos[o] = p[q].x; pos[o+1] = p[q].y; pos[o+2] = p[q].z; nor[o] = ay*bz-az*by; nor[o+1] = az*bx-ax*bz; nor[o+2] = ax*by-ay*bx; }
+      this.mesh(s.buf,pos,nor,s.tex,s.n,0); }
+    for (const s of this.sheets) for (const p of s.pegs) this.peg(p.x,p.y);
+  }
+  mesh(buf,pos,nor,tex,n) { const gl = this.gl; for (const [i,b,d,z] of [[0,buf.p,pos,3],[1,buf.n,nor,3],[2,buf.uv,null,2]]) { gl.bindBuffer(gl.ARRAY_BUFFER,b); if (d) gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW); gl.vertexAttribPointer(this.a[i],z,gl.FLOAT,false,0,0); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.ix); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1f(this.u.shade,0); gl.uniform4f(this.u.off,0,0,0,0); gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0); }
+  colour(h) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([...h,255])); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); return t; }
+  makeRope() { const gl = this.gl, ix = []; for (let i = 0; i < 60; i++) ix.push(i*2,i*2+1,i*2+2,i*2+2,i*2+1,i*2+3); const b = { p:gl.createBuffer(), n:gl.createBuffer(), uv:gl.createBuffer(), ix:gl.createBuffer() }; gl.bindBuffer(gl.ARRAY_BUFFER,b.uv); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(244),gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.ix); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+    const q = { p:gl.createBuffer(), n:gl.createBuffer(), uv:b.uv, ix:gl.createBuffer() }; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array([0,1,2,2,1,3]),gl.STATIC_DRAW); return { b, q, tex:this.colour([255,250,235]), peg:[this.colour([255,208,41]),this.colour([240,55,45])] }; }
+  drawRope(r) { const P = new Float32Array(366), N = new Float32Array(366); for (let i = 0; i <= 60; i++) { const x = i/60*this.W, y = this.ropeY(x); P.set([x,y-2,-2,x,y+2,-2],i*6); N.set([-.4,-.4,.8,.1,.7,.5],i*6); } this.mesh(r.b,P,N,r.tex,360); }
+  peg(x,y) { const r = this.rope, h = clamp(this.H*.022,11,17), w = h*.3, k = Math.round(x)%2; this.mesh(r.q,new Float32Array([x-w,y-h,120,x-w,y+h*1.4,120,x+w,y-h,120,x+w,y+h*1.4,120]),new Float32Array([-.5,-.4,.8,-.5,-.4,.8,.3,0,.9,.3,0,.9]),r.peg[(x/60|0)%2],6); }
+}
+
+// --- what's printed on the washing
+const cloth = (x,w,h,col='#fffefa',hem='#dfe6f2') => { x.fillStyle = col; x.fillRect(0,0,w,h); x.strokeStyle = hem; x.lineWidth = 2; x.setLineDash([7,5]); x.strokeRect(9,9,w-18,h-18); x.setLineDash([]); };
+const letter = (ch,bg,fg,mark) => (x,w,h) => { cloth(x,w,h,bg,mark); x.fillStyle = mark; if (mark !== bg) { x.globalAlpha = .9; if (ch === 'J') for (let i = 0; i < 9; i++) x.fillRect(0,i*h/8,w,h/22); if (ch === 'a') for (let i = 0; i < 6; i++) for (let j = 0; j < 9; j++) { x.beginPath(); x.arc((i+(j%2)*.5+.25)*w/5.5,(j+.4)*h/8.4,w*.045,0,7); x.fill(); } if (ch === 'o') for (let i = 0; i < 6; i++) { x.fillRect(i*w/5.5,0,w/18,h); x.fillRect(0,i*h/5.5,w,w/18); } x.globalAlpha = 1; }
+  x.textAlign = 'center'; const f = w*1.02; x.font = `${f}px Chango, "Arial Black", sans-serif`; const m = x.measureText(ch), gw = m.actualBoundingBoxLeft+m.actualBoundingBoxRight, gh = m.actualBoundingBoxAscent+m.actualBoundingBoxDescent, sc = Math.min(w*.78/gw,h*.74/gh), sy = Math.min(h*.66/gh,sc*(h>w*2.4?2.5:1.3)); x.save(); x.translate(w/2+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2*sc,h/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2*sy); x.scale(sc,sy); x.lineJoin = 'round'; x.strokeStyle = bg; x.lineWidth = f*.12; if (mark !== bg) x.strokeText(ch,0,0); x.fillStyle = fg; x.fillText(ch,0,0); x.restore(); };
+const L = [['J','#fffefa','#f0372d','#ffd9d2'],['a','#ffd029','#0b2a5b','#fff0a8'],['s','#f0372d','#fffefa','#f0372d'],['o','#fffefa','#1764d8','#cfe4ff'],['n','#0b2a5b','#ffd029','#0b2a5b']];
+const yard = new Line('c-yard',(W,H) => { const tall = W < 700, u = Math.min(W*.94,1560), gap = tall ? 5 : 16, w = (u-gap*4)/5, x0 = (W-u)/2; return { y:H*(tall?.2:.155), sag:tall?16:34, sheets:L.map((l,i) => ({ x:x0+i*(w+gap), w, h:Math.min(tall ? w*4.3 : w*1.72,H*.56)*[1,.9,1.04,.92,.98][i], pegs:2, inset:1, art:letter(...l) })) }; });
+const wash = new Line('c-wash',(W,H) => { const u = Math.min(W*.92,1240), g = W < 700 ? 10 : u*.035, x0 = (W-u)/2, a = (u-g*2)/(W<700?1:3.9), y = 46;
+  const print = (x,w,h) => { cloth(x,w,h); const m = w*.045, iw = w-m*2, ih = h-m*2; if (shot.complete && shot.naturalWidth) { const r = Math.max(iw/shot.naturalWidth,ih/shot.naturalHeight), sw = iw/r, sh = ih/r; x.drawImage(shot,(shot.naturalWidth-sw)*.6,(shot.naturalHeight-sh)/2,sw,sh,m,m,iw,ih); } };
+  const blank = (n,col,hem) => (x,w,h) => { cloth(x,w,h,col,hem); x.textAlign = 'center'; x.fillStyle = hem; x.font = `${w*.62}px Chango, sans-serif`; x.fillText(n,w/2,h*.5+w*.22); };
+  if (W < 700) { const b = (u-g)/2; return { y, sag:14, sheets:[{ x:x0, w:u*.52, h:H*.74, art:print },{ x:x0+u*.52+g, w:u*.2, h:H*.5, pegs:2, art:blank('2','#fffefa','#bcd3f2') },{ x:x0+u*.75+g, w:u*.2, h:H*.56, pegs:2, art:blank('3','#fff3b0','#f0c83c') }] }; }
+  return { y, sag:26, sheets:[{ x:x0, w:a*1.9, h:Math.min(a*1.22,H*.8), art:print },{ x:x0+a*1.9+g, w:a, h:Math.min(a*1.2,H*.76), art:blank('2','#fffefa','#bcd3f2') },{ x:x0+a*2.9+g*2, w:a, h:Math.min(a*1.12,H*.72), art:blank('3','#fff3b0','#f0c83c') }] }; });
+const lines = [yard,wash]; let scrollV = 0, sy = scrollY; addEventListener('scroll', () => { scrollV += scrollY-sy; sy = scrollY; }, { passive:true });
+const reprint = () => { for (const l of lines) if (l.sheets) { l.sheets.forEach(s => l.print(s)); l.draw(); } }; shot.onload = reprint; document.fonts.load('80px Chango').then(reprint);
+const clouds = [document.getElementById('c1'),document.getElementById('c2')]; let raf = 0, prev = 0, acc = 0, t = 3;
+function loop(now) { raf = requestAnimationFrame(loop); acc += Math.min(40,now-prev); prev = now; let did = 0; while (acc >= 16.6) { acc -= 16.6; t += .0166; did = 1; scrollV *= .9; for (const l of lines) if (l.seen && l.sheets) l.step(t); } if (!did) return; for (const l of lines) if (l.seen && l.sheets) l.draw(); if (yard.seen) clouds.forEach((c,i) => c.setAttribute('transform',`translate(${((t*(7+i*5)+(i?0:300))%1700)-(i?200:300)} 0)`)); }
+function play() { cancelAnimationFrame(raf); if (!still.matches && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(loop); } }
+document.addEventListener('visibilitychange',play); still.addEventListener('change',play); play();
+}
+</script>
+</body>
+</html>

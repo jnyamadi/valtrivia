@@ -1,0 +1,12 @@
+{
+  "name": "jason-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Five personal site designs and a contact form backend",
+  "scripts": {
+    "db:local": "wrangler d1 execute portfolio-db --local --file=schema.sql",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "4.176.2" }
+}

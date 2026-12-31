@@ -1,0 +1,15 @@
+{
+  "name": "jason-portfolio",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // pages are served for free; only the contact form runs code
+    "run_worker_first": ["/api/*"]
+  },
+  // Create it with `npx wrangler d1 create portfolio-db`, then paste the ID here before deploying.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "portfolio-db", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ]
+}

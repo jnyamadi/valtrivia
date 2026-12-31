@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jason in marbled ink</title>
+<meta name="claude:search" content="Personal portfolio site with a live marbled-paper background. Visitors drag through the wet ink, which swirls like real fluid and settles back, while sheets with projects, experience, resume and contact scroll over it. Cobalt, vermilion, mustard and pink combed patterns. Also: ebru, paper marbling, fluid simulation portfolio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17122b;--paper:#fffdfa;--blue:#1d3bc4;--red:#e63a26;--gold:#f5b21c;--pink:#f7b3c6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--blue);color:var(--ink);font:400 17px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+#bath{position:fixed;inset:0;width:100%;height:100%;display:block}
+main,footer,header{position:relative;pointer-events:none}
+main>*>*,footer>*,header>*{pointer-events:auto}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.09em}
+a:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:3px}
+h2,h3,.big{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px)}
+h3{font-size:clamp(26px,3vw,34px)}
+p{margin:0 0 1em;max-width:62ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+nav{position:fixed;z-index:5;top:18px;left:50%;translate:-50%;display:flex;background:var(--paper);border-radius:4px;box-shadow:0 2px 0 var(--ink)}
+nav a{padding:11px clamp(9px,2vw,20px);font-weight:600;font-size:15px;text-decoration:none;min-height:44px}
+nav a:hover{background:var(--ink);color:var(--paper)}
+
+.hero{height:100svh;min-height:520px;display:flex;align-items:flex-end;padding:0 max(5vw,16px) clamp(24px,5vh,56px)}
+.label{background:var(--paper);padding:20px 26px 22px;max-width:460px;font-size:18px;line-height:1.5}
+.label p{margin:0}
+.label a{font-weight:600}
+
+/* a sheet is a page laid over the bath; its deckle edge is an SVG mask-free jagged border */
+.sheet{background:var(--paper);width:min(1180px,100% - max(6vw,24px));margin:0 auto;padding:clamp(32px,6vw,84px) clamp(20px,6vw,84px)}
+.gap{height:clamp(90px,22vh,220px);pointer-events:none}
+
+.lead{font-size:clamp(20px,2.3vw,26px);line-height:1.42;max-width:34em}
+.project{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:36px}
+.project img{width:100%;height:auto;display:block;border:10px solid var(--ink)}
+.project figure{margin:0;position:relative}
+.project figure img+img{position:absolute;width:44%;right:-14px;bottom:-34px;border-width:6px}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.links a,button{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:var(--ink);color:var(--paper);font:600 16px "Instrument Sans",sans-serif;text-decoration:none;border:2px solid var(--ink);border-radius:4px;cursor:pointer}
+.links a+a{background:none;color:var(--ink)}
+.links a:hover,button:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* unmade projects are holes cut through the paper to the wet ink */
+.frames{width:min(1180px,100% - max(6vw,24px));margin:0 auto;display:grid;grid-template-columns:var(--c,clamp(20px,6vw,84px)) minmax(0,1fr) clamp(18px,3vw,40px) minmax(0,1fr) clamp(20px,6vw,84px);grid-template-rows:clamp(210px,34vw,380px) auto;pointer-events:none}
+.frames>i{background:var(--paper)}
+.frames>div{background:var(--paper);padding:20px 0 clamp(32px,6vw,84px)}
+.frames p{margin:.4em 0 0}
+.hole{box-shadow:inset 0 0 0 3px var(--ink)}
+
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:8px 40px;padding:30px 0;border-top:3px solid var(--ink)}
+.job:first-of-type{margin-top:34px}
+.job time,.job .when{font-weight:600}
+.job ul{margin:12px 0 0;padding-left:1.1em}.job li{margin-bottom:.5em;max-width:60ch}
+.todo{color:#6d6880}
+
+.resume{background:var(--pink)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:34px}
+.cols ul{list-style:none;margin:12px 0 0;padding:0}.cols li{padding:7px 0;border-top:1.5px solid var(--ink)}
+
+.contact{background:var(--gold);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px)}
+form{display:grid;gap:6px}
+label{font-weight:600;margin-top:10px}
+input,textarea{font:400 17px/1.4 "Instrument Sans",sans-serif;padding:12px 14px;border:2px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);width:100%;resize:vertical}
+form button{justify-self:start;margin-top:16px}
+#cf-status{min-height:1.6em;margin:8px 0 0;font-weight:500}
+footer{height:46vh;display:flex;align-items:flex-end;justify-content:center;padding:0 16px 28px}
+footer p{background:var(--paper);padding:10px 18px;margin:0;font-size:15px}
+@media(max-width:760px){
+  .project,.job,.contact{grid-template-columns:minmax(0,1fr)}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .project figure{margin-bottom:26px}
+  .project figure img+img{right:0}
+  nav a{font-size:14px}
+}
+</style>
+</head>
+<body>
+<canvas id="bath" aria-hidden="true"></canvas>
+<header><nav aria-label="Main"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#resume">Resume</a><a href="#contact">Contact</a></nav></header>
+<main>
+  <section class="hero">
+    <h1 class="sr">Jason</h1>
+    <div class="label"><p>I'm Jason. I make things for the browser, most recently <a href="#projects">Valtrivia</a>, a daily Valorant trivia game. The ink is wet, so drag through it.</p></div>
+  </section>
+
+  <section class="sheet" id="projects">
+    <h2>Projects</h2>
+    <article class="project">
+      <figure><img src="valtrivia.jpg" width="1440" height="900" alt="Valtrivia home screen: today's game beside a dotted globe marked with Valorant maps"><img src="valtrivia-grid.jpg" width="1440" height="900" alt="Agent Grid, a three by three board of agent categories"></figure>
+      <div>
+        <h3>Valtrivia</h3>
+        <p style="margin-top:14px">A free Valorant trivia game with a new set of seven timed prompts every day. The rarer your answer, the more it scores, and your points fly you around a globe through every map in release order.</p>
+        <p>There's an endless mode and an agent grid too. It's one HTML file with no framework: the globe is drawn on a canvas, and the music is synthesised in the browser.</p>
+        <div class="links"><a href="https://valtrivia.net">Play Valtrivia</a><a href="https://github.com/jnyamadi/valtrivia">Read the code</a></div>
+      </div>
+    </article>
+  </section>
+  <div class="frames">
+    <i></i><span class="hole"></span><i></i><span class="hole"></span><i></i>
+    <i></i><div><h3>Project two</h3><p class="todo">Placeholder. Title, one picture and two sentences go here.</p></div><i></i><div><h3>Project three</h3><p class="todo">Placeholder. Title, one picture and two sentences go here.</p></div><i></i>
+  </div>
+  <div class="gap"></div>
+
+  <section class="sheet" id="experience">
+    <h2>Experience</h2>
+    <div class="job">
+      <div class="when">December 2026 to now</div>
+      <div><h3>Creator, Valtrivia</h3>
+        <ul>
+          <li>Took a daily trivia game from first commit to a public site at valtrivia.net, with three modes and a pool of more than 130 prompts.</li>
+          <li>Built the server side on Cloudflare Workers with a D1 (SQL) database for scores, feedback and "better than X% of players" results.</li>
+          <li>Kept it private by design: no accounts, no cookies, and no emails or IP addresses in the database.</li>
+          <li>Playtested it and rebalanced scoring, difficulty and which answers count.</li>
+        </ul></div>
+    </div>
+    <div class="job todo"><div class="when">Dates</div><div><h3>Role, company</h3><p style="margin-top:12px">Placeholder. A job, internship, club or volunteer role goes here, with two or three results.</p></div></div>
+  </section>
+  <div class="gap"></div>
+
+  <section class="sheet resume" id="resume">
+    <h2>Resume</h2>
+    <div class="cols">
+      <div><h3>Front end</h3><ul><li>JavaScript, no framework</li><li>HTML and CSS</li><li>Canvas drawing and animation</li><li>Web Audio</li></ul></div>
+      <div><h3>Back end</h3><ul><li>Cloudflare Workers</li><li>SQL with D1</li><li>HTTP APIs</li><li>Git and GitHub</li></ul></div>
+      <div><h3>Education</h3><ul><li>School (placeholder)</li><li>Course or degree</li><li>Years</li></ul></div>
+    </div>
+  </section>
+  <div class="gap"></div>
+
+  <section class="sheet contact" id="contact">
+    <div><h2>Contact</h2><p class="lead" style="margin-top:20px">Got an idea, a job or a wrong trivia answer? Write to me.</p>
+    <p><a href="mailto:valtrivia.net@gmail.com">valtrivia.net@gmail.com</a><br><a href="https://github.com/jnyamadi">github.com/jnyamadi</a></p></div>
+    <form id="contact-form" novalidate>
+      <label for="cf-name">Name</label><input id="cf-name" name="name" autocomplete="name" maxlength="80" required>
+      <label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+      <label for="cf-message">Message</label><textarea id="cf-message" name="message" rows="5" maxlength="4000" required></textarea>
+      <div hidden><input id="cf-website" name="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>
+      <button type="submit">Send message</button>
+      <p id="cf-status" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer><p>Made by Jason.</p></footer>
+<script>
+{ // Contact form: posts to /api/contact (see portfolio/src/worker.js)
+  const form = document.getElementById('contact-form'), status = document.getElementById('cf-status');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const bad = [...form.elements].find(el => el.willValidate && !el.checkValidity());
+    if (bad) { status.textContent = bad.validationMessage; bad.focus(); return; }
+    const button = form.querySelector('button');
+    button.disabled = true; status.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const out = await r.json();
+      if (r.ok && out.ok) { form.reset(); status.textContent = 'Sent. Thanks for writing.'; }
+      else { status.textContent = out.error || 'That did not send.'; form.elements[out.field]?.focus(); }
+    } catch {
+      status.textContent = 'Not sent: this preview has no server behind it. Email valtrivia.net@gmail.com instead.';
+    }
+    button.disabled = false;
+  });
+}
+</script>
+<script>
+{
+/* Paper marbling. A small fluid solver moves a displacement map, and the pattern is looked up
+   through that map at full resolution, so the ink edges stay sharp however far it is stirred. */
+const cv = document.getElementById('bath'), still = matchMedia('(prefers-reduced-motion: reduce)');
+const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+const ok = gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+if (ok) {
+  const VS = `#version 300 es
+  in vec2 p; out vec2 uv; void main(){ uv = p*.5+.5; gl_Position = vec4(p,0.,1.); }`;
+  const HEAD = `#version 300 es
+  precision highp float; in vec2 uv; out vec4 o; uniform sampler2D V, T; uniform vec2 px; uniform float dt, asp;\n`;
+  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const vs = compile(gl.VERTEX_SHADER, VS);
+  const program = body => { const g = gl.createProgram(); gl.attachShader(g, vs); gl.attachShader(g, compile(gl.FRAGMENT_SHADER, HEAD + body));
+    gl.bindAttribLocation(g, 0, 'p'); gl.linkProgram(g);
+    const u = {}; for (let i = gl.getProgramParameter(g, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(g, i).name; u[n] = gl.getUniformLocation(g, n); }
+    return { g, u }; };
+
+  const P = {
+    // velocity carries itself; units are screen heights a second
+    advect: program(`void main(){ vec2 v = texture(V,uv).xy; o = vec4(texture(V, uv - dt*v/vec2(asp,1.)).xy * exp(-dt*1.1), 0., 1.); }`),
+    // stirring: a soft-edged stylus dragged from a to b
+    stir: program(`uniform vec2 a, b, f; uniform float r; void main(){ vec2 s=vec2(asp,1.), q=uv*s, A=a*s, d=b*s-A;
+      float h = clamp(dot(q-A,d)/max(dot(d,d),1e-7),0.,1.); float k = exp(-dot(q-A-d*h,q-A-d*h)/(r*r));
+      o = vec4(mix(texture(V,uv).xy, f, k*.75),0.,1.); }`),
+    div: program(`void main(){ float l=texture(V,uv-vec2(px.x,0.)).x, r=texture(V,uv+vec2(px.x,0.)).x, b=texture(V,uv-vec2(0.,px.y)).y, t=texture(V,uv+vec2(0.,px.y)).y;
+      o = vec4(.5*(r-l+t-b),0.,0.,1.); }`),
+    jacobi: program(`void main(){ float l=texture(T,uv-vec2(px.x,0.)).x, r=texture(T,uv+vec2(px.x,0.)).x, b=texture(T,uv-vec2(0.,px.y)).x, t=texture(T,uv+vec2(0.,px.y)).x;
+      o = vec4((l+r+b+t-texture(V,uv).x)*.25,0.,0.,1.); }`),
+    project: program(`void main(){ float l=texture(T,uv-vec2(px.x,0.)).x, r=texture(T,uv+vec2(px.x,0.)).x, b=texture(T,uv-vec2(0.,px.y)).x, t=texture(T,uv+vec2(0.,px.y)).x;
+      o = vec4(texture(V,uv).xy - .5*vec2(r-l,t-b),0.,1.); }`),
+    // where did the ink at this point start? stored as an offset, and slowly healed back to zero
+    carry: program(`uniform float heal; void main(){ vec2 v = texture(V,uv).xy/vec2(asp,1.);
+      o = vec4((texture(T, uv - dt*v).xy - dt*v)*heal, 0., 1.); }`),
+    show: program(`uniform sampler2D N; uniform float scroll, time, pxh, small; uniform vec2 res;
+      float hash(float n){ return fract(sin(n*91.17)*43758.5); }
+      vec3 ink(float i){ float k = hash(i);
+        if(k<.30) return vec3(.114,.231,.769); if(k<.50) return vec3(.902,.227,.149);
+        if(k<.66) return vec3(.961,.698,.110); if(k<.80) return vec3(.969,.702,.776);
+        if(k<.90) return vec3(.055,.090,.360); return vec3(1.,.992,.98); }
+      float comb(float x, float w){ float t = abs(fract(x/w)-.5)*w; return .034*w/(t+.05*w); }
+      vec3 bath(vec2 q){
+        // stripes of dropped colour, combed one way, then drawn through in slow curves
+        q.x += .10*sin(q.y*2.3+.6)+.05*sin(q.y*5.1); q.y += .13*sin(q.x*1.7);
+        float w = .15; float c = comb(q.x, w) - comb(q.x+w*.5, w);
+        float y = q.y*1. + c*.22 + .018*sin(q.x*9.);
+        float n = y*19.; float i = floor(n), f = fract(n);
+        float cut = .5+.34*(hash(i+7.)-.5)*2.; float e = fwidth(n)*.9;
+        vec3 A = ink(i), B = ink(i+.5), C = ink(i+1.);
+        vec3 col = mix(A, B, smoothstep(cut-e, cut+e, f));
+        return mix(col, C, smoothstep(1.-e, 1., f)*.5);
+      }
+      void main(){
+        vec2 d = texture(T,uv).xy, m = uv + d; vec2 q = vec2(m.x*asp, m.y);
+        vec3 c = bath(q*(small>.5?1.25:1.) + vec2(0., -scroll*.35));
+        float n = texture(N, vec2(m.x, 1.-m.y+scroll)).r; if (1.-m.y+scroll>1. || 1.-m.y+scroll<0.) n = 0.;
+        float e = fwidth(n)+.02;
+        c = mix(c, vec3(.09,.07,.17), smoothstep(.16-e,.16+e,n));
+        c = mix(c, vec3(1.,.992,.98), smoothstep(.62-e,.62+e,n));
+        // the surface is liquid, so slopes in the flow catch a little light
+        vec2 g = vec2(dFdx(d.x+d.y), dFdy(d.x-d.y))*res.y; c += clamp(dot(g, vec2(.5,.7)),-1.,1.)*.05;
+        o = vec4(c,1.); }`)
+  };
+  const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const target = (w, h) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR],[gl.TEXTURE_MAG_FILTER, gl.LINEAR],[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
+    return { t, f, w, h }; };
+  const pair = (w, h) => { const s = { a: target(w,h), b: target(w,h), flip(){ [s.a, s.b] = [s.b, s.a]; } }; return s; };
+  let vel, prs, dvg, map, asp = 1, nameTex = gl.createTexture();
+  const bind = (unit, tex, loc) => { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc, unit); };
+  function run(pr, out, V, T, set) { gl.useProgram(pr.g); gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.f : null);
+    const w = out ? out.w : cv.width, h = out ? out.h : cv.height; gl.viewport(0,0,w,h);
+    if (V) bind(0, V.t, pr.u.V); if (T) bind(1, T.t, pr.u.T);
+    if (pr.u.px) gl.uniform2f(pr.u.px, 1/V.w, 1/V.h); if (pr.u.asp) gl.uniform1f(pr.u.asp, asp); if (set) set(pr.u);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); }
+
+  function drawName() { // blurred edges give the shader room to cut both the letter and its dark outline
+    const c = document.createElement('canvas'), W = c.width = 2048, H = c.height = Math.round(2048*innerHeight/innerWidth), x = c.getContext('2d');
+    x.fillStyle = '#000'; x.fillRect(0,0,W,H); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    const tall = H > W, face = s => x.font = `${s}px Caprasimo, Georgia, serif`;
+    face(100); let s = 100*W*.86/x.measureText('Jason').width; s = Math.min(s, H*.62); face(s);
+    x.filter = `blur(${tall?11:9}px)`; x.fillText('Jason', W/2, H*(tall?.44:.5)+s*.26); x.filter = 'none';
+    gl.bindTexture(gl.TEXTURE_2D, nameTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR],[gl.TEXTURE_MAG_FILTER, gl.LINEAR],[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  let lastW = 0;
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 1.75), w = innerWidth, h = innerHeight;
+    if (w === lastW && Math.abs(h*d - cv.height) < 140*d) return; // phone address bars resize constantly
+    lastW = w; cv.width = w*d; cv.height = h*d; asp = w/h;
+    for (const s of [vel, prs, map].filter(Boolean)) for (const t of [s.a, s.b]) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); }
+    if (dvg) { gl.deleteTexture(dvg.t); gl.deleteFramebuffer(dvg.f); }
+    const n = 120, sw = Math.round(n*Math.max(asp,1)), sh = Math.round(n/Math.min(asp,1));
+    vel = pair(sw, sh); prs = pair(sw, sh); dvg = target(sw, sh); map = pair(sw*3, sh*3); drawName(); draw();
+  }
+  function stir(a, b, f, r) { run(P.stir, vel.b, vel.a, null, u => { gl.uniform2f(u.a, ...a); gl.uniform2f(u.b, ...b); gl.uniform2f(u.f, ...f); gl.uniform1f(u.r, r); }); vel.flip(); }
+  function step(dt) {
+    run(P.advect, vel.b, vel.a, null, u => gl.uniform1f(u.dt, dt)); vel.flip();
+    run(P.div, dvg, vel.a);
+    for (let i = 0; i < 18; i++) { run(P.jacobi, prs.b, dvg, prs.a); prs.flip(); }
+    run(P.project, vel.b, vel.a, prs.a); vel.flip();
+    run(P.carry, map.b, vel.a, map.a, u => { gl.uniform1f(u.dt, dt); gl.uniform1f(u.heal, Math.exp(-dt*.2)); }); map.flip();
+  }
+  function draw() { run(P.show, null, vel.a, map.a, u => { bind(2, nameTex, u.N); gl.uniform1f(u.scroll, scrollY/innerHeight); gl.uniform2f(u.res, cv.width, cv.height); gl.uniform1f(u.small, innerWidth < 760 ? 1 : 0); }); }
+
+  const pen = { x: 0, y: 0, lx: 0, ly: 0, on: false, moved: 0 };
+  addEventListener('pointermove', e => { const x = e.clientX/innerWidth, y = 1-e.clientY/innerHeight;
+    if (!pen.on) { pen.lx = x; pen.ly = y; pen.on = true; } pen.x = x; pen.y = y; pen.moved = performance.now(); }, { passive: true });
+  addEventListener('pointerdown', e => { pen.lx = pen.x = e.clientX/innerWidth; pen.ly = pen.y = 1-e.clientY/innerHeight; pen.on = true; }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => pen.on = false);
+  let last = 0, sy = scrollY, ghost = Math.random()*20, raf = 0;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.033, (now-last)/1000 || .016); last = now;
+    const dx = pen.x-pen.lx, dy = pen.y-pen.ly;
+    if (pen.on && dx*dx+dy*dy > 1e-8) { const k = Math.min(1, .9/Math.hypot(dx*asp/dt, dy/dt)); stir([pen.lx,pen.ly],[pen.x,pen.y],[dx*asp/dt*k, dy/dt*k], .045); pen.lx = pen.x; pen.ly = pen.y; }
+    if (now-pen.moved > 1600) { // nobody stirring: an unseen stylus wanders under the name
+      ghost += dt*.32; const at = g => [.5+.42*Math.sin(g*1.3), .5+.38*Math.sin(g*2.1+1)], a = at(ghost), b = at(ghost+.03), calm = innerWidth < 760 ? 1.3 : 3;
+      stir(a, b, [(b[0]-a[0])*asp*calm, (b[1]-a[1])*calm], .05); }
+    const ds = scrollY-sy; sy = scrollY; if (Math.abs(ds) > 2) { const x = .5+.5*Math.sin(now*.0013), f = Math.max(-.35, Math.min(.35, ds/innerHeight*3)); stir([x,.1],[x,.9],[0,f],.08); }
+    step(dt); draw();
+  }
+  function play() { cancelAnimationFrame(raf); raf = 0; if (still.matches) draw(); else if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  size(); document.fonts.load('100px Caprasimo').then(() => { drawName(); draw(); });
+  addEventListener('resize', size); document.addEventListener('visibilitychange', play); still.addEventListener('change', play);
+  addEventListener('scroll', () => still.matches && draw(), { passive: true });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); }); cv.addEventListener('webglcontextrestored', () => location.reload());
+  play();
+} else { // no WebGL: plain colour and ordinary type
+  cv.remove(); const h = document.querySelector('h1'); h.className = 'big'; h.style.cssText = 'position:absolute;top:22vh;left:0;right:0;text-align:center;font-size:24vw;color:#fffdfa';
+}
+}
+</script>
+</body>
+</html>
